@@ -240,7 +240,7 @@ html.jl-home{scrollbar-width:none;overscroll-behavior:none}html.jl-home::-webkit
   .jl-case footer{grid-template-columns:1fr}.jl-case figure{width:84vw}.jl-marq{top:44%}
   .jl-log .jl-han{font-size:26px}.jl-log .jl-stat b{font-size:32px}.jl-log .jl-sub{font-size:13px;line-height:1.6;margin-top:8px}
   .jl-score{left:var(--m);right:var(--m);width:auto;bottom:calc(var(--m) + 64px)}.jl-score .jl-han{font-size:18px}
-  .jl-rail button:nth-of-type(3),.jl-rail button:nth-of-type(5){font-size:0} /* seven stops: the two new ones keep their ticks, the names are in the acts themselves */
+  .jl-rail button:nth-of-type(4),.jl-rail button:nth-of-type(6){font-size:0} /* seven stops: the two new ones keep their ticks, the names are in the acts themselves */
 }
 /* A screen only just taller than wide (a tablet upright, a small window): the machine takes the top half, so the words under it say less and are set smaller */
 @media (max-aspect-ratio:9/10) and (min-aspect-ratio:13/20){
@@ -317,7 +317,7 @@ html.jl-home{scrollbar-width:none;overscroll-behavior:none}html.jl-home::-webkit
 @media (min-aspect-ratio:9/10){.jl[data-side=game][data-embedded] .jl-work{padding-bottom:calc(var(--m) + 72px)}} /* the stones lie low in the frame: the title stays under them */
 @media (max-aspect-ratio:9/10){
   /* the drawing fills the top of a tall screen and its callout sits over Jay's head: his remark goes beside him instead */
-  .jl[data-sec="1"] .jl-say span{translate:26px 46px}.jl[data-sec="1"] .jl-say span:before,.jl[data-sec="1"] .jl-say span:after{display:none}
+  .jl[data-sec="2"] .jl-say span{translate:26px 46px}.jl[data-sec="2"] .jl-say span:before,.jl[data-sec="2"] .jl-say span:after{display:none}
 }
 /* an opened cartridge keeps clear of the site's bar */
 .jl[data-embedded] .jl-case{padding-top:92px}

@@ -44,11 +44,12 @@ const LAYER = {face: [0, 2.3], lcd: [0, 1.36], pad: [-.05, .54], pcb: [-.1, -.22
 const PARTS = [['face', 'VISUAL', 'ArtCenter 插画', [-1.45, 1.05, FZ]], ['lcd', 'SYSTEMS', '目标 · 规则 · 反馈', [-1.6, .8, PZ]], ['pad', 'PRODUCT', '5 个可试用的原型', [-1.35, .95, 0]],
   ['pcb', 'CODE', 'Claude Code · Codex', [-1.3, .9, 0]], ['cell', 'BUSINESS', 'Duke Fuqua · 商科', [-1.2, .56, 0]]];
 
-// where each act sits on the scroll, counted in screen heights. about: YA..YAE. the changelog on the machine's back: its first entry at YC,
-// one entry every STEPC. play: YP..YPE. the numbers: the first at YS, one every STEPS. the first work sits at YW, one work every STEP
-const YA = 1, YAE = 2.5, YC = 3.1, STEPC = .28, NC = 7, YCE = YC + (NC - 1) * STEPC + .12, YP = YCE + .6, YPE = YP + 1.1;
-const YS = YPE + .6, STEPS = .42, NS = 4, YSE = YS + (NS - 1) * STEPS + .1, YW = YSE + .9, STEP = .6;
-const SEC = {hero: 0, about: 1, log: 2, play: 3, score: 4, work: 5, end: 6}; // the acts, in order
+// Where each act sits on the scroll, counted in screen heights. The works come first: a visitor who has a minute sees them one
+// screen down from the top (the first at YW, one every STEP). What follows them depends on how many works there are, so it is laid
+// out per visit (layout()): about (YA..YAE), the changelog on the machine's back (its first entry at YC, one every STEPC),
+// play (YP..YPE), the numbers (the first at YS, one every STEPS), and the end (contact).
+const YW = 1, STEP = .6, STEPC = .28, NC = 7, STEPS = .42, NS = 4;
+const SEC = {hero: 0, work: 1, about: 2, log: 3, play: 4, score: 5, end: 6}; // the acts, in order
 // One shot per act. x/ry: the machine. d: how far the camera stands (measured as if through the 26 degree lens, so a longer lens
 // pulls it back and the machine keeps its size while the perspective flattens). el: how high it looks from. fov: the lens. lx/ly: where it looks.
 //   hero   a product photograph: long lens, eye level
@@ -110,7 +111,9 @@ const MIXED = [WORKS.game[0], WORKS.product[0], WORKS.game[1], WORKS.product[1],
 const plateDate = x => (/^[\d.\s–-]+$/.test(x.date.zh) ? x.date.zh : x.date.en.toUpperCase());
 const plateOrg = x => pickLang(x.org, 'en').toUpperCase();
 const clockOf = t => pad(Math.floor(t / 60)) + ':' + pad(Math.floor(t % 60));
-const layout = list => { const contact = YW + (list.length - 1) * STEP + .45; return {list, n: list.length, contact, end: contact + 2.4}; };
+const layout = list => { const n = list.length, WE = YW + (n - 1) * STEP, YA = WE + 1, YAE = YA + 1.5, YC = YAE + .6, YCE = YC + (NC - 1) * STEPC + .12, YP = YCE + .6, YPE = YP + 1.1,
+  YS = YPE + .6, YSE = YS + (NS - 1) * STEPS + .1, contact = YSE + .75; // WE: where the last work sits
+  return {list, n, WE, YA, YAE, YC, YCE, YP, YPE, YS, YSE, contact, end: contact + 2.4}; };
 
 // ?to=公司·岗位 : who this visit is for. The role decides which cartridge is already waiting above the slot.
 function parseTo() {
@@ -313,11 +316,11 @@ function Backdrop({U}) {
 
 // The cut from "about" to "work" is a cartridge. It drops past the lens, close enough to fill the frame, with the name of the next act
 // printed on it; behind it the room, the lens and the camera all change at once.
-function coverLabel(side, n, title, sub, cjk) { // the works are the fifth act
+function coverLabel(side, n, title, sub, cjk) { // the works are the first act after the opening
   const cv = document.createElement('canvas'); cv.width = 1272; cv.height = 744; const g = cv.getContext('2d'), dark = side !== 'game';
   g.fillStyle = dark ? '#0d0f13' : '#F4EBD8'; g.fillRect(0, 0, 1272, 744);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = dark ? '#FF5A1F' : '#E9452A'; g.font = '900 250px "JL Dot",ui-monospace,monospace'; g.fillText('05', 636, 318);
+  g.fillStyle = dark ? '#FF5A1F' : '#E9452A'; g.font = '900 250px "JL Dot",ui-monospace,monospace'; g.fillText('01', 636, 318);
   g.fillStyle = dark ? '#F2F2EF' : '#26221c'; g.font = `700 ${cjk ? 74 : 60}px "Songti SC","JL Song",serif`; try { g.letterSpacing = cjk ? '26px' : '12px'; } catch { /* older canvas */ } g.fillText(title, cjk ? 649 : 642, 500);
   g.fillStyle = dark ? 'rgba(255,255,255,.5)' : '#8b8170'; g.font = `500 24px ${MONO}`; try { g.letterSpacing = '7px'; } catch { /* older canvas */ }
   g.fillText(sub, 640, 584);
@@ -494,15 +497,15 @@ function DotWall({S, kind}) {
   </>;
 }
 
-// The cut into the last act is made of dots. Every work cartridge breaks into the dots it was printed with; they cross the frame,
+// The move into the last act is made of dots. The last of the numbers breaks into its dots; they cross the frame,
 // each on its own arc, and where they land a block of the last wall appears.
 const DOTS = 5200;
-function Dots({S, works, game}) {
+function Dots({S, content, game}) {
   const laid = useRef('');
   const {geo, mat, K} = useMemo(() => {
     const geo = new THREE.BufferGeometry(), rnd = new Float32Array(DOTS * 4);
     for (let i = 0; i < rnd.length; i++) rnd[i] = Math.random();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DOTS * 3), 3)); // where a dot starts, inside a cartridge (in the machine's space)
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DOTS * 3), 3)); // where a dot starts, in the last number (in the room's space)
     geo.setAttribute('aDst', new THREE.BufferAttribute(new Float32Array(DOTS * 3), 3));     // where it lands, on the wall (in the room's space)
     geo.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(DOTS * 3), 3));
     geo.setAttribute('aRnd', new THREE.BufferAttribute(rnd, 4));
@@ -518,20 +521,18 @@ function Dots({S, works, game}) {
           vCol = mix(aCol, uInk, smoothstep(.55, 1., e)); vOn = step(.0001, t) * step(e, .998);
         }`,
       fragmentShader: 'varying vec3 vCol; varying float vOn; void main(){ if (vOn < .5) discard; gl_FragColor = vec4(vCol, 1.); }'});
-    return {geo, mat, K: {pl: {}, v: new THREE.Vector3()}};
+    return {geo, mat, K: {pl: {}, sp: {}, v: new THREE.Vector3(), c: new THREE.Color()}};
   }, []);
-  useEffect(() => { // sources: scattered through the cartridges as they stand when the last work is in front
-    const pos = geo.attributes.position, col = geo.attributes.aCol, o = {}, c = new THREE.Color(), n = works.length;
-    for (let k = 0; k < DOTS; k++) { const i = k % n, u = (Math.random() - .5) * 1.1, v = (Math.random() - .5) * .9;
-      if (game) pos.setXYZ(k, (i - (n - 1)) * 1.45 + u, -H / 2 + .12, 1.5 + v);
-      else { ringAt(i - (n - 1), o); pos.setXYZ(k, o.x + u * Math.cos(o.ry), 2.12 + v, o.z - u * Math.sin(o.ry)); }
-      c.set(works[i].color); if (works[i].side === 'product' && Math.random() < .45) c.set('#E9EEF5'); col.setXYZ(k, c.r, c.g, c.b); }
-    pos.needsUpdate = true; col.needsUpdate = true;
-  }, [geo, works, game]);
   useFrame(state => {
-    const s = S.current, u = mat.uniforms, aspect = state.size.width / state.size.height, key = game + '|' + aspect.toFixed(3);
+    const s = S.current, u = mat.uniforms, aspect = state.size.width / state.size.height, key = content + '|' + game + '|' + aspect.toFixed(3);
     if (key !== laid.current) { laid.current = key; const d = geo.attributes.aDst, W = WALLS.end.dots, pl = wallPlace('end', game, aspect, K.pl);
-      for (let k = 0; k < DOTS; k++) { wallDot(pl, W[k % W.length], game ? 1 : 0, 0, K.v); d.setXYZ(k, K.v.x + (Math.random() - .5) * pl.p * .6, K.v.y + (Math.random() - .5) * pl.p * .6, K.v.z); } d.needsUpdate = true; }
+      for (let k = 0; k < DOTS; k++) { wallDot(pl, W[k % W.length], game ? 1 : 0, 0, K.v); d.setXYZ(k, K.v.x + (Math.random() - .5) * pl.p * .6, K.v.y + (Math.random() - .5) * pl.p * .6, K.v.z); } d.needsUpdate = true;
+      // sources: the dots of the last number, where the numbers' wall has them (ScoreWall)
+      const pos = geo.attributes.position, col = geo.attributes.aCol, N = SCORES[content][NS - 1], sp = scorePlace(game, aspect, K.sp), c = K.c;
+      for (let k = 0; k < DOTS; k++) { const a = N.dots[k % N.dots.length];
+        pos.setXYZ(k, sp.x + (a.x - (N.cols - 1) / 2 + (Math.random() - .5) * .8) * sp.p, sp.y + (a.y + (Math.random() - .5) * .8) * sp.p, sp.z);
+        if (game) c.set(TOY_END[a.k % TOY_END.length]); else c.set(Math.random() < .18 ? '#FF5A1F' : '#F2F2EF'); col.setXYZ(k, c.r, c.g, c.b); }
+      pos.needsUpdate = true; col.needsUpdate = true; }
     u.uM.value = s.m; u.uSize.value = 4.6 * state.viewport.dpr; u.uInk.value.set(STAGE[s.choice || 'product'].dots);
   });
   return <points geometry={geo} material={mat} frustumCulled={false} renderOrder={60}/>;
@@ -546,7 +547,7 @@ function ScoreWall({S, content}) {
   useFrame((state, dt) => {
     const s = S.current, m = ref.current; if (!m) return;
     dt = Math.min(dt, .05); if (import.meta.env.DEV && window.__jl?.fast) dt = .4;
-    const on = s.ts * (1 - s.t2); m.visible = on > .02;
+    const on = s.ts * (1 - s.gone); m.visible = on > .02; // at the end the last number comes apart: its dots are the ones that build the last wall (Dots)
     if (!m.visible) { lamp.current.intensity = 0; s.roost = null; K.f = s.n; return; }
     const {width, height} = state.size, aspect = width / height, now = performance.now() / 1000, game = s.choice === 'game', pl = scorePlace(game, aspect, K.pl);
     K.f = damp(K.f, s.n, 7, dt); K.toy = damp(K.toy, game ? 1 : 0, 4, dt);
@@ -688,7 +689,7 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     s.explode = damp(s.explode, s.explodeTo, snap ? 1e3 : 7, dt);
     // plan: how much of this is the drafting sheet. lg: the room the machine is turned over in. pl: the room of the game. nr: the room of the numbers.
     // wk: the room the works live in. flood: the colour of the last act.
-    const open = s.explode, plan = s.t1 * (1 - s.tl) * (1 - s.t2), lg = s.tl * (1 - s.tp) * (1 - s.t2), pl = s.tp * (1 - s.ts) * (1 - s.t2), nr = s.ts * (1 - s.t2), wk = s.t2 * (1 - s.t3), flood = s.flood, flat = plan;
+    const open = s.explode, wk = s.t2 * (1 - s.t1), plan = s.t1 * (1 - s.tl), lg = s.tl * (1 - s.tp), pl = s.tp * (1 - s.ts), nr = s.ts * (1 - s.t3), flood = s.flood, flat = plan; // how much of each act's room is on: works, about, changelog, play, numbers
 
     // the room. A work lends it its colour: the game room floods with it, the product room only takes it as light
     const wi = clamp(s.w, 0, works.length - 1), i0 = Math.floor(wi), i1 = Math.min(works.length - 1, i0 + 1);
@@ -720,12 +721,13 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     caps.current.forEach(c => { if (c) c.scale.z = damp(c.scale.z, sk.keyH, k3 * 2, dt); });
     toys.current.forEach(c => { if (c) c.scale.setScalar(damp(c.scale.x, sk.toy, k3 * 2, dt)); });
 
-    // the shot. hero -> about is one long move (the lens gets longer while the camera climbs). about -> log: the machine closes and turns its back.
-    // log -> play: it turns round again and the camera comes in. play -> score: the camera backs away as far as the room goes.
-    // score -> work is a cut, behind a cartridge; work -> print is a move again
+    // the shot. hero -> work is a cut, behind a cartridge that passes the lens. work -> about is one long move (the works rise away, the lens
+    // gets longer while the camera climbs, the machine comes apart). about -> log: the machine closes and turns its back. log -> play: it turns
+    // round again and the camera comes in. play -> score: the camera backs away as far as the room goes. score -> print: it comes back to
+    // the first shot while the last number breaks up into the dots of the last wall
     const T = shots(gameOn, portrait);
-    mixPose(T.hero, T.about, s.t1, P); if (s.tl > 0) mixPose(P, T.log, s.tl, P); if (s.tp > 0) mixPose(P, T.play, s.tp, P); if (s.ts > 0) mixPose(P, T.score, s.ts, P);
-    if (s.t2 > 0) mixPose(P, T.work, s.t2, P); if (s.t3 > 0) mixPose(P, T.print, s.t3, P);
+    mixPose(s.t2 ? T.work : T.hero, T.about, s.t1, P); if (s.tl > 0) mixPose(P, T.log, s.tl, P); if (s.tp > 0) mixPose(P, T.play, s.tp, P); if (s.ts > 0) mixPose(P, T.score, s.ts, P);
+    if (s.t3 > 0) mixPose(P, T.print, s.t3, P);
     // The tall shots are set for a phone. A screen that is only just taller than wide (a tablet, a small window) has much less height for
     // the same width: there the camera stands further back and looks a little higher, so Jay on top of the machine stays under the bar
     if (portrait) { const sq = clamp((aspect - .5) / .4), top = lg + pl + nr * .6; P.d += 2.6 * sq * top; P.ly += .25 * sq * (lg + pl) + .1 * sq * nr; }
@@ -734,7 +736,7 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     const r = rig.current, cam = state.camera, calm = (1 - .6 * s.t3) * (1 - .55 * plan), mx = state.pointer.x, my = state.pointer.y;
     // a narrower frame: the machine moves a little further to its side. Not in the close shot of the game, which has no room to give,
     // and after the first screen not for the game cartridge, whose shots already stand as far to their side as they can
-    r.position.x = C.x + (narrow ? .35 * clamp(C.x, -1, 1) * (1 - s.t3) * (1 - pl) * (gameOn ? 1 - s.t1 : 1) : 0);
+    r.position.x = C.x + (narrow ? .35 * clamp(C.x, -1, 1) * (1 - s.t3) * (1 - pl) * (gameOn ? 1 - s.t2 : 1) : 0);
     r.rotation.y = damp(r.rotation.y, C.ry + (mx * .09 + Math.sin(now * .55) * .016) * calm, k6, dt);
     r.rotation.x = damp(r.rotation.x, -my * .04 * calm, k6, dt);
     s.shake = damp(s.shake, 0, 9, dt); s.flash = damp(s.flash, 0, 4, dt); s.bk = damp(s.bk, 0, 2.2, dt); glow.current.color.setScalar(1.45 + s.flash * 1.7);
@@ -780,7 +782,7 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
       if (!awake) { y = 4.4; sc = 0; if (to.side === k) { x = .12; y = 1.9 + bob; z = .08; rz = -.1; rx = -.26; sc = 1; } } // a visit that arrives with ?to= sees its cartridge waiting
       else if (s.choice === k) { // chosen: a beat to let the other one step back, then over the slot, then down into it
         const go = now - s.tc > .16, free = o2.scale.x < .05 || o2.position.y > 1.66 || Math.abs(o2.position.x) > .7, drop = now - s.tc > .4 && free && Math.abs(c.position.x) < .12;
-        x = go ? 0 : c.position.x; z = open * LAYER.shell[1] + (drop ? 0 : .12); rz = 0; rx = 0; y = (drop ? 1.13 : go ? 2.04 : c.position.y + .02) + s.ring * 2.6; sc = 1 - s.t2; speed = drop ? 18 : 10; lane = 12; }
+        x = go ? 0 : c.position.x; z = open * LAYER.shell[1] + (drop ? 0 : .12); rz = 0; rx = 0; y = (drop ? 1.13 : go ? 2.04 : c.position.y + .02) + s.ring * 2.6; sc = 1 - Math.min(1, s.ring * 4); speed = drop ? 18 : 10; lane = 12; } // the works take the slot: it lifts out for them, and is back when they have gone
       else if (s.choice) { // the spare: straight up out of the slot first, then along the lane behind to where it parks
         if (c.position.y < 1.64 && Math.abs(c.position.x) < .5 && c.scale.x > .5) { x = 0; y = 2.1; z = c.position.z; rz = 0; rx = 0; sc = 1; speed = 14; }
         else { x = 1.5; y = 2.3 + bob; z = Math.abs(c.position.x - 1.5) > .35 ? -.62 : .1; rz = -.2; rx = -.08; sc = .66 * hero; lane = 14; } }
@@ -795,7 +797,7 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
       const d = i - s.w, ad = Math.abs(d), near = ad < .5, far = sm(.12, .45, ad), ins = s.ins && s.ins.i === i, hot = s.hv === i && !s.ins, come = sm(0, 1, clamp(s.ring * 1.5 - ad * .17));
       ringAt(d, o);
       let x = o.x, z = o.z, ry = o.ry, rx = hot && !near ? -.14 : 0, y = 2.12 + (1 - come) * 3.4 + Math.sin(now * 1.3 + i) * .03 - .06 + .16 * far + (hot ? .1 : 0), speed = 9;
-      let sc = i < works.length && ad < 3.3 ? Math.min(1, s.ring * 3) * (1 - .14 * far) * (hot ? 1.06 : 1) * (1 - s.gone) : 0; // at the end they shrink where they stand, as their dots leave
+      let sc = i < works.length && ad < 3.3 ? Math.min(1, s.ring * 3) * (1 - .14 * far) * (hot ? 1.06 : 1) : 0; // when the works are over they rise away again (ring)
       if (gameOn) { const up = 1 - sm(.18, .5, ad); x = d * 1.45; z = 1.5; ry = 0; rx = -HALF + .55 * up; y = -H / 2 + .08 + .52 * up + (1 - come) * 3.4 + (hot && !near ? .12 : 0); } // the game cartridge lays them on the floor like stepping stones; the one in front stands up
       if (ins) { x = 0; z = 0; ry = 0; rx = 0; sc = 1; y = now - s.ins.t0 > .26 ? 1.2 : 2.0; speed = 18; }
       c.position.set(damp(c.position.x, x, speed, dt), damp(c.position.y, y, speed, dt), damp(c.position.z, z, speed, dt));
@@ -809,7 +811,7 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     let jx = -1.3, jy = H / 2, jz = layer.shell.current.position.z, jr = r.rotation.y, jk = 1, walk = 0;
     if (s.m > .93) { const pw = wallPlace('end', gameOn, aspect, K.wp); wallDot(pw, ROOST[gameOn || portrait ? 1 : 0], gameOn ? 1 : 0, now, v); v.y += (gameOn ? .54 : .4) * pw.p; jr = pw.ry; jk = clamp(pw.p / .2, .62, 1); } // the blocks are down: up he goes (a small wall gets a smaller bird)
     else if (nr > .5 && s.roost) { v.set(s.roost.x, s.roost.y, s.roost.z); jr = 0; jk = clamp(s.roost.p / .3, 1, 1.6); } // a long way off and small in the frame: a bigger bird
-    else { if (s.t2) { const c = wc.current[Math.min(works.length - 1, Math.round(s.w))];
+    else { if (wk > .5) { const c = wc.current[Math.min(works.length - 1, Math.round(s.w))];
         if (gameOn) { const j = Math.round(s.w) - 1; jx = (j - s.w) * 1.45; jy = -H / 2 + (j >= 0 ? .146 + (s.hv === j && !s.ins ? .12 : 0) : 0); jz = 1.5; } // one stone behind the cartridge in front: he crosses the floor with the scroll
         else if (c && s.ins) { jx = c.position.x; jy = c.position.y + .49 * c.scale.y; jz = c.position.z; } // he rides a cartridge only on its way into the slot
         else { jx = KNOB.x; jy = KNOB.y + .3; jz = FZ + .15; walk = Math.abs(s.knobTo - s.knob) > .012 ? 1 : 0; } }
@@ -839,7 +841,7 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     // would only show its bottom edge, so there it is left out: the count is on the machine's screen
     const nm = num.current;
     // On a tall screen the carousel and the machine stand in front of it and only scraps of the figure would show: left out there too
-    nm.material.opacity = damp(nm.material.opacity, gameOn || portrait ? 0 : wk * (1 - s.gone) * (1 - s.dive) * .06, k6, dt); nm.visible = nm.material.opacity > .004;
+    nm.material.opacity = damp(nm.material.opacity, gameOn || portrait ? 0 : wk * (1 - s.dive) * .06, k6, dt); nm.visible = nm.material.opacity > .004;
     nm.position.set(-1.9, 1.75, -3.6);
 
     const playing = pl > .5 && s.phase === 'on';
@@ -969,12 +971,12 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
       {works.map((w, i) => <WorkCart key={w.side + w.short} w={w} n={i + 1} i={i} innerRef={el => { wc.current[i] = el; }} on={on}/>)}
       <VoxelHider S={S} on={on}/>
       <VoxelCat S={S} on={on}/>
-      <Dots S={S} works={works} game={side === 'game'}/>
       {[[-1.52, .93], [1.52, .93], [-1.52, -.93], [1.52, -.93]].map(([x, y], i) => <line key={'axis' + i} ref={el => { axis.current[i] = el; }} geometry={axisGeo} material={M.axis} position={[x, y, 0]} visible={false}/>)}
     </group>
     <DotWall S={S} kind="name"/>
     <DotWall S={S} kind="end"/>
     <ScoreWall S={S} content={content}/>
+    <Dots S={S} content={content} game={side === 'game'}/>
     <VoxelJay S={S} on={on}/>
     <mesh ref={num} position={[-1.9, 1.75, -3.6]} visible={false}><planeGeometry args={[5.6, 3.5]}/><meshBasicMaterial map={numeral.tex} transparent opacity={0} depthWrite={false} toneMapped={false}/></mesh>
     <Occluder innerRef={occ} side={side} n={works.length} words={words.work} cjk={lang !== 'en'}/>
@@ -1040,7 +1042,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   if (import.meta.env.DEV) window.__jl = Object.assign(window.__jl || {}, {runner: runner.current, setRes}); // development only, see Stage
   // The loading screen (Boot). ready: the scene has drawn its first frames. fonts: the page's own faces are in (or were given up on).
   // loaded: the loading screen has gone, and the machine may be woken. Until then no key, click or scroll reaches it
-  const [ready, setReady] = useState(false), [fonts, setFonts] = useState(false), [loaded, setLoaded] = useState(false);
+  const [ready, setReady] = useState(false), [fonts, setFonts] = useState(false), [loaded, setLoaded] = useState(() => import.meta.env.DEV && /[?&]boot=0\b/.test(location.search)); // development: ?boot=0 starts without the loading screen (it runs on frames, and a hidden test tab has none)
   live.current = {open, sec, T, lang, embedded, covered, loaded};
 
   // everything the visitor can do. The scene reads S every frame; React only redraws the words.
@@ -1083,10 +1085,10 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       over(i) { S.current.hv = i; if (i >= 0) sfx.hover(); },
       part(i) { hov.current = i; },
       // the changelog on the back: go to an entry (a row on the plate, a date in the list, the arrow keys), and say which row is under the pointer
-      log(i) { top(YC + clamp(i, 0, NC - 1) * STEPC); },
+      log(i) { top(lay.current.YC + clamp(i, 0, NC - 1) * STEPC); },
       stepLog(d) { a.log(Math.round(S.current.c) + d); },
       logOver(i) { const s = S.current; if (s.lh === i) return; s.lh = i; if (i >= 0) { sfx.hover(); a.tipKey('log'); } else a.tip(''); },
-      stepNum(d) { top(YS + clamp(Math.round(S.current.n) + d, 0, NS - 1) * STEPS); },
+      stepNum(d) { top(lay.current.YS + clamp(Math.round(S.current.n) + d, 0, NS - 1) * STEPS); },
       // selected work: go to a cartridge, or, if it is already in front, push it in
       work(i) { const s = S.current; if (a.near(i) && s.ring > .8 && s.gone < .2) a.insert(); else top(YW + i * STEP); },
       step(d) { const s = S.current, i = clamp(Math.round(s.w) + d, 0, lay.current.n - 1); if (i !== Math.round(s.w)) top(YW + i * STEP); },
@@ -1109,8 +1111,8 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       go(id, at) {
         const s = S.current, L = lay.current; if (s.phase === 'standby') { a.boot(); return; } if (s.busy) return;
         const st = STAGE[s.choice || 'product'];
-        const W = live.current.T.wipe, [y, label, sub, c] = id === 'top' ? [0, 'JL-01', W.top, st.bg] : id === 'about' ? [YA + .06, 'ABOUT', W.about, st.plan] : id === 'log' ? [YC, s.choice === 'game' ? 'PATCH' : 'LOG', W.log, st.log]
-          : id === 'play' ? [YP + .12, 'PLAY', W.play, st.play] : id === 'score' ? [YS, 'SCORE', W.score, st.score] : id === 'work' ? [YW, 'WORK', W.work, st.bg] : [L.end, 'HELLO', W.contact, st.flood];
+        const W = live.current.T.wipe, [y, label, sub, c] = id === 'top' ? [0, 'JL-01', W.top, st.bg] : id === 'about' ? [L.YA + .06, 'ABOUT', W.about, st.plan] : id === 'log' ? [L.YC, s.choice === 'game' ? 'PATCH' : 'LOG', W.log, st.log]
+          : id === 'play' ? [L.YP + .12, 'PLAY', W.play, st.play] : id === 'score' ? [L.YS, 'SCORE', W.score, st.score] : id === 'work' ? [YW, 'WORK', W.work, st.bg] : [L.end, 'HELLO', W.contact, st.flood];
         if (Math.abs(scrollY / innerHeight - y) < .06) return;
         s.busy = true; sfx.wipe();
         wipe.current({color: c, ink: inkOn(c), label, sub, x: at ? at.x : innerWidth / 2, y: at ? at.y : 44, mid: () => { scrollTo({top: y * innerHeight, behavior: 'instant'}); s.snap = true; }, done: () => { s.busy = false; }});
@@ -1158,22 +1160,23 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
     return (now, dt) => {
       const s = S.current, L = lay.current, y = scrollY / (innerHeight || 1); s.y = y;
       if (s.phase === 'standby' && y > .05) act.boot();
-      s.t1 = sm(.08, .92, y); s.tl = sm(YAE + .1, YC - .14, y); s.tp = sm(YCE + .08, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y); s.t3 = sm(L.contact, L.contact + .5, y);
+      const {WE, YA, YAE, YC, YCE, YP, YPE, YS, YSE} = L;
+      s.t1 = sm(WE + .12, YA - .08, y); s.tl = sm(YAE + .1, YC - .14, y); s.tp = sm(YCE + .08, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y); s.t3 = sm(L.contact, L.contact + .5, y);
       s.c = clamp((y - YC) / STEPC, 0, NC - 1); s.n = clamp((y - YS) / STEPS, 0, NS - 1);
-      // score -> work is a cut hidden behind a passing cartridge: cover runs 0..1 across the gap, and the world changes at its middle
-      const cover = clamp((y - YSE - .2) / (YW - YSE - .3)), t2 = cover >= .5 ? 1 : 0;
+      // the first screen -> the works is a cut hidden behind a passing cartridge: cover runs 0..1 across the gap, and the world changes at its middle
+      const cover = clamp((y - .3) / (YW - .4)), t2 = cover >= .5 ? 1 : 0;
       if (t2 !== s.t2) { s.t2 = t2; s.snap = true; if (!last.first) sfx.wipe(); }
       last.first = false; s.cover = cover;
-      s.explodeTo = t2 ? 0 : sm(.22, .95, y) * (1 - sm(YAE - .02, YAE + .3, y));
-      const part = y > .82 && y < YAE + .08 ? (hov.current ?? clamp(Math.floor((y - YA) / ((YAE - YA) / 5)), 0, 4)) : -1;
+      s.explodeTo = sm(WE + .3, YA - .05, y) * (1 - sm(YAE - .02, YAE + .3, y)); // the works leave first, then the machine comes apart
+      const part = y > YA - .18 && y < YAE + .08 ? (hov.current ?? clamp(Math.floor((y - YA) / ((YAE - YA) / 5)), 0, 4)) : -1;
       s.part = part;
-      s.ring = t2 * sm(.52, .96, cover); s.gone = sm(L.contact + .02, L.contact + .34, y);
+      s.ring = t2 * sm(.52, .96, cover) * (1 - sm(WE + .1, WE + .45, y)); s.gone = sm(L.contact + .02, L.contact + .34, y); // gone: the last number breaks up into the dots of the last wall
       s.w = clamp((y - YW) / STEP, 0, L.n - 1);
       s.flood = sm(L.contact + .04, L.contact + .62, y); s.m = sm(L.contact - .04, L.contact + .7, y);
       s.print = clamp((y - L.contact - .5) / 1.65);
       s.knobTo = y * 2.4 + s.kick; s.hop = damp(s.hop, 0, 7, dt);
       // which act this is (SEC)
-      const wi2 = Math.round(s.w), ci2 = Math.round(s.c), ni2 = Math.round(s.n), sec2 = y < .6 ? 0 : y < YAE + .3 ? 1 : y < YCE + .3 ? 2 : y < YPE + .3 ? 3 : !t2 ? 4 : y < L.contact + .2 ? 5 : 6;
+      const wi2 = Math.round(s.w), ci2 = Math.round(s.c), ni2 = Math.round(s.n), sec2 = !t2 ? SEC.hero : y < WE + .5 ? SEC.work : y < YAE + .3 ? SEC.about : y < YCE + .3 ? SEC.log : y < YPE + .3 ? SEC.play : y < L.contact + .2 ? SEC.score : SEC.end;
       if (sec2 !== last.sec) { last.sec = sec2; setSec(sec2); if (sec2 === SEC.end) setClock(clockOf(now - s.tb)); } // the receipt is stamped with how long the visit took to get here
       if (ci2 !== last.ci) { if (sec2 === SEC.log && last.ci >= 0) { sfx.tick(); s.jayKick = 1; } last.ci = ci2; setCi(ci2); }
       if (ni2 !== last.ni) { if (sec2 === SEC.score && last.ni >= 0) { sfx.chirp(); s.jayKick = 1; s.jaySay = 'note'; } last.ni = ni2; setNi(ni2); }
@@ -1194,15 +1197,15 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
 
       // the words follow the room: dark ink on a bright room, light ink on a dark one, and no grey on a flood of colour
       const r = el.root, side = s.choice || 'product', game = s.choice === 'game';
-      const tint = s.flood > .5 ? 'flood' : game && t2 && s.t3 < .5 ? 'work' : '';
-      const night = game && s.ts * (1 - t2) > .5; // the game cartridge's one dark room: the numbers
+      const tint = s.flood > .5 ? 'flood' : game && t2 && s.t1 < .5 ? 'work' : '';
+      const night = game && s.ts * (1 - s.t3) > .5; // the game cartridge's one dark room: the numbers
       const ink = (tint === 'flood' ? lum(STAGE[side].flood) > .5 : tint === 'work' ? lum(L.list[Math.min(wi2, L.n - 1)].color) > .5 : game && !night) ? 'dark' : 'light';
-      const vig = (game ? (night ? .5 : .08) : 1) * (1 - s.t1 * (1 - s.tl) * (1 - t2)) * (1 - s.flood * .7);
+      const vig = (game ? (night ? .5 : .08) : 1) * (1 - s.t1 * (1 - s.tl)) * (1 - s.flood * .7);
       if (r) { if (ink !== last.ink) { last.ink = ink; r.dataset.ink = ink; if (live.current.embedded && !live.current.covered) document.body.dataset.navTone = ink === 'dark' ? 'light' : 'dark'; } // the site's bar reads its ink from the room too
         if (tint !== last.tint) { last.tint = tint; r.dataset.tint = tint; }
         if (Math.abs(vig - last.vig) > .01) { last.vig = vig; r.style.setProperty('--vig', vig.toFixed(2)); } r.style.setProperty('--pr', s.print.toFixed(4)); }
 
-      const a1 = sm(.74, 1, y), a2 = sm(YAE, YAE + .22, y), c1 = sm(YC - .3, YC - .04, y), c2 = sm(YCE + .02, YCE + .24, y), p1 = sm(YP - .32, YP - .04, y), p2 = sm(YPE + .02, YPE + .24, y), n1 = sm(YS - .34, YS - .06, y), n2 = sm(YSE + .04, YSE + .22, y), w1 = t2 * sm(.62, .97, cover), w2 = sm(L.contact - .1, L.contact + .15, y), e1 = sm(L.contact + .34, L.contact + .72, y);
+      const a1 = sm(YA - .26, YA, y), a2 = sm(YAE, YAE + .22, y), c1 = sm(YC - .3, YC - .04, y), c2 = sm(YCE + .02, YCE + .24, y), p1 = sm(YP - .32, YP - .04, y), p2 = sm(YPE + .02, YPE + .24, y), n1 = sm(YS - .34, YS - .06, y), n2 = sm(YSE + .04, YSE + .22, y), w1 = t2 * sm(.62, .97, cover), w2 = sm(WE + .08, WE + .3, y), e1 = sm(L.contact + .34, L.contact + .72, y);
       show(el.title, 1 - sm(.06, .34, y), -y * 60); show(el.about, a1 * (1 - a2), (1 - a1) * 40 - a2 * 40); show(el.log, c1 * (1 - c2), (1 - c1) * 40 - c2 * 40); show(el.play, p1 * (1 - p2), (1 - p1) * 40 - p2 * 40); show(el.score, n1 * (1 - n2), (1 - n1) * 30 - n2 * 30);
       show(el.work, w1 * (1 - w2) * (1 - clamp(s.dive * 3)), (1 - w1) * 40 - w2 * 40); show(el.end, e1, (1 - e1) * 24);
       if (el.rec) el.rec.toggleAttribute('data-on', s.t3 > .01); // the paper only exists while the machine is in its printing position
@@ -1231,8 +1234,8 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       const i = '1234'.indexOf(k); if (k.length === 1 && i >= 0) { act.button(i); return; }
       if (k === 'r') { act.again(); return; }
       const at = live.current.sec;
-      if (at === 0) { if (lr) act.pickSide(lr < 0 ? 'product' : 'game'); else if (k === 'enter') act.choose(s.pick); }
-      else if (at === 1 && lr) scrollBy({top: lr * (YAE - YA) / 5 * innerHeight, behavior: 'smooth'});
+      if (at === SEC.hero) { if (lr) act.pickSide(lr < 0 ? 'product' : 'game'); else if (k === 'enter') act.choose(s.pick); }
+      else if (at === SEC.about && lr) scrollBy({top: lr * (lay.current.YAE - lay.current.YA) / 5 * innerHeight, behavior: 'smooth'});
       else if (at === SEC.log && lr) act.stepLog(lr);
       else if (at === SEC.play && (k === ' ' || k === 'arrowup' || k === 'w' || k === 'enter')) { e.preventDefault(); act.jump(); } // in the play act the space bar belongs to the game
       else if (at === SEC.score && lr) act.stepNum(lr);
@@ -1243,7 +1246,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
     const scroll = () => { stir(); clearTimeout(idle); idle = setTimeout(() => {
       const s = S.current, L = lay.current, y = scrollY / innerHeight; if (live.current.open != null || s.busy) return;
       const near = (y0, step, n) => y0 + clamp(Math.round((y - y0) / step), 0, n - 1) * step;
-      const ty = y > YW - .12 && y < L.contact - .22 ? near(YW, STEP, L.n) : y > YC - .08 && y < YCE + .04 ? near(YC, STEPC, NC) : y > YS - .08 && y < YSE + .04 ? near(YS, STEPS, NS) : null;
+      const ty = y > YW - .12 && y < L.WE + .2 ? near(YW, STEP, L.n) : y > L.YC - .08 && y < L.YCE + .04 ? near(L.YC, STEPC, NC) : y > L.YS - .08 && y < L.YSE + .04 ? near(L.YS, STEPS, NS) : null;
       if (ty != null && Math.abs(scrollY - ty * innerHeight) > 6) scrollTo({top: ty * innerHeight, behavior: 'smooth'});
     }, 170); };
     // the pointer: its own mark follows it, a button leans towards it, the receipt tilts under it
@@ -1266,7 +1269,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const L = lay.current, w = list[Math.min(wi, list.length - 1)], side = choice || 'product', who = choice || 'none';
   const tr = v => pickLang(v, lang), unit = x => T.work.units[x.short];
   const resume = SIDES[choice || 'game'].resume.href, all = SIDES[choice || 'game'].allWork.href;
-  const marks = [['top', 0], ['about', YA / L.end], ['log', YC / L.end], ['play', YP / L.end], ['score', YS / L.end], ['work', YW / L.end], ['contact', 1]];
+  const marks = [['top', 0], ['work', YW / L.end], ['about', L.YA / L.end], ['log', L.YC / L.end], ['play', L.YP / L.end], ['score', L.YS / L.end], ['contact', 1]]; // in the order of SEC
   const content = choice || 'game', loop = SIDES[content].loop, exp = SIDES[content].experience.slice(0, 5), logs = SIDES[content].experience.slice(0, NC), nums = SIDES[content].numbers.slice(0, NS);
   const lg = logs[Math.min(ci, logs.length - 1)], nm = nums[Math.min(ni, nums.length - 1)];
   const at = e => { const r = e.currentTarget.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; };
@@ -1275,8 +1278,8 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const follow = href => e => { if (!onOpen || !href || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; if (onOpen(href)) e.preventDefault(); };
   // What Jay says. The hints of every act are his: [words, stays until the situation changes]. Asleep he says nothing.
   const say = quip ? [quip, 0] : phase !== 'on' || nap ? null
-    : sec === 0 ? (choice ? [to.company ? T.say.hello(to.company) : T.say.scroll, 1] : [T.say.pick, 1])
-    : sec === 1 ? [T.say.layers, 0]
+    : sec === SEC.hero ? (choice ? [to.company ? T.say.hello(to.company) : T.say.scroll, 1] : [T.say.pick, 1])
+    : sec === SEC.about ? [T.say.layers, 0]
     : sec === SEC.log ? [T.say.log, 0]
     : sec === SEC.play ? (cleared ? [T.say.clear, 0] : demo ? [touch ? T.say.demoTouch : T.say.demo, 1] : [T.say.jump, 0])
     : sec === SEC.score ? [T.say.score, 0]
@@ -1284,7 +1287,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
     : [printed ? T.say.printed : T.say.printing, printed ? 0 : 1];
   const score = got.filter(Boolean).length;
   // As the site's home: the old home's places keep their names, so the site's menu and old links with a hash still land somewhere
-  const anchors = embedded ? [['home', 0], ['journey-about', YA + .06], ['journey-timeline', YC], ['systems', YW], ['product', YW], ['worlds', YW], ['contact', L.end]] : [];
+  const anchors = embedded ? [['home', 0], ['journey-about', L.YA + .06], ['journey-timeline', L.YC], ['systems', YW], ['product', YW], ['worlds', YW], ['contact', L.end]] : [];
   // the 3D scene is not built while a page of the site covers the home (a visit that lands on a case), only once the home is seen
   const [armed, setArmed] = useState(!covered);
   useEffect(() => { if (!covered) setArmed(true); }, [covered]);
@@ -1321,7 +1324,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
     {embedded ? <div className="jl-switch" onPointerDown={e => e.stopPropagation()}>{switcher}</div>
       : <header className="jl-top" onPointerDown={e => e.stopPropagation()}>
         <button className="jl-mark" onClick={e => act.go('top', at(e))}>JAY LIN</button>
-        <nav className="jl-nav">{[['about', SEC.about], ['work', SEC.work], ['contact', SEC.end]].map(([id, i]) => <button key={id} aria-current={sec === i} onClick={e => act.go(id, at(e))}>{T.rail[i]}</button>)}</nav>
+        <nav className="jl-nav">{[['work', SEC.work], ['about', SEC.about], ['contact', SEC.end]].map(([id, i]) => <button key={id} aria-current={sec === i} onClick={e => act.go(id, at(e))}>{T.rail[i]}</button>)}</nav>
         {switcher}
         <button className="jl-snd" onClick={() => { sfx.setMuted(!muted); setMuted(!muted); }}>{muted ? 'SND OFF' : 'SND ON'}</button>
       </header>}
