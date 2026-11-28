@@ -110,7 +110,7 @@ function World({item, reduced, root, artId, setArtId, sizeId, setSizeId, next, o
     <Problem/>
     <Scrolly id="at-flow" reduced={reduced} steps={steps} art="blue-hour" label={t(L('The drop flow', '上新流程'))} title={t(L('Atelier prototype, following the steps', 'Atelier 原型，跟着步骤走'))}
       heading={t(L('Five steps to a drop, then share it', '五步完成上新，再分享出去'))}
-      lede={t(L('The artist side is where the product earns its keep. Scroll through a drop; the phone runs the real prototype.', '产品值不值，要看画师这一端。往下滚动，走完一次上新；手机里跑的是真实原型。'))}/>
+      lede={t(L('Scroll through the artist’s drop flow in the live phone prototype.', '往下滚动，走完画师端上新流程；手机里是真实原型。'))}/>
     <Deferred minHeight={1800} label={t(L('The press, loading', '印刷机，加载中'))}>
       <Press reduced={reduced} artId={artId} setArtId={setArtId} sizeId={sizeId} setSizeId={setSizeId}/>
     </Deferred>
@@ -119,17 +119,17 @@ function World({item, reduced, root, artId, setArtId, sizeId, setSizeId, next, o
     </Deferred>
     <Decisions id="at-decisions" items={decisions}
       heading={t(L('What I chose, and what I tried first', '最后选了什么，之前试过什么'))}
-      lede={t(L('Five choices from three rounds of critique. Each label shows the choice; open it to see what it replaced.', '五个选择，来自三轮评审。每张标签写着最后的选择，展开能看到它替换了什么。'))}/>
+      lede={t(L('Five choices from three critique rounds. Open a label to see what it replaced.', '三轮评审，五个选择。展开标签查看被替换的方案。'))}/>
     <BeforeAfter id="at-compare" reduced={reduced} pairs={rounds} label={t(L('Compare round 1 with round 2', '对比第一轮和第二轮'))}
       heading={t(L('Round 1 → Round 2', '第一轮 → 第二轮'))}
-      lede={t(L('Round 2 came out of a design review. Pick a screen and drag across the phone to compare the two rounds.', '第二轮的改动来自一次设计评审。选一个界面，在手机上左右拖动，对比两轮。'))}>
+      lede={t(L('Round 2 follows a design review. Pick a screen and drag to compare.', '第二轮根据设计评审修改。选一个界面，左右拖动对比。'))}>
       <p className="atw-review-note"><span><b>{t(L('A model-assisted design review.', '借模型做了一次设计评审。'))}</b> {t(REVIEW_NOTE)}</span></p>
       <RoundChanges items={CHANGES.map(c => ({what: t(c.what), why: t(c.why)}))} title={t(L('What changed and why', '改了什么，为什么改'))}/>
     </BeforeAfter>
     <LivePrototype id="try" reduced={reduced} tasks={tasks} start={{screen: 'onboarding', art: 'blue-hour'}} name={t(L('Atelier prototype', 'Atelier 原型'))}
       heading={t(L('Try it yourself', '自己试试'))}
-      lede={t(L('This is the same prototype, at full size. Pick a task; the phone opens on the right screen.', '还是这个原型，原尺寸。选一个任务，手机会直接打开对应的界面。'))}
-      phoneLede={t(L('This is the same prototype. Each task opens it full screen, on the screen where the task starts.', '还是这个原型。每个任务都会全屏打开它，停在任务开始的界面。'))}
+      lede={t(L('Full-size prototype. Pick a task to open its starting screen.', '原尺寸原型。选任务，打开对应界面。'))}
+      phoneLede={t(L('Same prototype. Pick a task to open its starting screen full screen.', '同一个原型。选任务，全屏打开起始界面。'))}
       note={t(L('It runs in your browser only: no account, no payment, no shipping. Drafts and test orders stay in this browser until you reset.', '它只在你的浏览器里运行：不用账号，不付款，不发货。草稿和测试订单会一直留在这个浏览器里，直到你点重置。'))}
       after={<WatchCard className="atw-watch-card"/>}/>
     <Testing/>

@@ -44,7 +44,7 @@ export function ProductFooter() {
     <div>
       <p className="pp-foot-lead">{t(L('Write to me', '联系我'))}</p>
       <p><a href={`mailto:${author.email}`}>{author.email}</a></p>
-      <p><a href={RESUME}>{t(L('Résumé (PDF)', '简历（英文 PDF）'))}</a></p>
+      <p><a href={RESUME}>{t(L('Résumé (English PDF)', '英文简历（PDF）'))}</a></p>
     </div>
     <div>
       <p className="pp-foot-lead">{t(L('More of my work', '更多作品'))}</p>

@@ -24,8 +24,8 @@ export const T = {
   watchLen: L('50 s', '50 秒'),
   chips: [L('October 2026', '2026 年 10 月'), L('Product, brand and launch film', '产品、品牌和发布片'), L('Fictional, untested', '虚构，未测试')],
   about: L('About this project', '项目概况'),
-  effect: L('The sections below load as sketches. When one scrolls into view it is selected, agents mark its parts with dashed frames, and a scan line turns it into the finished section, the same steps Hako uses to build. This is an animation over text that is already on the page; nothing is generated. To build a sketch sooner, drag a box around it.',
-    '下面各节先以草图出现。滚动到某一节时，它会被框选，agent 用虚线框标出各个部分，再由一道扫描线把它变成完成的样子，步骤和 Hako 构建时一样。这只是动画，文字一开始就在页面里，没有实时生成任何内容。想早点看到某一节，可以在它的草图外面拖一个框。'),
+  effect: L('Sections start as sketches; scrolling selects them, outlines agent frames, then scans them into finished form, following Hako’s build sequence. Text is prewritten, not generated live. Drag a box to reveal a section early.',
+    '各节先显示草图；滚动后依次框选、描出 agent 虚线框，再扫描成形，与 Hako 构建同序。文字预先写好，没有实时生成。也可拖框提前展开。'),
   filmLabel: L('hako.mp4 · launch film · 0:50 · 1080p60', 'hako.mp4 · 发布片 · 0:50 · 1080p60'),
   filmAlt: L('The opening of the Hako launch film: a persimmon selection box drawn around the words “Draw a box.”', 'Hako 发布片的开头：一个柿子橙色的选框框住 “Draw a box.” 这几个字'),
   playFilm: L('Play the film', '播放发布片'),
@@ -40,7 +40,7 @@ export const T = {
   demoLede: L('Drag a box over part of the sketch and press Build. Each agent takes one region. When a finished region covers what a teammate’s note asked for, that teammate ticks the note. Ship becomes available once one region is built.',
     '在草图上拖一个框，按 Build。每个 agent 负责一块区域。某块做好以后，如果正好是谁便签上要的，那个人会把便签勾掉。有一块做好，就可以点 Ship。'),
   stepsTitle: L('The full flow in the film', '片子里的完整流程'),
-  stepsLede: L('Eight frames from the 50-second film, in order. Each button plays the film from that frame.', '从 50 秒的片子里按顺序取了八帧，每帧下面的按钮会从这一帧开始播放。'),
+  stepsLede: L('Eight frames in order from the 50-second film. Use each frame’s button to play from there.', '50 秒影片的八帧，按顺序排列。点帧下按钮，从该帧播放。'),
   playFrom: s => L(`Play from ${s}`, `从 ${s} 开始播放`),
 
   // 02
@@ -74,7 +74,7 @@ export const T = {
   // 04
   k4: L('04 · Limits, and what I’d test', '04 · 局限，以及我会怎么测'),
   h4: L('What the film and the demo leave out', '片子和演示没有涉及的部分'),
-  l4: L('The film only shows the case where everything works. Below are the cases it leaves out, then the tests I would run first.', '片子只拍了一切顺利的情况。下面先列出它没拍到的情况，再列出我会先做的测试。'),
+  l4: L('The film shows only the happy path. Below are the missing cases and priority tests.', '片子只拍了一切顺利的情况。下面是它没拍到的，和我会先做的测试。'),
   testsTitle: L('What I’d test first', '我会先测什么'),
   resultsTitle: L('Results (not run yet)', '结果（还没测）'),
   resultsBadge: L('Placeholder until the sessions are run', '占位，测完再填'),

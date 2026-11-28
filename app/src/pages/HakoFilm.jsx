@@ -802,7 +802,7 @@ export default function HakoFilm({lang,reduced,onNavigate}){
    </section>
 
    <section className="st-section hk-film-section" aria-labelledby="hk-beats">
-    <SectionHead index={`V1 · A2 / ${en?'TEN BEATS':'十个段落'}`} title={<Sel id="hk-beats">{en?'How each beat was built':'每一段的做法'}</Sel>} lead={en?'Scrolling moves through the ten beats. Each card lists the camera move, how the beat was made and the sounds in it. Click a still to play the film from that point.':'往下滚动会依次经过十个段落。每张卡片写了镜头运动、这一段的做法和其中的声音。点画面可以从那里开始播放。'}/>
+    <SectionHead index={`V1 · A2 / ${en?'TEN BEATS':'十个段落'}`} title={<Sel id="hk-beats">{en?'How each beat was built':'每一段的做法'}</Sel>} lead={en?'Ten sections with camera moves, methods and sounds. Click a frame to play from there.':'十个段落，卡片列出运镜、做法和声音。点画面，从该段播放。'}/>
     <Reel lang={lang} reduced={reduced} onPlay={jump}/>
    </section>
 

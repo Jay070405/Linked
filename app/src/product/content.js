@@ -6,9 +6,9 @@ export const PRODUCT_HOME = '/product';
 
 export const POSITIONING = 'I build products for people who make things.';
 export const POSITIONING_LINES = ['I build products for', 'people who make things.'];
-export const SUBLINE = 'I’m an illustrator and a business student at Duke Fuqua, and I ship software with AI agents. I’m looking for product roles starting mid-2027.';
+export const SUBLINE = 'Illustrator and Duke Fuqua business student. I build and ship software with AI agents. Seeking product roles from mid-2027.';
 export const POSITIONING_LINES_ZH = ['我为创作者', '做产品。'];
-export const SUBLINE_ZH = '我是插画师，也在杜克大学富卡商学院读商科。我和 AI agent 一起写软件，把产品做出来、发上线。现在在找 2027 年年中入职的产品岗位。';
+export const SUBLINE_ZH = '插画师，在杜克富卡商学院读商科。和 AI agent 一起写软件、发上线。在找 2027 年年中入职的产品岗位。';
 
 // What each evidence label means across the case studies. A case can narrow a meaning in its own legend.
 export const EVIDENCE = ['Measured', 'Sourced', 'Estimated', 'Simulated', 'Hypothesis'];
@@ -26,7 +26,7 @@ export const PRODUCT_CASES = [
   {
     slug: 'ready-for-agents',
     title: 'Ready for agents',
-    subtitle: 'What an AI agent can’t recover from a Figma file — and the handoff I designed around it',
+    subtitle: 'What AI agents can’t read in a Figma file, and the handoff I designed around it',
     pageTitle: 'Ready for agents',
     summary: 'I measured what coding agents lose when they build from a Figma file (37 builds), then designed a lens on Figma’s Check designs that binds what you choose in one undo and tells the agent the rest.',
     kind: 'Research, then product design',
@@ -34,7 +34,7 @@ export const PRODUCT_CASES = [
     status: 'Testing next',
     proof: {label: 'Measured', text: 'With only variables bound, 9 of 9 builds followed every token change; without them, the median was 50%.'},
     zh: {
-      subtitle: 'Figma 文件里有些信息，AI agent 读不出来；我围绕这一点设计了交付方式',
+      subtitle: 'Figma 文件里 AI agent 读不出来的信息，和我设计的交付方式',
       summary: '我先测了 coding agent 照着 Figma 文件写代码会丢掉什么（37 次构建），再在 Figma 的 Check designs 里设计了一个视图：你选中的值一次绑定，一步就能撤销；剩下的告诉 agent。',
       kind: '先研究，再做产品设计',
       when: '2026 年 10 月',
@@ -48,7 +48,7 @@ export const PRODUCT_CASES = [
   {
     slug: 'atelier',
     title: 'Atelier',
-    subtitle: 'A print studio for illustrators: sell prints of your work without running a store',
+    subtitle: 'A print studio for illustrators: sell prints without running a store',
     pageTitle: 'Atelier, a print studio for illustrators',
     summary: 'A mobile app that turns a finished illustration into a print people can buy, and won’t let the artist sell a size that will print badly.',
     kind: 'Mobile product design, coded prototype',
@@ -56,7 +56,7 @@ export const PRODUCT_CASES = [
     status: 'Testing next',
     zh: {
       pageTitle: 'Atelier，给插画师的印品工作室',
-      subtitle: '给插画师的印品工作室：用不着自己开一家店，也能把画印出来卖',
+      subtitle: '给插画师的印品工作室：不用开店，也能卖印品',
       summary: '一个手机 app，把画好的插画变成别人能买的印品；印出来会糊的尺寸，不让上架。',
       kind: '移动端产品设计，代码原型',
       when: '2026 年 10 月',
@@ -67,7 +67,7 @@ export const PRODUCT_CASES = [
   {
     slug: 'last-100-feet',
     title: 'Last 100 Feet',
-    subtitle: 'A resident maps the way from the curb to their door once; every courier after them follows it without calling',
+    subtitle: 'Residents map curb-to-door routes once; every courier follows without calling',
     pageTitle: 'Last 100 Feet, door routes for apartment deliveries',
     summary: 'A two-sided mobile concept: the resident marks the way in on a blank site plan, and couriers follow photo cards from the stop to the door, with a gate code that still opens when GPS is wrong.',
     kind: 'Service design, two-sided mobile',
@@ -75,7 +75,7 @@ export const PRODUCT_CASES = [
     status: 'Testing next',
     zh: {
       pageTitle: 'Last 100 Feet：公寓配送的入户路线',
-      subtitle: '住户把从路边到家门口的路标一次，之后每位骑手都照着走，不用再打电话',
+      subtitle: '住户把路边到家门口的路标一次，之后每位骑手照着走，不用打电话',
       summary: '一个双边移动端概念。住户在空白的小区平面图上标出进门的路；骑手从停车点出发，跟着照片卡片走到门口。GPS 出错时，门禁码照样能用。',
       kind: '服务设计，双边移动端',
       when: '2026 年 10 月',
@@ -88,7 +88,7 @@ export const PRODUCT_CASES = [
   {
     slug: 'choose-not-to-lose',
     title: 'Choose Not to Lose',
-    subtitle: 'A health-plan picker that prices the whole year and flags the plan costing more for the same coverage, with the arithmetic',
+    subtitle: 'A health-plan picker: yearly costs and the math behind pricier plans with the same coverage',
     pageTitle: 'Choose Not to Lose, a health-plan picker',
     summary: 'A benefits-enrollment concept that puts four fictional plans on one yearly axis, proves which plan costs more for the same coverage, and still lets you choose it.',
     kind: 'Decision support, desktop web',
@@ -96,7 +96,7 @@ export const PRODUCT_CASES = [
     status: 'Testing next',
     zh: {
       pageTitle: 'Choose Not to Lose：医保方案选择器',
-      subtitle: '医保方案选择器：按全年算总账，标出保障一样却更贵的方案，附上算式',
+      subtitle: '医保方案选择器：算全年总账，标出保障一样却更贵的方案，附算式',
       summary: '员工选保的概念设计：四个虚构方案放在同一条全年费用轴上，证明哪个方案保障一样却更贵，但仍然让你选它。',
       kind: '决策辅助，桌面网页',
       when: '2026 年 10 月',
@@ -109,7 +109,7 @@ export const PRODUCT_CASES = [
   {
     slug: 'arden',
     title: 'Arden',
-    subtitle: 'AI glasses designed as a whole product: glasses first, for the wearer and for the people around them',
+    subtitle: 'AI glasses as a whole product: glasses first, for wearers and bystanders',
     pageTitle: 'Arden, AI glasses that are glasses first',
     summary: 'A titanium pair of AI glasses with a camera, open-ear audio and a small display, designed as glasses first: a capture light that is visible but not loud, an app for the glasses rather than the camera, and Hearing Check-in.',
     kind: 'Hardware and iOS concept',
@@ -117,7 +117,7 @@ export const PRODUCT_CASES = [
     status: 'Testing next',
     zh: {
       pageTitle: 'Arden：先是一副眼镜的 AI 眼镜',
-      subtitle: '当成一个完整产品来设计的 AI 眼镜：对佩戴者和身边的人来说，它首先是一副眼镜',
+      subtitle: 'AI 眼镜，当成完整产品来设计：对佩戴者和身边的人，它首先是一副眼镜',
       summary: '一副钛金属 AI 眼镜，有摄像头、开放式音频和一块小显示屏，先按眼镜来设计：拍摄指示灯看得见但不刺眼，app 为眼镜服务而不是为摄像头服务，还有 Hearing Check-in。',
       kind: '硬件与 iOS 概念设计',
       when: '2026 年 10 月',
@@ -130,7 +130,7 @@ export const PRODUCT_CASES = [
   {
     slug: 'hako',
     title: 'Hako',
-    subtitle: 'A team canvas where you draw a box around half-made work and agents build what’s inside, with teammates reviewing, through to shipping',
+    subtitle: 'A team canvas: select unfinished work, let agents build, and review together through shipping',
     pageTitle: 'Hako, a canvas where agents build what you select',
     summary: 'A fictional SaaS canvas, designed with its brand for a launch film. A selection box sets the scope of the work, colour shows whether a person or an agent made a change, agents build inside frames on the canvas, and the selected box is what ships.',
     kind: 'SaaS concept: product and brand',
@@ -138,7 +138,7 @@ export const PRODUCT_CASES = [
     status: 'Concept',
     zh: {
       pageTitle: 'Hako：agent 按你的框选来构建的画布',
-      subtitle: '团队画布：在做了一半的东西外面画一个框，agent 把框里的内容做出来，队友一起看，一直到发布',
+      subtitle: '团队画布：把做了一半的东西框起来，agent 把它做完，队友一起看，直到发布',
       summary: '一个虚构的 SaaS 画布，和品牌一起为一支发布片设计。选框划定工作范围，颜色区分改动来自人还是 agent，agent 在画布上的框里构建，选中的框就是发布的内容。',
       kind: 'SaaS 概念设计：产品与品牌',
       when: '2026 年 10 月',
@@ -151,7 +151,7 @@ export const PRODUCT_CASES = [
   {
     slug: 'microclimate',
     title: 'Microclimate',
-    subtitle: 'An office chair that heats or cools your upper back, lower back and seat separately, with a motorised backrest and lumbar',
+    subtitle: 'An office chair with separate heat and air for upper back, lower back and seat, plus motorised backrest and lumbar',
     pageTitle: 'Microclimate, a chair with three heated and cooled zones',
     summary: 'A concept office chair you can operate in 3D: three zones that heat or blow air on their own, a backrest and lumbar on motors that an AI adjusts within set limits, an armrest panel, a phone app, and the chair taken apart into 11 modules.',
     kind: 'Industrial design and iOS concept',
@@ -160,7 +160,7 @@ export const PRODUCT_CASES = [
     zh: {
       title: '小气候',
       pageTitle: '小气候：分三个区加热和吹风的椅子',
-      subtitle: '一把办公椅：上背、腰和座垫分开加热或吹风，靠背和腰托用电机调',
+      subtitle: '办公椅：上背、腰、座垫分别加热或通风，靠背与腰托电动调节',
       summary: '一把能在网页上直接操作的概念办公椅：三个区各自加热或吹风，靠背和腰托用电机调，AI 在限定范围内帮你调；有扶手控制面板和手机 App，整把椅子拆成 11 个模块。',
       kind: '工业设计与 iOS 概念设计',
       when: '2026 年 11 月',

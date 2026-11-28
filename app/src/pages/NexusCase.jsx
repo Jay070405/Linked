@@ -27,6 +27,6 @@ export default function NexusCase({item,lang,reduced}) {
    <figcaption><span>{en?'FULL SHOWCASE / ORIGINAL AUDIO':'完整演示 / 原声'}</span><span>1920 × 1080 · UNITY</span></figcaption>
   </figure>
   {failed&&<p className="nexus-error" role="alert">{en?'The player could not load the film. Use the video link below to open it directly.':'播放器暂时未能加载，请通过下方链接直接打开视频。'}</p>}
-  <footer className="nexus-resources"><p>{en?'Watch at your own pace. Fullscreen and playback controls are available in the player.':'按自己的节奏观看。可在播放器中拖动进度、调节音量或全屏播放。'}</p><a href={item.video} target="_blank" rel="noreferrer">{en?'Open video':'单独打开视频'} ↗</a><a href={item.video} download="NEXUS-Chapter-01.mp4">{en?'Download video':'下载视频'} ↓</a></footer>
+  <footer className="nexus-resources"><p>{en?'Scrub, adjust the volume or watch full screen.':'拖动进度、调节音量或全屏播放。'}</p><a href={item.video} target="_blank" rel="noreferrer">{en?'Open video':'单独打开视频'} ↗</a><a href={item.video} download="NEXUS-Chapter-01.mp4">{en?'Download video':'下载视频'} ↓</a></footer>
  </article>;
 }

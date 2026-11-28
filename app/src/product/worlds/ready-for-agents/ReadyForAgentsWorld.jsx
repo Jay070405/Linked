@@ -375,7 +375,7 @@ function World({item, reduced, forcePlain = false}) {
                   </>, 'is-xl');
                   case 'rounds': return frame('rounds', <BeforeAfter id="rfaw-compare" reduced={motionOff} frame="panel" ratio="1200 / 1420" size={[1200, 1420]} pairs={rounds}
                     label={t(L('Compare round 1 with round 2', '对比第一轮和第二轮'))} heading={t(L('Round 1 → Round 2', '第一轮 → 第二轮'))}
-                    lede={t(L('Round 2 came out of a design review. Pick a state and drag across it to compare the two rounds.', '第二轮的改动来自一次设计评审。选一个状态，左右拖动，对比两轮。'))}>
+                    lede={t(L('Round 2 follows a design review. Pick a state and drag to compare.', '第二轮根据设计评审修改。选一个状态，左右拖动对比。'))}>
                     <p className="v2-review-note"><span>{zh
                       ? <><b>借模型做了一次设计评审。</b>我让模型站在 Figma 设计负责人的角度评第一轮。它打的分是：工艺 7，交互 5，产品思维 6，还按轻重排了八项修改；第二轮全做了。这只是评审，不是找设计师做的测试。</>
                       : <><b>A model-assisted design review.</b> I asked a model to critique round 1 as a Figma design lead would. It scored craft 7, interaction 5 and product thinking 6, and ranked eight fixes; round 2 builds them. It’s a critique, not a test with designers.</>}</span></p>
@@ -388,7 +388,7 @@ function World({item, reduced, forcePlain = false}) {
                     <AgentSide/>
                   </>, 'is-xl');
                   case 'try': return frame('try', <>
-                    <LiveEditor tasks={TASKS} reduced={motionOff} head={<Head level={2} id="try-title" title={L('Try it yourself', '自己试试')} lede={L('The same prototype, life-size. Pick a task; the editor opens where it starts.', '还是这个原型，原尺寸。选一个任务，编辑器会停在任务开始的地方。')}/>}/>
+                    <LiveEditor tasks={TASKS} reduced={motionOff} head={<Head level={2} id="try-title" title={L('Try it yourself', '自己试试')} lede={L('Full-size prototype. Pick a task to open its starting point in the editor.', '原尺寸原型。选任务，编辑器打开对应位置。')}/>}/>
                   </>, 'is-live');
                   case 'testing': return frame('testing', <Testing/>, 'is-xl');
                   case 'reflection': return frame('reflection', <Reflection/>, 'is-xl');
@@ -476,7 +476,7 @@ function FlowStep({step, i, n}) {
   return <div className="rfaw-flow">
     {i === 0 ? <div className="rfaw-flow-intro">
       <h2 className="rfaw-h2 is-flow" data-agent="Text">{t(L('From unbound to applied, in seven states', '从“未绑定”到“已应用”'))}</h2>
-      <p className="rfaw-lede">{t(L('Each frame shows the real prototype, cropped to the part a step is about. Scroll on to move along the flow.', '一共七个状态。每个 frame 里都是真实原型，只裁出和这一步有关的部分。继续滚动，顺着流程往下走。'))}</p>
+      <p className="rfaw-lede">{t(L('Seven states, each cropped from the live prototype. Scroll through the flow.', '七个状态，都从真实原型里裁出来。往下滚，顺着流程走。'))}</p>
     </div> : null}
     <div className="rfaw-flow-shot" data-jay=".96,.08"><Crop step={step} alt={t(step.alt)}/></div>
     <p className="rfaw-kicker">{zh ? `第 ${i + 1} 步，共 ${n} 步` : `Step ${i + 1} of ${n}`}</p>
@@ -509,7 +509,7 @@ const RESULTS = [
 function Testing() {
   const {t, zh} = useCaseLang();
   return <div className="rfaw-testing">
-    <Head level={2} id="testing-title" title={L('Five sessions decide what stays', '五场测试决定去留')} lede={L('Nothing in the design chapter has been tested with designers yet. This is the plan, and the space the results will fill.', '设计这部分还没找设计师测过。下面是测试计划，结果的位置也留好了。')}/>
+    <Head level={2} id="testing-title" title={L('Five sessions decide what stays', '五场测试决定去留')} lede={L('The design has not been tested with designers; the plan and empty results follow.', '这部分设计还没找设计师测过。下面是测试计划，结果先空着。')}/>
     <div className="rfaw-testing-grid">
       <div>
         <h3 className="rfaw-h4">{t(L('Plan', '计划'))}</h3>

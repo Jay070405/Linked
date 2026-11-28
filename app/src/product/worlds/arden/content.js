@@ -11,8 +11,8 @@ export const TITLE = 'Arden';
 export const HERO = {
   kind: L('Hardware and iOS concept', '硬件与 iOS 概念设计'),
   title: L('Arden. Glasses first.', 'Arden。​先是​一副眼镜。'),
-  line: L('AI glasses with a camera, open-ear audio and a small display in the right lens, designed to be worn as glasses before anything else.',
-    '一副 AI 眼镜：有摄像头、开放式音频，右镜片里还有一块小显示屏。设计时先把它当眼镜来做。'),
+  line: L('AI glasses with a camera, open-ear audio and a small display in the right lens. Designed as glasses first.',
+    'AI 眼镜：摄像头、开放式音频、右镜片小显示屏。先按眼镜设计。'),
   concept: L('Concept. Not affiliated with any company.', '概念作品，与任何公司无关。'),
   chips: [L('Solo: product and industrial design, 3D, iOS app', '独立完成：产品与工业设计、3D、iOS app'), L('October 2026', '2026 年 10 月'), L('Not yet tested with people', '还没找人测试')],
   skip: L('Skip the experience: read it plainly', '跳过体验，直接读简洁版'),
@@ -39,7 +39,7 @@ export const PROBLEM = {
   points: [
     {title: L('They’re heavy.', '太重。'), text: L('Each feature adds grams to something that sits on your nose all day. The display models weigh the most.', '每加一个功能就多几克，而它整天压在你的鼻梁上。带显示屏的最重。'), ev: 'Sourced'},
     {title: L('The camera makes people tense.', '摄像头让旁人紧张。'), text: L('The people around you can’t tell when it’s filming, and a small light is easy to miss or cover.', '旁人不知道它什么时候在拍，一颗小灯也很容易看漏，或者被遮住。'), ev: 'Sourced'},
-    {title: L('The app serves the camera.', 'app 围着摄像头转。'), text: L('Companion apps tend to centre on captures. The glasses themselves (fit, battery, display, hearing) come second.', '配套 app 往往围着拍摄内容转，眼镜本身（佩戴、电量、显示、听力）排在后面。'), ev: 'Hypothesis'},
+    {title: L('The app serves the camera.', 'app 围着摄像头转。'), text: L('Companion apps often prioritise captured content over fit, battery, display and hearing.', '配套 app 常以拍摄内容为中心，把佩戴、电量、显示和听力排在后面。'), ev: 'Hypothesis'},
   ],
 };
 
@@ -348,7 +348,7 @@ export const CAPTURE = {
   lede: L('People nearby should know when Arden is recording. But many of us tense up in front of a camera, and part of the point of glasses is that nobody feels a phone pointed at them.',
     '身边的人应该知道 Arden 什么时候在拍。可很多人一面对镜头就会紧张，而眼镜的意义之一，就是不让人觉得有部手机正对着自己。'),
   rules: [
-    [L('Hidden until lit', '不亮就看不见'), L('A soft white light behind micro-perforations in the titanium, next to the camera. Off, there is nothing to see.', '摄像头旁边的钛金属上有一片微孔，后面是一盏柔和的白灯。不亮的时候，什么也看不出来。')],
+    [L('Hidden until lit', '不亮就看不见'), L('A soft white light sits behind microperforations in the titanium beside the camera, invisible when off.', '摄像头旁的钛金属上有一片微孔，后面是一盏柔和的白灯。不亮时看不出来。')],
     [L('Always on during capture', '拍摄时一定亮'), L('It lights for photos, video and visual questions, and it can’t be turned off. If the light fails or is covered, the camera has no power.', '拍照、录像、问它“我在看什么”时都会亮，而且关不掉。灯坏了或被遮住，摄像头就断电。')],
     [L('Brighter in the sun', '晴天更亮'), L('A light sensor sets the brightness: dim indoors so it doesn’t glare, bright outdoors so it is still seen.', '光线传感器调节亮度：室内暗一些，不刺眼；室外亮一些，照样看得见。')],
     [L('A quiet shutter', '轻轻的快门声'), L('A short, soft sound for photos. The wearer also sees the capture state in the display.', '拍照时有一声很轻的短音。佩戴者在显示屏里也能看到拍摄状态。')],

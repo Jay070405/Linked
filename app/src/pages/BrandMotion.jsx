@@ -28,7 +28,7 @@ export default function BrandMotion({lang,onNavigate}){
     event.preventDefault();onNavigate('/other-project');
    }}>← Other Project</a><span>IDENTITY / MOTION</span></div>
    <div className="brand-motion-title"><h1>JAY LIN</h1><p>Between rules <i>& wonder.</i></p></div>
-   <div className="brand-motion-intro"><span>{en?'BRAND & MOTION':'品牌与动态设计'}</span><p>{en?'A personal identity in stills and motion. A portfolio film and a short logo animation bring the mark into view.':'以静态与动态呈现个人品牌。通过作品集展示影片与 Logo 动效，让标识与作品一起被看见。'}</p></div>
+   <div className="brand-motion-intro"><span>{en?'BRAND & MOTION':'品牌与动态设计'}</span><p>{en?'Personal brand visuals, portfolio film and logo motion.':'个人品牌静态视觉、作品集影片与 Logo 动效。'}</p></div>
   </header>
   <figure className="brand-motion-identity">
    <img src={media+'/identity.png'} width="1920" height="1080" alt={en?'JAY LIN identity — JL monogram and Between rules & wonder tagline':'JAY LIN 品牌视觉：JL 标识与 Between rules & wonder 标语'} fetchPriority="high"/>

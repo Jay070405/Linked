@@ -100,8 +100,8 @@ export const UI = {
   oneAndHalfMin: L('1.5 min', '1.5 分钟'),
   watchApp: L('Watch the app in use', '看看原型怎么用'),
   appVideoMeta: L('Video, 1.5 min', '视频，1.5 分钟'),
-  captionsBurnedIn: L('Captions are burned into the video.', '字幕已经做进视频画面里了。'),
-  filmSilent: L('The film has no sound; its words are on screen.', '宣传片没有声音，文字都在画面上。'),
+  captionsBurnedIn: L('Burned-in captions.', '视频内嵌字幕。'),
+  filmSilent: L('Silent film with on-screen text.', '无声宣传片，文字在画面中。'),
   videoMissing: L('This video isn’t up yet.', '这段视频还没放上来。'),
   watchAppInstead: L('Watch the app instead', '先看原型演示'),
 };

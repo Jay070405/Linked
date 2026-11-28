@@ -90,7 +90,7 @@ export default function Gallery({reduced}) {
       <div ref={track} className="atw-track" onFocus={onFocusIn} tabIndex={reduced ? 0 : undefined} aria-label={reduced ? t(L('The collection, scroll sideways', '作品陈列，可左右滚动')) : undefined}>
         <div className="atw-intro">
           <h2 id="at-gallery-title" className="atw-h2">{t(L('The collection', '作品陈列'))}</h2>
-          <p className="atw-walltext">{t(L('Atelier’s catalog is eight of my own paintings. They hang here with the label a collector would see: the original file’s size, the largest print it makes sharp, and its price.', 'Atelier 的作品库是我自己的八幅画。它们挂在这里，旁边是藏家会看到的标签：原图尺寸、能印清楚的最大尺寸，以及价格。'))}</p>
+          <p className="atw-walltext">{t(L('Catalog: eight of my paintings. Collector labels show file dimensions, the largest sharp print size and price.', '作品库：我自己的八幅画。藏家标签列出原图尺寸、最大清晰印刷尺寸和价格。'))}</p>
           <p className="atw-hint">{fine ? t(L('Move the light across a painting to see the original file up close. Click to enlarge.', '把光移到画上，可以近看原图。点击放大。')) : t(L('Tap a painting to light it, and tap again to enlarge it.', '轻点一幅画把它照亮，再点一次放大。'))}</p>
           <dl className="atw-facts">
             {NUMBERS.map(n => <div key={n.label.en}>

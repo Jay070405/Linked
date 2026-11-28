@@ -110,7 +110,7 @@ export default function Press({reduced, artId, setArtId, sizeId, setSizeId}) {
   return <section ref={root} id="at-press" className={`atw-press${reduced ? ' is-still' : ''}`} aria-labelledby="at-press-title">
     <div className="atw-room-head">
       <h2 id="at-press-title" className="atw-h2">{t(L("The press", "印刷机"))}</h2>
-      <p className="atw-lede">{t(L("The print check is the heart of Atelier, so here it is by hand. Choose a painting and keep scrolling: the press lays down its four inks one pass at a time, then the file’s pixels decide how big the print can go.", "印前检查是 Atelier 的核心，所以这里手动走一遍。选一幅画，继续往下滚：印刷机一次印一种墨，四遍印完，再由文件的像素决定这张画能印多大。"))}</p>
+      <p className="atw-lede">{t(L("Print checks are Atelier’s core. Pick a painting and scroll: four ink passes, then the file’s pixels determine its print size.", "Atelier 的核心是印前检查。选画并往下滚：四遍叠印四色墨，再按文件像素确定可印尺寸。"))}</p>
     </div>
     {reduced || phone ? <Picker a={a} setArtId={setArtId} className="atw-press-picker"/> : null}
     {reduced ? <StillPasses a={a} d={d} sep={sep} place={place}/> : <div ref={pin} className="atw-press-pin">

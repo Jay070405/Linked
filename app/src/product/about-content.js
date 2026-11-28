@@ -12,11 +12,11 @@ const RESUME_ZH = '/assets/docs/jay-lin-systems-resume-zh.pdf';
 
 export const SIDES = {
   product: {
-    label: L('PRODUCT SIDE', 'PRODUCT · 产品这一面'),
+    label: L('Product', '产品'),
     word: 'PRODUCT',
     role: L('Product manager', '产品经理'),
-    lead: L('Trained illustrator and business student who builds working software with AI coding agents. I work on the products people use to make things.',
-      '插画出身，在读商科，用 AI coding agent 把软件真的做出来。我做的是人们用来做东西的产品。'),
+    lead: L('Illustration-trained, studying business. I build software with AI coding agents and products for people who make things.',
+      '插画出身，在读商科。用 AI coding agent 把软件做出来，给做东西的人做产品。'),
     openTo: L('Product roles · mid-2027', '产品岗位 · 2027 年年中'),
     loop: [
       {key: 'GOAL', title: L('A courier reaches the door without calling', '让骑手不用打电话，也能找到门口'), meta: L('Last 100 Feet · service design', 'Last 100 Feet · 服务设计'), href: '/product/last-100-feet'},
@@ -25,9 +25,9 @@ export const SIDES = {
     ],
     workNote: L('Every case has a prototype you can try', '每个案例都有可以试用的原型'),
     work: [
-      {title: 'Atelier', sub: L('A print studio for illustrators: sell prints without running a store', '给插画师的印品工作室：不用自己开店，也能把画印出来卖'), img: '/assets/about/atelier.webp', fit: 'phone', href: '/product/atelier'},
+      {title: 'Atelier', sub: L('A print studio for illustrators: sell prints without running a store', '给插画师的印品工作室：不用开店，也能卖印品'), img: '/assets/about/atelier.webp', fit: 'phone', href: '/product/atelier'},
       {title: 'Last 100 Feet', sub: L('A resident maps the way to the door once; every courier after follows it without calling', '住户把路标一次，之后每位骑手都照着走，不用再打电话'), img: '/assets/about/last-100-feet.webp', href: '/product/last-100-feet'},
-      {title: 'Ready for agents', sub: L('What an AI agent can’t read from a Figma file, and the handoff I designed around it', 'Figma 文件里有些信息 AI agent 读不出来，我围绕这一点设计交付方式'), img: '/assets/about/ready-for-agents.webp', href: '/product/ready-for-agents'},
+      {title: 'Ready for agents', sub: L('What AI agents can’t read in a Figma file, and the handoff I designed around it', 'Figma 文件里 AI agent 读不出来的信息，和我设计的交付方式'), img: '/assets/about/ready-for-agents.webp', href: '/product/ready-for-agents'},
       {title: 'Arden', sub: L('AI glasses designed as a whole product', '当成一个完整产品来设计的 AI 眼镜'), img: '/assets/about/arden.webp', href: '/product/arden'},
       {title: 'Choose Not to Lose', sub: L('A health-plan picker that prices the whole year and flags the plan costing more for the same coverage', '按全年算总账的医保方案选择器，标出保障一样却更贵的方案'), img: '/assets/about/choose-not-to-lose.webp', href: '/product/choose-not-to-lose'},
     ],
@@ -55,11 +55,11 @@ export const SIDES = {
     allWork: {label: L('All product cases', '全部产品案例'), href: '/product'},
   },
   game: {
-    label: L('GAME SYSTEMS SIDE', 'GAME SYSTEMS · 游戏这一面'),
+    label: L('Game systems', '游戏系统'),
     word: 'SYSTEMS',
     role: L('Game systems designer', '游戏系统策划'),
-    lead: L('Game design taught me to think in goals, rules and feedback. Game systems · product · player experience.',
-      '做游戏让我习惯用目标、规则和反馈来想问题。游戏系统策划｜产品策划｜玩家体验设计。'),
+    lead: L('I approach problems through goals, rules and feedback. Game systems, product and player experience design.',
+      '习惯用目标、规则和反馈想问题。游戏系统策划、产品策划、玩家体验设计。'),
     openTo: L('Game systems design · mid-2027', '游戏系统策划 · 2027 年年中'),
     loop: [
       {key: 'GOAL', title: L('Reward goals for a live season', '为持续运营的赛季设计奖励目标'), meta: L('League of Legends · systems study', '英雄联盟 · 系统研究'), href: '/systems/league-of-legends'},
