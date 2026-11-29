@@ -23,8 +23,9 @@ export function ContactRows({lang='en', className=''}) {
 }
 
 const quietMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('quiet');
-// The card grows out of the status pill: from a small card at the pill's centre it scales up and fades in, and it
-// shrinks back into the pill; on phones, where it is a bottom sheet, it slides up. Only transform and opacity move, so
+// The card grows out of what opened it ("Contact" in the bar): from a small card at that link's centre it scales up and fades
+// in, and it shrinks back into it; opened from the Menu, where no such link is showing, it simply fades in; on phones, where it
+// is a bottom sheet, it slides up. Only transform and opacity move, so
 // the compositor keeps it smooth while the homepage's 3D scene keeps the main thread busy. The content follows line
 // by line.
 function cardFrames(card, pill) {
@@ -53,26 +54,33 @@ function closeCard(card, pill) {
   return card.animate(reversed(cardFrames(card,pill)),{duration:400,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'}).finished;
 }
 
-export default function ContactPill({lang='en', hidden=false, tone='light'}) {
-  const en=lang==='en', [open,dispatch]=useReducer(contactState,false), [shown,setShown]=useState(false), trigger=useRef(null), dialog=useRef(null), id=useId();
+// The link in the bar the card belongs to, when it is on screen
+const contactLink=()=>{const a=document.querySelector('.v16-primary-nav a[data-nav=contact]');return a&&a.getClientRects().length?a:null;};
+// The contact card. The bar no longer carries a status pill for it: "Contact" in the bar or the Menu asks for it (jl:contact)
+// on the pages outside the homepage journey, whose own last screen is the contact.
+export default function ContactCard({lang='en', hidden=false, tone='light'}) {
+  const en=lang==='en', [open,dispatch]=useReducer(contactState,false), [shown,setShown]=useState(false), dialog=useRef(null), id=useId();
   // the card stays mounted while it folds away
   useEffect(()=>{if(open)setShown(true);},[open]);
   useLayoutEffect(()=>{
     if(!shown)return;
-    const panel=dialog.current;panel.showModal();panel.querySelector('button')?.focus();openCard(panel,trigger.current);
+    const panel=dialog.current, link=contactLink();
+    // under its link, where there is one; otherwise in the corner the sheet gives it
+    panel.style.right=link&&!matchMedia('(max-width:600px)').matches?Math.max(16,Math.round(innerWidth-link.getBoundingClientRect().right-24))+'px':'';
+    panel.showModal();panel.querySelector('button')?.focus();openCard(panel,link);
     // The page underneath doesn't scroll while the card is open. Wheel and touch are stopped instead of hiding the page's
     // overflow: that removed the scrollbar, shifting the page sideways and relaying it out in the middle of the motion.
     // (On window: a listener on the dialog covers only the card's box, and the compositor scrolls the backdrop area without asking.)
     const stop=e=>{const scrolls=panel.scrollHeight>panel.clientHeight+1;if(!(scrolls&&e.target!==panel&&panel.contains(e.target)))e.preventDefault();};
     addEventListener('wheel',stop,{passive:false});addEventListener('touchmove',stop,{passive:false});
-    return ()=>{removeEventListener('wheel',stop);removeEventListener('touchmove',stop);panel.close();trigger.current?.focus({preventScroll:true});};
+    return ()=>{removeEventListener('wheel',stop);removeEventListener('touchmove',stop);panel.close();contactLink()?.focus({preventScroll:true});};
   },[shown]);
   useEffect(()=>{
     if(open||!shown)return;
     const panel=dialog.current;let alive=true;
-    closeCard(panel,trigger.current).then(()=>{if(alive)setShown(false);},()=>{});
+    closeCard(panel,contactLink()).then(()=>{if(alive)setShown(false);},()=>{});
     // opened again while folding: unfold from there
-    return ()=>{alive=false;if(panel.isConnected)openCard(panel,trigger.current);};
+    return ()=>{alive=false;if(panel.isConnected)openCard(panel,contactLink());};
   },[open,shown]);
   useEffect(()=>{if(hidden)dispatch('close');},[hidden]);
   // "Contact" in the nav or Menu on pages outside the homepage journey opens this card instead of reloading the homepage
@@ -85,9 +93,6 @@ export default function ContactPill({lang='en', hidden=false, tone='light'}) {
     e.preventDefault();controls[tabDestination(controls.indexOf(document.activeElement),controls.length,e.shiftKey)]?.focus();
   };
   return <>
-    <button ref={trigger} className="contact-pill" type="button" hidden={hidden} aria-haspopup="dialog" aria-expanded={open} aria-controls={id} onClick={()=>dispatch('toggle')}>
-      <i aria-hidden="true"/><span className="contact-status-long">{en?'Open to product roles · mid-2027':'在找产品岗位 · 2027 年年中'}</span><span className="contact-status-short">{en?'Contact':'联系'}</span>
-    </button>
     {shown&&createPortal(<dialog ref={dialog} id={id} className="contact-dialog" data-tone={tone} aria-labelledby={`${id}-name`} onKeyDown={keyboard}
       onCancel={e=>{e.preventDefault();dispatch('escape');}} onPointerDown={e=>{if(e.target!==e.currentTarget)return;const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dispatch('outside');}}>
       <button className="contact-close" type="button" onClick={()=>dispatch('close')} aria-label={en?'Close contact card':'关闭联系卡片'}>×</button>

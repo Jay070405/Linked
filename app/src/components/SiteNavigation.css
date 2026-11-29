@@ -50,15 +50,13 @@
 .v16-nav-bar{position:absolute;inset:17px calc(var(--edge,30px) + 82px) auto var(--edge,32px);height:48px;display:flex;align-items:center;gap:16px}
 .v16-nav-bar .v16-wordmark{position:relative;inset:auto;margin-right:auto;flex:none}
 .v16-nav-bar .v16-primary-nav{position:static;flex:none;gap:30px;margin-right:16px;white-space:nowrap}
-.v16-nav-bar .contact-pill{position:static;flex:none}
 .v16-nav-bar .v16-language{position:relative;inset:auto;flex:none;box-sizing:border-box;order:2}
 .v16-nav-bar .v16-music{position:relative;inset:auto;flex:none;order:1}
-@media(max-width:1400px){.v16-nav-bar .contact-status-long{display:none}.v16-nav-bar .contact-status-short{display:inline}.v16-nav-bar .v16-primary-nav a[data-nav=contact]{display:none}}
 @media(max-width:1000px){.v16-nav-bar .v16-primary-nav{display:none}}
 @media(max-width:900px){.v16-nav-bar{left:var(--edge,21px);right:calc(var(--edge,20px) + 83px)}}
-@media(max-width:600px){.v16-nav-bar{gap:8px}.v16-nav-bar .contact-pill{padding-inline:10px}.v16-nav-bar .v16-wordmark{gap:0}}
+@media(max-width:600px){.v16-nav-bar{gap:8px}.v16-nav-bar .v16-wordmark{gap:0}}
 @media(max-width:420px){.v16-nav-bar{gap:6px}.v16-nav-bar .v16-language{width:88px}.v16-nav-bar .v16-language-thumb{width:40px}.v16-nav-bar .v16-language[data-language=zh] .v16-language-thumb{transform:translateX(40px)}}
-@media(max-width:380px){.v16-nav-bar{left:16px;right:80px;gap:4px}.v16-nav-bar .contact-pill{padding-inline:8px}.v16-nav-bar .v16-music,.v16-nav-bar .music-toggle{width:32px}.v16-nav-bar .v16-language{width:76px}.v16-nav-bar .v16-language-thumb{width:34px}.v16-nav-bar .v16-language[data-language=zh] .v16-language-thumb{transform:translateX(34px)}.v16-staggered .staggered-menu-header{padding-inline:16px}}
+@media(max-width:380px){.v16-nav-bar{left:16px;right:80px;gap:4px}.v16-nav-bar .v16-music,.v16-nav-bar .music-toggle{width:32px}.v16-nav-bar .v16-language{width:76px}.v16-nav-bar .v16-language-thumb{width:34px}.v16-nav-bar .v16-language[data-language=zh] .v16-language-thumb{transform:translateX(34px)}.v16-staggered .staggered-menu-header{padding-inline:16px}}
 .v16-staggered .sm-art-item{position:relative;display:flex;align-items:center;gap:16px}
 .v16-staggered .sm-art-item .sm-panel-item{flex:none;padding-right:40px}
 .sm-art-preview{display:flex;gap:5px;opacity:0;transform:translateX(12px);transition:opacity .2s,transform .2s;pointer-events:none}

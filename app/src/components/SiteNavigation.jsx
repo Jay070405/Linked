@@ -4,7 +4,7 @@ import OriginalLogo from './OriginalLogo';
 import MusicToggle from './MusicToggle';
 import ExpressiveTitle from './ExpressiveTitle';
 import { author } from '../portfolioData';
-import ContactPill from './Contact';
+import ContactCard from './Contact';
 import {resumeFor} from './contact-model';
 import './SiteNavigation.css';
 
@@ -89,7 +89,7 @@ export default function SiteNavigation({ lang = 'zh', onLanguage, onNavigate, on
       <OriginalLogo/><span><ExpressiveTitle variant="type" typingSpeed={55} reduced={reducedMotion} hover={false}>JAY LIN</ExpressiveTitle></span>
     </a>
     <nav className="v16-primary-nav" inert={menuOpen ? true : undefined} aria-hidden={menuOpen || undefined} aria-label={en ? 'Primary navigation' : '主导航'}>{primary.map(item => <a key={item.id} data-nav={item.id} aria-label={item.label} href={item.href} onClick={event => { event.preventDefault(); navigate(item.id); }}><span><ExpressiveTitle variant="type" typingSpeed={42} reduced={reducedMotion} hover={false}>{item.label}</ExpressiveTitle></span></a>)}</nav>
-    <ContactPill lang={lang} hidden={menuOpen} tone={surfaceTone}/>
+    <ContactCard lang={lang} hidden={menuOpen} tone={surfaceTone}/>
     <div className="v16-language" role="group" aria-label={en ? 'Language' : '语言'} data-language={lang}>
       <span className="v16-language-thumb" aria-hidden="true"/>
       {[['en','EN'],['zh','中文']].map(([value,label])=><button type="button" key={value} lang={value==='zh'?'zh-CN':'en'} aria-label={value==='en'?'Switch to English':'切换到中文'} aria-pressed={lang===value} onClick={()=>{if(lang===value)return;setMenuOpen(false);setMenuReset(current=>current+1);onLanguage?.(value);}}><ExpressiveTitle variant="type" typingSpeed={42} reduced={reducedMotion} hover={false}>{label}</ExpressiveTitle></button>)}
