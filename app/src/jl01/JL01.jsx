@@ -2,7 +2,7 @@
 // wake it (the wall that says PORTFOLIO lights up, and somebody looks out from behind the machine) -> feed it a cartridge (selected work, one screen down)
 // -> open it up (about) -> play it (goal, rules, feedback) -> read the score (his numbers, as tall as the room) -> let it print (let's work)
 // Every act is its own shot: a different lens, a different room, a different place for the camera. What carries you from one
-// to the next is always a thing: the works coming down over the slot, the machine coming apart, the screen you fall into, the dots.
+// to the next is always a thing: a cartridge passing the lens, the machine coming apart, the screen you fall into, the dots.
 // None of it is tied to the wheel directly: the page is placed from a point that glides after the scroll (GLIDE), so every move has the same soft start and stop.
 // Jay, the pixel bird, is in every one of them (jay.jsx) and does the talking: what to do next hangs over his head, not in a caption.
 // The two cartridges set the page differently, not only repaint it, and the receipt at the end hands the visit back: what was played, what was opened, how long it took.
@@ -59,6 +59,9 @@ const GLIDE = 1.7, EASE = 10;
 // for the works at once (GAP[0]: less than one notch of a wheel); coming back up, only when the first cartridge is well behind (GAP[1]).
 const GAP = [.07, YW - .15];
 const through = (y, down) => (y <= GAP[0] ? 0 : y >= YW ? y : down || y > GAP[1] ? YW : 0);
+// On that way a cartridge drops past the lens: it enters the frame at COVER[0] of the way and has left it at COVER[1]; half-way between it fills the frame.
+// The way itself is taken at PASS screens a second, never faster, so the cartridge is in the frame for about (COVER[1] - COVER[0]) / PASS seconds.
+const COVER = [.12, .92], PASS = 1.3;
 // The last act, in screens from where it begins: the last number breaks up and the wall goes up (build), then the receipt comes out (print).
 // It is the one place a visitor throws the wheel as far as it goes, so inside it the point never hurries, however far behind it is (pace).
 const END = {build: 1, print: 1.1, pace: 1.15};
@@ -319,6 +322,34 @@ function Backdrop({U}) {
         gl_FragColor = vec4(col, 1.);
       }`}), [U]);
   return <mesh frustumCulled={false} renderOrder={-1000} position={[0, 400, 0]} material={mat}><planeGeometry args={[2, 2]}/></mesh>;
+}
+
+// On the way from the first screen to the works a cartridge drops past the lens, close enough to fill the frame, with the name of the
+// act printed on it. Behind it the camera, the lens and the room are already on their way to the works' shot, so what it uncovers is
+// not what it covered.
+function coverLabel(side, n, title, sub, cjk) { // the works are the first act after the opening
+  const cv = document.createElement('canvas'); cv.width = 1272; cv.height = 744; const g = cv.getContext('2d'), dark = side !== 'game';
+  g.fillStyle = dark ? '#0d0f13' : '#F4EBD8'; g.fillRect(0, 0, 1272, 744);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = dark ? '#FF5A1F' : '#E9452A'; g.font = '900 250px "JL Dot",ui-monospace,monospace'; g.fillText('01', 636, 318);
+  g.fillStyle = dark ? '#F2F2EF' : '#26221c'; g.font = `700 ${cjk ? 74 : 60}px "Songti SC","JL Song",serif`; try { g.letterSpacing = cjk ? '26px' : '12px'; } catch { /* older canvas */ } g.fillText(title, cjk ? 649 : 642, 500);
+  g.fillStyle = dark ? 'rgba(255,255,255,.5)' : '#8b8170'; g.font = `500 24px ${MONO}`; try { g.letterSpacing = '7px'; } catch { /* older canvas */ }
+  g.fillText(sub, 640, 584);
+  g.fillStyle = dark ? '#FF5A1F' : '#3566FF'; g.fillRect(586, 634, 100, 4);
+  return texture(cv);
+}
+function Occluder({innerRef, side, n, words, cjk}) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { document.fonts?.ready.then(() => setReady(true)); }, []);
+  const label = useMemo(() => coverLabel(side, n, words.cover, words.coverSub(pad(n)), cjk), [side, n, ready, words, cjk]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dark = side !== 'game';
+  const body = <meshPhysicalMaterial color={dark ? '#14161b' : '#F0562B'} roughness={dark ? .2 : .42} clearcoat={dark ? 1 : .45} clearcoatRoughness={.12}/>;
+  return <group ref={innerRef} visible={false}>
+    <RoundedBox args={[1.2, .98, .12]} radius={.04} smoothness={6}>{body}</RoundedBox>
+    <mesh position={[0, .135, .0612]}><planeGeometry args={[1.06, .62]}/><meshBasicMaterial map={label} toneMapped={false}/></mesh>
+    {[0, 1, 2].map(k => <RoundedBox key={k} args={[.5, .016, .13]} radius={.005} smoothness={2} position={[0, -.27 - k * .034, 0]}>{body}</RoundedBox>)}
+    <mesh position={[0, -.53, 0]}><boxGeometry args={[.92, .12, .04]}/><meshStandardMaterial color="#DDB04A" metalness={1} roughness={.24}/></mesh>
+  </group>;
 }
 
 // Two walls of square dots stand in the room: the name on the first screen, LET'S WORK on the last. They are a pair on purpose,
@@ -584,7 +615,7 @@ function CaseArt({src, alt}) {
 
 function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
   const screen = useMemo(createScreen, []);
-  const rig = useRef(), knob = useRef(), lever = useRef(), keys = useRef([]), caps = useRef([]), toys = useRef([]), floor = useRef(), rim = useRef(), key = useRef(), top = useRef(), glow = useRef();
+  const rig = useRef(), knob = useRef(), lever = useRef(), keys = useRef([]), caps = useRef([]), toys = useRef([]), floor = useRef(), rim = useRef(), key = useRef(), top = useRef(), glow = useRef(), occ = useRef();
   const layer = {face: useRef(), lcd: useRef(), pad: useRef(), pcb: useRef(), cell: useRef(), shell: useRef()};
   const product = useRef(), game = useRef(), wc = useRef([]);
   // scratch values the frame loop reuses. P: the shot the scroll asks for. C: the shot the camera is actually at.
@@ -667,8 +698,9 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     caps.current.forEach(c => { if (c) c.scale.z = damp(c.scale.z, sk.keyH, k3 * 2, dt); });
     toys.current.forEach(c => { if (c) c.scale.setScalar(damp(c.scale.x, sk.toy, k3 * 2, dt)); });
 
-    // the shot. hero -> work is one move: the camera leaves the product photograph for the works' own shot while the room takes their colour
-    // and the cartridges come down over the slot. work -> about is one long move too (the works rise away, the lens
+    // the shot. hero -> work is one move with a cartridge dropped across it: the camera leaves the product photograph for the works' own
+    // shot, the room takes their colour and the cartridges come down over the slot, and while the frame is covered nobody sees how far apart
+    // the two shots are. work -> about is one long move too (the works rise away, the lens
     // gets longer while the camera climbs, the machine comes apart). about -> play: the machine closes and the camera comes down and in,
     // until the screen is what you look at. play -> score: the camera backs away as far as the room goes. score -> print: it comes back to
     // the first shot while the last number breaks up into the dots of the last wall
@@ -773,6 +805,17 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     const a = px(-1.36, H / 2, 0), b = px(1.36, H / 2, 0), g2 = px(0, 2.2, -1.4);
     if (s.t3 > .001) on.slot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[0] - a[0]);
     U.uO.value.set((a[0] + b[0]) / 2 / width, 1 - (a[1] + b[1]) / 2 / height); U.uG.value.set(g2[0] / width, 1 - g2[1] / height);
+
+    // The cartridge that passes the lens between the first screen and the works. It rides with the camera, whose lens is changing as it
+    // passes, so it is sized to the frame anew each frame. It is never left standing in the frame: the scene is at the first screen or at
+    // the works, or on its way from one to the other (through()), and the cartridge is only ever part of that way.
+    const oc = occ.current, cv = s.cover;
+    if (cv > 0 && cv < 1) {
+      // big enough to hide the whole frame while its label, which sits above its middle, is centred in it
+      const zc = 2.2, hV = 2 * zc * Math.tan(cam.fov * RAD / 2), sc = Math.max(1.14 * hV * aspect / 1.2, 1.46 * hV), travel = hV / 2 + .64 * sc;
+      oc.visible = true; oc.position.copy(cam.position); oc.quaternion.copy(cam.quaternion);
+      oc.translateZ(-zc); oc.translateY(travel * (1 - 2 * cv) - .135 * sc); oc.rotateZ((.5 - cv) * .1); oc.rotateX((.5 - cv) * .5); oc.scale.setScalar(sc);
+    } else oc.visible = false;
 
     // the numeral behind the carousel, white on the dark room. The game cartridge looks down at the floor, where a wall behind the machine
     // would only show its bottom edge, so there it is left out: the count is on the machine's screen
@@ -915,6 +958,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     <Dots S={S} content={content} game={side === 'game'}/>
     <VoxelJay S={S} on={on}/>
     <mesh ref={num} position={[-1.9, 1.75, -3.6]} visible={false}><planeGeometry args={[5.6, 3.5]}/><meshBasicMaterial map={numeral.tex} transparent opacity={0} depthWrite={false} toneMapped={false}/></mesh>
+    <Occluder innerRef={occ} side={side} n={works.length} words={words.work} cjk={lang !== 'en'}/>
     <Post/>
   </>;
 }
@@ -969,7 +1013,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const lay = useRef(null); lay.current = useMemo(() => layout(list), [list]);
   const S = useRef(null);
   if (!S.current) S.current = {phase: saved ? 'on' : 'standby', t0: performance.now() / 1000, tb: performance.now() / 1000, last: performance.now() / 1000, nap: false, poke: 0, tc: 0, pick: saved || to.side || 'product', choice: saved, press: [0, 0, 0, 0], lift: [0, 0, 0, 0, 0],
-    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ye: 0, ys: 0, ya: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
+    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ye: 0, ys: 0, ya: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
   const el = useRef({}).current, grab = k => n => { el[k] = n; }; // the nodes the frame loop writes to without asking React
   const hov = useRef(null), wipe = useRef(() => {}), timers = useRef([]), live = useRef({}), runner = useRef(null), opened = useRef(new Set()), quipT = useRef(0);
   // The cat (kit.jsx). It looks in from the top edge next to Jay twice: when he says there is no easter egg, and when he has dozed off
@@ -1098,10 +1142,11 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       const to = through(raw, down), away = to >= YW ? 1 : 0;
       if (away !== last.away) { if (last.away >= 0 && !cut) sfx.wipe(); last.away = away; } // leaving the first screen, or coming back to it
       if (cut) s.ya = s.ys = to;
-      else { const most = (Math.min(to, s.ya) > L.contact - .1 ? END.pace : Math.max(GLIDE, Math.abs(to - s.ya) * 1.6)) * dt; s.ya += clamp(damp(s.ya, to, EASE, dt) - s.ya, -most, most); s.ys = damp(s.ys, s.ya, EASE, dt); }
+      else { const lo = Math.min(to, s.ya), most = (lo > L.contact - .1 ? END.pace : lo < YW - .001 ? PASS : Math.max(GLIDE, Math.abs(to - s.ya) * 1.6)) * dt; s.ya += clamp(damp(s.ya, to, EASE, dt) - s.ya, -most, most); s.ys = damp(s.ys, s.ya, EASE, dt); }
       const y = s.y = s.ys; last.first = false;
       // how far each move has got. t2: the first screen -> the works. t1: the works -> about. tp: -> play. ts: -> the numbers. t3 and the rest: the last act
-      s.t2 = sm(.08, .92, y); s.t1 = sm(WE + .12, YA - .08, y); s.tp = sm(YAE + .1, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y);
+      s.t2 = sm(.08, .92, y); s.cover = clamp((y - COVER[0]) / (COVER[1] - COVER[0])); // cover: how far the passing cartridge has got across the frame
+      s.t1 = sm(WE + .12, YA - .08, y); s.tp = sm(YAE + .1, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y);
       s.n = clamp((y - YS) / STEPS, 0, NS - 1);
       const ye = s.ye = y - L.contact; // the last act, counted in screens from where it begins
       s.t3 = sm(0, .62, ye); s.gone = sm(.03, .42, ye); s.flood = sm(.06, .8, ye); s.m = sm(-.04, .95 * END.build, ye); // gone: the last number breaks up into the dots of the last wall
@@ -1121,12 +1166,12 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       const pr = Math.floor(s.print * 30); if (pr !== last.pr) { if (pr > last.pr) sfx.print(); if (pr === 30 && last.pr < 30) { s.jayKick = 1; s.jaySay = 'heart'; } if ((pr === 30) !== (last.pr === 30)) setPrinted(pr === 30); last.pr = pr; }
       // nobody has moved, pressed or scrolled for a while: Jay dozes off (not during the game, which he may be playing himself)
       const nap = s.phase === 'on' && sec2 !== SEC.play && now - s.last > 22; if (nap !== s.nap) { s.nap = nap; setNap(nap); }
-      // his words hang over his head, wherever he is
+      // his words hang over his head, wherever he is (but not over the cartridge that passes the lens)
       if (el.say) { const J = s.jay, tight = J.sy < 118, side = J.sx > innerWidth * .6 ? -1 : 1; // no room over his head (he is at the top of the frame, under the bar): the words go beside it
         const beside = sec2 === SEC.work && s.choice !== 'game' && !s.ins && s.m < .9; // on the knob the cartridges hang right over him: there the words go beside his face
         const bx = beside ? J.sx - (J.sh || 80) * .5 - 64 : J.sx + (tight ? side * 84 : 0), by = beside ? J.sy + (J.sh || 80) * .66 : J.sy;
         if ((el.say.dataset.side === '1') !== beside) el.say.dataset.side = beside ? '1' : '';
-        el.say.style.opacity = J.on.toFixed(2); el.say.style.transform = `translate3d(${clamp(bx, 96, innerWidth - 96).toFixed(1)}px,${Math.max(112, by).toFixed(1)}px,0)`; }
+        el.say.style.opacity = (J.on * (1 - sm(.04, .16, s.cover) * (1 - sm(.8, .94, s.cover)))).toFixed(2); el.say.style.transform = `translate3d(${clamp(bx, 96, innerWidth - 96).toFixed(1)}px,${Math.max(112, by).toFixed(1)}px,0)`; }
       // the one behind the machine has a word of its own, hung where hider.jsx says: at the machine's edge, while it is out of sight
       if (el.say2) { const h = s.hider; if ((el.say2.dataset.on === '1') !== h.on) el.say2.dataset.on = h.on ? '1' : '';
         if (h.on) el.say2.style.transform = `translate3d(${clamp(h.sx, 76, innerWidth - 76).toFixed(1)}px,${Math.max(112, h.sy).toFixed(1)}px,0)`; }
