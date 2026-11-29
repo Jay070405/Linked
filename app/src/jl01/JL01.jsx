@@ -1,6 +1,6 @@
 // JL-01, the home page: one machine and the things you do with it. The page's scroll is the only clock.
-// wake it (the wall that says PORTFOLIO lights up, and somebody looks out from behind the machine) -> open it up (about) -> turn it over (the changelog on its back: where he has worked) -> play it (goal, rules, feedback)
-// -> read the score (his numbers, as tall as the room) -> feed it a cartridge (selected work) -> let it print (let's work)
+// wake it (the wall that says PORTFOLIO lights up, and somebody looks out from behind the machine) -> feed it a cartridge (selected work, one screen down)
+// -> open it up (about) -> play it (goal, rules, feedback) -> read the score (his numbers, as tall as the room) -> let it print (let's work)
 // Every act is its own shot: a different lens, a different room, a different place for the camera. What carries you from one
 // to the next is always a thing: the machine coming apart, a cartridge passing the lens, the screen you fall into, the dots.
 // Jay, the pixel bird, is in every one of them (jay.jsx) and does the talking: what to do next hangs over his head, not in a caption.
@@ -35,26 +35,30 @@ const damp = THREE.MathUtils.damp, HALF = Math.PI / 2;
 const post = {bloom: null}; // the bloom pass, so the stage can turn the glow down when the room is bright
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+// towards `to`, easing into it, but never faster than `v` a second: something that follows the scroll without being hurried by it
+const pace = (cur, to, v, dt) => cur + clamp(damp(cur, to, 10, dt) - cur, -v * dt, v * dt);
 const pad = n => String(n).padStart(2, '0');
 const lum = c => { const n = parseInt(c.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
 
 // how far each layer travels when the machine comes apart, and where it rests when it is whole
-const LAYER = {face: [0, 2.3], lcd: [0, 1.36], pad: [-.05, .54], pcb: [-.1, -.22], cell: [-.08, -1.1], shell: [0, -1.78]}; // at rest everything is inside the shell: the back is seen too
+const LAYER = {face: [0, 2.3], lcd: [0, 1.36], pad: [-.05, .54], pcb: [-.1, -.22], cell: [-.08, -1.1], shell: [0, -1.78]}; // at rest everything is inside the shell
 // about: the machine's five parts are the five things Jay is made of. [layer, label, what, where the label is pinned]
 const PARTS = [['face', 'VISUAL', 'ArtCenter 插画', [-1.45, 1.05, FZ]], ['lcd', 'SYSTEMS', '目标 · 规则 · 反馈', [-1.6, .8, PZ]], ['pad', 'PRODUCT', '5 个可试用的原型', [-1.35, .95, 0]],
   ['pcb', 'CODE', 'Claude Code · Codex', [-1.3, .9, 0]], ['cell', 'BUSINESS', 'Duke Fuqua · 商科', [-1.2, .56, 0]]];
 
 // Where each act sits on the scroll, counted in screen heights. The works come first: a visitor who has a minute sees them one
 // screen down from the top (the first at YW, one every STEP). What follows them depends on how many works there are, so it is laid
-// out per visit (layout()): about (YA..YAE), the changelog on the machine's back (its first entry at YC, one every STEPC),
-// play (YP..YPE), the numbers (the first at YS, one every STEPS), and the end (contact).
-const YW = 1, STEP = .6, STEPC = .28, NC = 7, STEPS = .42, NS = 4;
-const SEC = {hero: 0, work: 1, about: 2, log: 3, play: 4, score: 5, end: 6}; // the acts, in order
+// out per visit (layout()): about (YA..YAE), play (YP..YPE), the numbers (the first at YS, one every STEPS), and the end (contact).
+const YW = 1, STEP = .6, STEPS = .42, NS = 4;
+const SEC = {hero: 0, work: 1, about: 2, play: 3, score: 4, end: 5}; // the acts, in order
+// Two moves take their own time however fast the wheel is turned (pace()): the cartridge that passes the lens on the way to the
+// works takes COVER_T seconds to cross it, the last act (the number breaking up, the room flooding, the wall going up) END_T, and the
+// receipt PRINT_T to come out. The scroll only says where they are going.
+const COVER_T = 1.3, END_T = 2.4, PRINT_T = 1.6;
 // One shot per act. x/ry: the machine. d: how far the camera stands (measured as if through the 26 degree lens, so a longer lens
 // pulls it back and the machine keeps its size while the perspective flattens). el: how high it looks from. fov: the lens. lx/ly: where it looks.
 //   hero   a product photograph: long lens, eye level
 //   about  a technical drawing: almost no perspective, seen from above, the parts pulled apart
-//   log    the machine turned round: its back, where the label is
 //   play   straight on and close: the screen is what you look at
 //   score  very far back and dead centre: the one shot where the machine is the small thing, under numbers as tall as the room
 //   work   a wide lens down low and close: the cartridges pass right over the camera
@@ -62,7 +66,6 @@ const SEC = {hero: 0, work: 1, about: 2, log: 3, play: 4, score: 5, end: 6}; // 
 const POSE = {
   hero: {x: 1.5, ry: -.4, d: 12.6, el: .04, fov: 26, lx: .4, ly: .55},
   about: {x: 2.5, ry: -.8, d: 15.5, el: .5, fov: 8, lx: .35, ly: 0},
-  log: {x: 1.95, ry: -2.74, d: 9.6, el: .08, fov: 22, lx: .45, ly: .62},
   play: {x: 1.75, ry: -.14, d: 8.8, el: .03, fov: 30, lx: .4, ly: .34},
   score: {x: 0, ry: 0, d: 24, el: .05, fov: 30, lx: 0, ly: 2.35},
   work: {x: 1.4, ry: -.14, d: 8.1, el: -.1, fov: 40, lx: .3, ly: 1.1},
@@ -70,10 +73,10 @@ const POSE = {
 };
 // The game cartridge does not only repaint these shots, it sets them up differently: taken apart, the machine stands on the other side
 // and keeps its perspective; it is played from the other side too; the works lie on the floor and are looked down on; the last shot is mirrored.
-const GAME = {about: {x: -2.55, ry: .72, d: 13.8, el: .34, fov: 20, lx: -.2, ly: .05}, log: {x: -1.95, ry: 2.74, lx: -.45}, play: {x: -1.75, ry: .14, lx: -.4}, work: {x: 0, ry: 0, d: 12.5, el: .6, fov: 34, lx: 0, ly: -1.36}, print: {x: -2, ry: .22, lx: -.4}};
+const GAME = {about: {x: -2.55, ry: .72, d: 13.8, el: .34, fov: 20, lx: -.2, ly: .05}, play: {x: -1.75, ry: .14, lx: -.4}, work: {x: 0, ry: 0, d: 12.5, el: .6, fov: 34, lx: 0, ly: -1.36}, print: {x: -2, ry: .22, lx: -.4}};
 // the same shots on a tall screen: the machine in the middle, the words above or below it
-const TALL = {hero: {x: 0, lx: 0, d: 18.5, ly: 1.6}, about: {x: 0, lx: 0, d: 28, ly: -3, ry: -.62}, log: {x: 0, lx: 0, ry: -Math.PI, d: 14.5, ly: -1.5}, play: {x: 0, lx: 0, ry: 0, d: 14, ly: -1.35}, score: {d: 19, ly: .55}, work: {x: 0, lx: 0, d: 20, ly: -.7}, print: {x: 0, lx: 0, ry: 0, d: 19, ly: 4.65}};
-const TALL_G = {about: {ry: .62}, log: {ry: Math.PI}, work: {d: 19, ly: -2.2}};
+const TALL = {hero: {x: 0, lx: 0, d: 18.5, ly: 1.6}, about: {x: 0, lx: 0, d: 28, ly: -3, ry: -.62}, play: {x: 0, lx: 0, ry: 0, d: 14, ly: -1.35}, score: {d: 19, ly: .55}, work: {x: 0, lx: 0, d: 20, ly: -.7}, print: {x: 0, lx: 0, ry: 0, d: 19, ly: 4.65}};
+const TALL_G = {about: {ry: .62}, work: {d: 19, ly: -2.2}};
 const both = (a, b) => Object.fromEntries(Object.keys(a).map(k => [k, {...a[k], ...b[k]}]));
 const SHOTS = {product: [POSE, both(POSE, TALL)], game: [both(POSE, GAME), both(both(both(POSE, GAME), TALL), TALL_G)]};
 const shots = (game, tall) => SHOTS[game ? 'game' : 'product'][tall ? 1 : 0];
@@ -85,11 +88,11 @@ const mixPose = (a, b, t, o) => { for (const k in a) o[k] = a[k] + (b[k] - a[k])
 
 // The room follows the cartridge: dark and precise for product, warm and bright for game.
 // plan/grid: the drafting sheet the machine is taken apart on. play/beat: the room of the game, and the dots that run past in it.
-// log: the room the machine is turned over in. score: the room of the numbers; the game cartridge's one dark room, an arcade at night.
+// score: the room of the numbers; the game cartridge's one dark room, an arcade at night.
 // flood/dots: the colour the room is flooded with at the end, and the colour of the dots that build the last wall.
 const STAGE = {
-  product: {bg: '#0A0B0D', floor: '#0c0d10', env: .85, key: 80, rim: 230, rimC: '#cfe0ff', top: 70, bloom: .32, mirror: 5, plan: '#0B1019', grid: '#5E7399', log: '#0C0D11', play: '#0A0C11', beat: '#2A3654', score: '#050608', flood: '#FF5A1F', dots: '#101216'},
-  game: {bg: '#EFE3CB', floor: '#dccfb5', env: .86, key: 118, rim: 60, rimC: '#ffe2b8', top: 30, bloom: .07, mirror: 1.5, plan: '#F5EDDA', grid: '#3566FF', log: '#D3E6D2', play: '#F6C445', beat: '#FFF1C2', score: '#1D1E24', flood: '#3566FF', dots: '#F7F0DF'},
+  product: {bg: '#0A0B0D', floor: '#0c0d10', env: .85, key: 80, rim: 230, rimC: '#cfe0ff', top: 70, bloom: .32, mirror: 5, plan: '#0B1019', grid: '#5E7399', play: '#0A0C11', beat: '#2A3654', score: '#050608', flood: '#FF5A1F', dots: '#101216'},
+  game: {bg: '#EFE3CB', floor: '#dccfb5', env: .86, key: 118, rim: 60, rimC: '#ffe2b8', top: 30, bloom: .07, mirror: 1.5, plan: '#F5EDDA', grid: '#3566FF', play: '#F6C445', beat: '#FFF1C2', score: '#1D1E24', flood: '#3566FF', dots: '#F7F0DF'},
 };
 // the machine follows it too. [colour, metalness, roughness]
 const SKIN = {
@@ -107,13 +110,10 @@ const WORKS = {
     mk('product', 3, {short: 'ARDEN', color: '#E6E8EB'}), mk('product', 4, {short: 'CHOOSE', color: '#C5F04A'})],
 };
 const MIXED = [WORKS.game[0], WORKS.product[0], WORKS.game[1], WORKS.product[1], WORKS.game[2], WORKS.product[2]]; // before a cartridge is chosen: three of each
-// the changelog on the back is set the way a device labels itself: capitals, and dates as numbers where the source has them
-const plateDate = x => (/^[\d.\s–-]+$/.test(x.date.zh) ? x.date.zh : x.date.en.toUpperCase());
-const plateOrg = x => pickLang(x.org, 'en').toUpperCase();
 const clockOf = t => pad(Math.floor(t / 60)) + ':' + pad(Math.floor(t % 60));
-const layout = list => { const n = list.length, WE = YW + (n - 1) * STEP, YA = WE + 1, YAE = YA + 1.5, YC = YAE + .6, YCE = YC + (NC - 1) * STEPC + .12, YP = YCE + .6, YPE = YP + 1.1,
+const layout = list => { const n = list.length, WE = YW + (n - 1) * STEP, YA = WE + 1, YAE = YA + 1.5, YP = YAE + .6, YPE = YP + 1.1,
   YS = YPE + .6, YSE = YS + (NS - 1) * STEPS + .1, contact = YSE + .75; // WE: where the last work sits
-  return {list, n, WE, YA, YAE, YC, YCE, YP, YPE, YS, YSE, contact, end: contact + 2.4}; };
+  return {list, n, WE, YA, YAE, YP, YPE, YS, YSE, contact, end: contact + 2.4}; };
 
 // ?to=公司·岗位 : who this visit is for. The role decides which cartridge is already waiting above the slot.
 function parseTo() {
@@ -578,40 +578,6 @@ function ScoreWall({S, content}) {
   </>;
 }
 
-// The back of the machine. A device says where it comes from on its back, so this one carries his changelog there (patch notes, for the
-// game cartridge): where he has worked, newest first. The entry the scroll is at is marked; a row can be pointed at and pressed.
-const BK = {w: 1550, h: 950, top: 250, row: 82};
-function drawBack(g, choice, logs, cur, hot) {
-  const dark = choice === 'product', ink = dark ? '236,238,240' : '46,40,33', a = v => `rgba(${ink},${v})`, acc = choice === 'game' ? '#E9452A' : '#FF5A1F';
-  g.clearRect(0, 0, BK.w, BK.h); g.textBaseline = 'middle'; g.textAlign = 'left'; try { g.letterSpacing = '3px'; } catch { /* older canvas */ }
-  g.fillStyle = a(.92); g.font = `900 96px "JL Dot",${MONO}`; g.fillText(choice === 'game' ? 'PATCH NOTES' : 'CHANGELOG', 40, 96);
-  g.font = `500 26px ${MONO}`; g.fillStyle = a(.55); g.fillText('JL-01  ·  JAY LIN', 44, 178);
-  g.textAlign = 'right'; g.fillText(pad(cur + 1) + ' / ' + pad(logs.length), BK.w - 44, 178); g.textAlign = 'left';
-  g.fillStyle = a(.3); g.fillRect(40, 216, BK.w - 80, 2);
-  logs.forEach((x, i) => { const y = BK.top + i * BK.row + BK.row / 2, on = i === cur;
-    if (on) { g.fillStyle = acc; g.fillRect(40, y - 30, 10, 60); }
-    g.fillStyle = a(on ? 1 : i === hot ? .8 : .42); g.font = `${on ? 700 : 500} 40px ${MONO}`;
-    g.fillText(plateDate(x), 78, y); g.fillText(plateOrg(x), 410, y);
-    if (x.href) { g.textAlign = 'right'; g.fillText('↗', BK.w - 46, y); g.textAlign = 'left'; } });
-  const yb = BK.top + logs.length * BK.row + 20; g.fillStyle = a(.3); g.fillRect(40, yb, BK.w - 80, 2);
-  g.fillStyle = a(.5); g.font = `500 24px ${MONO}`; g.fillText('ARTCENTER BFA 2026  ·  DUKE FUQUA MMS 2027', 44, yb + 44);
-  g.textAlign = 'right'; g.fillText('LOS ANGELES', BK.w - 44, yb + 44); g.textAlign = 'left';
-}
-function BackPlate({S, logs, on}) {
-  const K = useMemo(() => { const cv = document.createElement('canvas'); cv.width = BK.w; cv.height = BK.h; return {g: cv.getContext('2d'), tex: texture(cv), key: ''}; }, []);
-  useFrame(() => { const s = S.current, key = [s.choice, Math.round(s.c), s.lh, plateOrg(logs[0]), document.fonts && document.fonts.check('900 40px "JL Dot"')].join();
-    if (key !== K.key) { K.key = key; drawBack(K.g, s.choice, logs, Math.round(s.c), s.lh); K.tex.needsUpdate = true; } });
-  const row = e => clamp(Math.floor(((1 - e.uv.y) * BK.h - BK.top) / BK.row), 0, logs.length - 1), live = () => S.current.tl > .6 && S.current.tp < .4; // only while the back is what you see
-  return <group position-z={-PZ} rotation-y={Math.PI}>
-    <mesh position-z={.002} onPointerMove={e => { if (live()) { e.stopPropagation(); on.logOver(row(e)); } }} onPointerOut={() => on.logOver(-1)} onClick={e => { if (live()) { e.stopPropagation(); on.log(row(e)); } }}>
-      <planeGeometry args={[W - .3, H - .3]}/><meshBasicMaterial map={K.tex} transparent depthWrite={false}/></mesh>
-    {[[-1.52, .93], [1.52, .93], [-1.52, -.93], [1.52, -.93]].map(([x, y], i) => <group key={i} position={[x, y, 0]} rotation-z={i * 1.3}>
-      <mesh rotation-x={HALF} position-z={.004}><cylinderGeometry args={[.04, .04, .01, 24]}/><meshStandardMaterial color="#8E9095" metalness={1} roughness={.35}/></mesh>
-      <mesh position-z={.01}><boxGeometry args={[.056, .011, .004]}/><meshStandardMaterial color="#1c1c20" roughness={.5}/></mesh>
-    </group>)}
-  </group>;
-}
-
 // A case's picture arrives the way the machine would draw it: coarse dots first, then finer, then the picture itself.
 function CaseArt({src, alt}) {
   const cv = useRef(), im = useRef();
@@ -636,7 +602,7 @@ function CaseArt({src, alt}) {
   return <><img ref={im} src={src} alt={alt}/><canvas ref={cv} className="jl-mosaic"/></>;
 }
 
-function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang}) {
+function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
   const screen = useMemo(createScreen, []);
   const rig = useRef(), knob = useRef(), lever = useRef(), keys = useRef([]), caps = useRef([]), toys = useRef([]), floor = useRef(), rim = useRef(), key = useRef(), top = useRef(), glow = useRef(), occ = useRef();
   const layer = {face: useRef(), lcd: useRef(), pad: useRef(), pcb: useRef(), cell: useRef(), shell: useRef()};
@@ -687,14 +653,14 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     const ease = snap ? 1 : 1 - Math.exp(-3 * dt), slow = snap ? 1 : 1 - Math.exp(-2.2 * dt), k3 = snap ? 1e3 : 3, k6 = snap ? 1e3 : 6;
     const {bg, tmp, aim, wcol, look, pos, v, n, P, C, o} = K;
     s.explode = damp(s.explode, s.explodeTo, snap ? 1e3 : 7, dt);
-    // plan: how much of this is the drafting sheet. lg: the room the machine is turned over in. pl: the room of the game. nr: the room of the numbers.
+    // plan: how much of this is the drafting sheet. pl: the room of the game. nr: the room of the numbers.
     // wk: the room the works live in. flood: the colour of the last act.
-    const open = s.explode, wk = s.t2 * (1 - s.t1), plan = s.t1 * (1 - s.tl), lg = s.tl * (1 - s.tp), pl = s.tp * (1 - s.ts), nr = s.ts * (1 - s.t3), flood = s.flood, flat = plan; // how much of each act's room is on: works, about, changelog, play, numbers
+    const open = s.explode, wk = s.t2 * (1 - s.t1), plan = s.t1 * (1 - s.tp), pl = s.tp * (1 - s.ts), nr = s.ts * (1 - s.t3), flood = s.flood, flat = plan; // how much of each act's room is on: works, about, play, numbers
 
     // the room. A work lends it its colour: the game room floods with it, the product room only takes it as light
     const wi = clamp(s.w, 0, works.length - 1), i0 = Math.floor(wi), i1 = Math.min(works.length - 1, i0 + 1);
     wcol.set(works[i0].color).lerp(tmp.set(works[i1].color), wi - i0);
-    aim.set(st.bg).lerp(tmp.set(st.plan), plan).lerp(tmp.set(st.log), lg).lerp(tmp.set(st.play), pl).lerp(tmp.set(st.score), nr); if (gameOn) aim.lerp(wcol, wk * .94);
+    aim.set(st.bg).lerp(tmp.set(st.plan), plan).lerp(tmp.set(st.play), pl).lerp(tmp.set(st.score), nr); if (gameOn) aim.lerp(wcol, wk * .94);
     bg.lerp(aim, snap ? 1 : 1 - Math.exp(-5 * dt)); U.uA.value.copy(bg); state.scene.fog.color.copy(bg).lerp(tmp.set(st.flood), flood);
     U.uRes.value.set(width, height); U.uShift.value = s.y * 46;
     U.uGrid.value = damp(U.uGrid.value, plan, k6, dt); U.uGridCol.value.set(pl > plan ? st.beat : st.grid);
@@ -703,7 +669,7 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     U.uFlood.value = flood; U.uC.value.set(st.flood);
     const floorTo = 1 - plan, fl = floor.current; K.floor = damp(K.floor, floorTo, k6, dt); // the last room is flooded with colour, floor and all, but it is still a room
     const need = K.floor > .01 || floorTo > .01; if (need !== K.floorOn) { K.floorOn = need; setFloorOn(need); }
-    if (fl) { fl.opacity = K.floor; aim.set(st.floor).lerp(tmp.set(st.log).multiplyScalar(.9), lg).lerp(tmp.set(st.play).multiplyScalar(.8), pl).lerp(tmp.set(st.score).multiplyScalar(gameOn ? 1.2 : 1.7), nr); if (gameOn) aim.lerp(tmp.copy(wcol).multiplyScalar(.8), wk * .94); aim.lerp(tmp.set(st.flood).multiplyScalar(.78), flood);
+    if (fl) { fl.opacity = K.floor; aim.set(st.floor).lerp(tmp.set(st.play).multiplyScalar(.8), pl).lerp(tmp.set(st.score).multiplyScalar(gameOn ? 1.2 : 1.7), nr); if (gameOn) aim.lerp(tmp.copy(wcol).multiplyScalar(.8), wk * .94); aim.lerp(tmp.set(st.flood).multiplyScalar(.78), flood);
       fl.color.lerp(aim, fl.userData.seen ? ease : 1); fl.mixStrength = damp(fl.userData.seen ? fl.mixStrength : st.mirror, st.mirror, k3, dt); fl.userData.seen = true; }
     state.scene.environmentIntensity = damp(state.scene.environmentIntensity, st.env * (1 + .2 * flat), k3, dt);
     key.current.intensity = damp(key.current.intensity, (awake ? st.key : 54) * (1 - .15 * flat), k3, dt);
@@ -722,15 +688,15 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     toys.current.forEach(c => { if (c) c.scale.setScalar(damp(c.scale.x, sk.toy, k3 * 2, dt)); });
 
     // the shot. hero -> work is a cut, behind a cartridge that passes the lens. work -> about is one long move (the works rise away, the lens
-    // gets longer while the camera climbs, the machine comes apart). about -> log: the machine closes and turns its back. log -> play: it turns
-    // round again and the camera comes in. play -> score: the camera backs away as far as the room goes. score -> print: it comes back to
+    // gets longer while the camera climbs, the machine comes apart). about -> play: the machine closes and the camera comes down and in,
+    // until the screen is what you look at. play -> score: the camera backs away as far as the room goes. score -> print: it comes back to
     // the first shot while the last number breaks up into the dots of the last wall
     const T = shots(gameOn, portrait);
-    mixPose(s.t2 ? T.work : T.hero, T.about, s.t1, P); if (s.tl > 0) mixPose(P, T.log, s.tl, P); if (s.tp > 0) mixPose(P, T.play, s.tp, P); if (s.ts > 0) mixPose(P, T.score, s.ts, P);
+    mixPose(s.t2 ? T.work : T.hero, T.about, s.t1, P); if (s.tp > 0) mixPose(P, T.play, s.tp, P); if (s.ts > 0) mixPose(P, T.score, s.ts, P);
     if (s.t3 > 0) mixPose(P, T.print, s.t3, P);
     // The tall shots are set for a phone. A screen that is only just taller than wide (a tablet, a small window) has much less height for
     // the same width: there the camera stands further back and looks a little higher, so Jay on top of the machine stays under the bar
-    if (portrait) { const sq = clamp((aspect - .5) / .4), top = lg + pl + nr * .6; P.d += 2.6 * sq * top; P.ly += .25 * sq * (lg + pl) + .1 * sq * nr; }
+    if (portrait) { const sq = clamp((aspect - .5) / .4), top = pl + nr * .6; P.d += 2.6 * sq * top; P.ly += .25 * sq * pl + .1 * sq * nr; }
     if (!K.ready) { K.ready = true; Object.assign(C, P); rig.current.rotation.y = P.ry; } // the first frame starts in its shot instead of sliding into it
     for (const k in P) C[k] = damp(C[k], P[k], k6, dt);
     const r = rig.current, cam = state.camera, calm = (1 - .6 * s.t3) * (1 - .55 * plan), mx = state.pointer.x, my = state.pointer.y;
@@ -816,7 +782,6 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
         else if (c && s.ins) { jx = c.position.x; jy = c.position.y + .49 * c.scale.y; jz = c.position.z; } // he rides a cartridge only on its way into the slot
         else { jx = KNOB.x; jy = KNOB.y + .3; jz = FZ + .15; walk = Math.abs(s.knobTo - s.knob) > .012 ? 1 : 0; } }
       else if (plan > .5 && s.part >= 0) { const k = PARTS[s.part][0]; jx = SEAT[k]; jy = TOPS[k]; jz = layer[k].current.position.z + (k === 'face' || k === 'lcd' ? PZ : 0); }
-      else if (lg > .5) jr += Math.PI; // the machine has its back to the camera; he does not
       v.set(jx, jy, jz).applyMatrix4(r.matrixWorld); }
     s.jay.x = v.x; s.jay.y = v.y; s.jay.z = v.z; s.jay.ry = jr; s.jay.walk = walk; s.jay.k = damp(s.jay.k || 1, jk, 6, dt); s.jay.hide = s.dive > .4 || (s.cover > .3 && s.cover < .7);
 
@@ -828,9 +793,10 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
     if (s.t3 > .001) on.slot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[0] - a[0]);
     U.uO.value.set((a[0] + b[0]) / 2 / width, 1 - (a[1] + b[1]) / 2 / height); U.uG.value.set(g2[0] / width, 1 - g2[1] / height);
 
-    // the cartridge that passes the lens between "about" and "work". It rides with the camera, so the cut behind it cannot be seen
-    const oc = occ.current, cv = s.cover;
-    if (cv > 0 && cv < 1) {
+    // The cartridge that passes the lens between the first screen and the works. It rides with the camera, so the cut behind it cannot be
+    // seen. It slows in the middle of its way, where it fills the frame and its label is centred: long enough to be read
+    const oc = occ.current, cv = s.cover + .42 * Math.sin(2 * Math.PI * s.cover) / (2 * Math.PI);
+    if (s.cover > 0 && s.cover < 1) {
       // big enough to hide the whole frame while its label, which sits above its middle, is centred in it
       const zc = 2.2, hV = 2 * zc * Math.tan(cam.fov * RAD / 2), sc = Math.max(1.14 * hV * aspect / 1.2, 1.46 * hV), travel = hV / 2 + .64 * sc;
       oc.visible = true; oc.position.copy(cam.position); oc.quaternion.copy(cam.quaternion);
@@ -889,7 +855,6 @@ function Stage({S, to, on, tick, works, side, content, logs, runner, words, lang
         <RoundedBox args={[W, H, D]} radius={.15} smoothness={12} material={M.body}/>
         <mesh geometry={GEO.cavity} position-z={PZ + .0005}><meshStandardMaterial color="#0b0c0e" roughness={.8}/></mesh>
         <mesh position={[0, H / 2 + .001, 0]}><boxGeometry args={[1.28, .02, .16]}/><meshStandardMaterial color="#060607" roughness={.7}/></mesh>
-        <BackPlate S={S} logs={logs} on={on}/>
       </group>
       {/* battery */}
       <group ref={layer.cell} name="L-cell" position-z={PZ} {...part(4)}>
@@ -1026,7 +991,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const [sec, setSec] = useState(0), [part, setPart] = useState(-1), [wi, setWi] = useState(0), [open, setOpen] = useState(null), [copied, setCopied] = useState(false);
   const [got, setGot] = useState([false, false, false]), [demo, setDemo] = useState(true), [cleared, setCleared] = useState(false); // the game: which letters have been taken, and who is playing
   // Jay's words. quip: what he says when poked. nap: he has dozed off. printed: the receipt is out. seen / clock: what this visit did, for the receipt
-  const [ci, setCi] = useState(0), [ni, setNi] = useState(0); // which entry of the changelog, which number
+  const [ni, setNi] = useState(0); // which of the numbers the scroll is at
   const [res, setRes] = useState(() => clamp(window.devicePixelRatio || 1, 1, RES_MAX)); // the canvas's resolution; the stage lowers it when frames run long
   const [quip, setQuip] = useState(null), [nap, setNap] = useState(false), [printed, setPrinted] = useState(false), [seen, setSeen] = useState(0), [clock, setClock] = useState('00:00');
   const touch = useMemo(() => matchMedia('(hover: none)').matches, []), tall = useMemo(() => matchMedia('(max-aspect-ratio: 9/10)'), []);
@@ -1034,7 +999,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const lay = useRef(null); lay.current = useMemo(() => layout(list), [list]);
   const S = useRef(null);
   if (!S.current) S.current = {phase: saved ? 'on' : 'standby', t0: performance.now() / 1000, tb: performance.now() / 1000, last: performance.now() / 1000, nap: false, poke: 0, tc: 0, pick: saved || to.side || 'product', choice: saved, press: [0, 0, 0, 0], lift: [0, 0, 0, 0, 0],
-    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tl: 0, tp: 0, ts: 0, t2: 0, t3: 0, c: 0, n: 0, lh: -1, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
+    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ye: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
   const el = useRef({}).current, grab = k => n => { el[k] = n; }; // the nodes the frame loop writes to without asking React
   const hov = useRef(null), wipe = useRef(() => {}), timers = useRef([]), live = useRef({}), runner = useRef(null), opened = useRef(new Set()), quipT = useRef(0);
   // The cat (kit.jsx). It looks in from the top edge next to Jay twice: when he says there is no easter egg, and when he has dozed off
@@ -1084,10 +1049,6 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       near: i => Math.round(S.current.w) === i,
       over(i) { S.current.hv = i; if (i >= 0) sfx.hover(); },
       part(i) { hov.current = i; },
-      // the changelog on the back: go to an entry (a row on the plate, a date in the list, the arrow keys), and say which row is under the pointer
-      log(i) { top(lay.current.YC + clamp(i, 0, NC - 1) * STEPC); },
-      stepLog(d) { a.log(Math.round(S.current.c) + d); },
-      logOver(i) { const s = S.current; if (s.lh === i) return; s.lh = i; if (i >= 0) { sfx.hover(); a.tipKey('log'); } else a.tip(''); },
       stepNum(d) { top(lay.current.YS + clamp(Math.round(S.current.n) + d, 0, NS - 1) * STEPS); },
       // selected work: go to a cartridge, or, if it is already in front, push it in
       work(i) { const s = S.current; if (a.near(i) && s.ring > .8 && s.gone < .2) a.insert(); else top(YW + i * STEP); },
@@ -1111,7 +1072,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       go(id, at) {
         const s = S.current, L = lay.current; if (s.phase === 'standby') { a.boot(); return; } if (s.busy) return;
         const st = STAGE[s.choice || 'product'];
-        const W = live.current.T.wipe, [y, label, sub, c] = id === 'top' ? [0, 'JL-01', W.top, st.bg] : id === 'about' ? [L.YA + .06, 'ABOUT', W.about, st.plan] : id === 'log' ? [L.YC, s.choice === 'game' ? 'PATCH' : 'LOG', W.log, st.log]
+        const W = live.current.T.wipe, [y, label, sub, c] = id === 'top' ? [0, 'JL-01', W.top, st.bg] : id === 'about' ? [L.YA + .06, 'ABOUT', W.about, st.plan]
           : id === 'play' ? [L.YP + .12, 'PLAY', W.play, st.play] : id === 'score' ? [L.YS, 'SCORE', W.score, st.score] : id === 'work' ? [YW, 'WORK', W.work, st.bg] : [L.end, 'HELLO', W.contact, st.flood];
         if (Math.abs(scrollY / innerHeight - y) < .06) return;
         s.busy = true; sfx.wipe();
@@ -1156,29 +1117,35 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
 
   // once a frame: read the scroll, tell the scene what act this is, and move the words that belong to it
   const tick = useMemo(() => {
-    const last = {sec: -1, part: -2, wi: -1, ci: -1, ni: -1, pr: 0, y: 0, jay: -1, ink: '', tint: '?', vig: -1, first: true}; let dir = 1, walk = 0;
+    const last = {sec: -1, part: -2, wi: -1, ni: -1, pr: 0, y: 0, jay: -1, ink: '', tint: '?', vig: -1, first: true}; let dir = 1, walk = 0;
     return (now, dt) => {
       const s = S.current, L = lay.current, y = scrollY / (innerHeight || 1); s.y = y;
       if (s.phase === 'standby' && y > .05) act.boot();
-      const {WE, YA, YAE, YC, YCE, YP, YPE, YS, YSE} = L;
-      s.t1 = sm(WE + .12, YA - .08, y); s.tl = sm(YAE + .1, YC - .14, y); s.tp = sm(YCE + .08, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y); s.t3 = sm(L.contact, L.contact + .5, y);
-      s.c = clamp((y - YC) / STEPC, 0, NC - 1); s.n = clamp((y - YS) / STEPS, 0, NS - 1);
-      // the first screen -> the works is a cut hidden behind a passing cartridge: cover runs 0..1 across the gap, and the world changes at its middle
-      const cover = clamp((y - .3) / (YW - .4)), t2 = cover >= .5 ? 1 : 0;
+      const {WE, YA, YAE, YP, YPE, YS, YSE} = L, cut = s.snap || last.first; // cut: a wipe has just put the page somewhere else, or this is the first frame
+      s.t1 = sm(WE + .12, YA - .08, y); s.tp = sm(YAE + .1, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y);
+      s.n = clamp((y - YS) / STEPS, 0, NS - 1);
+      // The first screen -> the works is a cut hidden behind a passing cartridge: cover runs 0..1 across the gap, and the world changes at its
+      // middle. The scroll says where the cartridge should be; it gets there in its own time (in a hurry only when the visitor is already past the works)
+      const coverTo = clamp((y - .3) / (YW - .4)), cover = cut ? coverTo : pace(s.cover, coverTo, (y > WE + .4 ? 6 : 1) / COVER_T, dt), t2 = cover >= .5 ? 1 : 0;
       if (t2 !== s.t2) { s.t2 = t2; s.snap = true; if (!last.first) sfx.wipe(); }
-      last.first = false; s.cover = cover;
+      s.cover = cover;
+      // The last act, counted in screens from where it begins (ye). It takes its time too; on the way back up it may hurry once the numbers are behind
+      const endTo = clamp(y - L.contact, -.1, .75), ye = s.ye = cut ? endTo : pace(s.ye, endTo, (y < YS ? 6 : 1) * .85 / END_T, dt);
+      s.t3 = sm(0, .5, ye);
       s.explodeTo = sm(WE + .3, YA - .05, y) * (1 - sm(YAE - .02, YAE + .3, y)); // the works leave first, then the machine comes apart
       const part = y > YA - .18 && y < YAE + .08 ? (hov.current ?? clamp(Math.floor((y - YA) / ((YAE - YA) / 5)), 0, 4)) : -1;
       s.part = part;
-      s.ring = t2 * sm(.52, .96, cover) * (1 - sm(WE + .1, WE + .45, y)); s.gone = sm(L.contact + .02, L.contact + .34, y); // gone: the last number breaks up into the dots of the last wall
+      s.ring = t2 * sm(.52, .96, cover) * (1 - sm(WE + .1, WE + .45, y)); s.gone = sm(.02, .34, ye); // gone: the last number breaks up into the dots of the last wall
       s.w = clamp((y - YW) / STEP, 0, L.n - 1);
-      s.flood = sm(L.contact + .04, L.contact + .62, y); s.m = sm(L.contact - .04, L.contact + .7, y);
-      s.print = clamp((y - L.contact - .5) / 1.65);
+      s.flood = sm(.04, .62, ye); s.m = sm(-.04, .7, ye);
+      // the receipt comes out once the wall is up, a line at a time (and goes back in faster than it came)
+      const printTo = ye > .62 ? clamp((y - L.contact - .5) / 1.65) : 0;
+      s.print = last.first ? printTo : pace(s.print, printTo, (printTo < s.print ? 3 : 1) / PRINT_T, dt);
+      last.first = false;
       s.knobTo = y * 2.4 + s.kick; s.hop = damp(s.hop, 0, 7, dt);
       // which act this is (SEC)
-      const wi2 = Math.round(s.w), ci2 = Math.round(s.c), ni2 = Math.round(s.n), sec2 = !t2 ? SEC.hero : y < WE + .5 ? SEC.work : y < YAE + .3 ? SEC.about : y < YCE + .3 ? SEC.log : y < YPE + .3 ? SEC.play : y < L.contact + .2 ? SEC.score : SEC.end;
+      const wi2 = Math.round(s.w), ni2 = Math.round(s.n), sec2 = !t2 ? SEC.hero : y < WE + .5 ? SEC.work : y < YAE + .3 ? SEC.about : y < YPE + .3 ? SEC.play : ye < .2 ? SEC.score : SEC.end;
       if (sec2 !== last.sec) { last.sec = sec2; setSec(sec2); if (sec2 === SEC.end) setClock(clockOf(now - s.tb)); } // the receipt is stamped with how long the visit took to get here
-      if (ci2 !== last.ci) { if (sec2 === SEC.log && last.ci >= 0) { sfx.tick(); s.jayKick = 1; } last.ci = ci2; setCi(ci2); }
       if (ni2 !== last.ni) { if (sec2 === SEC.score && last.ni >= 0) { sfx.chirp(); s.jayKick = 1; s.jaySay = 'note'; } last.ni = ni2; setNi(ni2); }
       if (part !== last.part) { if (part >= 0 && last.part >= 0) sfx.tick(); last.part = part; setPart(part); }
       if (wi2 !== last.wi) { if (sec2 === SEC.work && last.wi >= 0) { sfx.tick(); s.jayKick = 1; } last.wi = wi2; setWi(wi2); }
@@ -1200,13 +1167,13 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       const tint = s.flood > .5 ? 'flood' : game && t2 && s.t1 < .5 ? 'work' : '';
       const night = game && s.ts * (1 - s.t3) > .5; // the game cartridge's one dark room: the numbers
       const ink = (tint === 'flood' ? lum(STAGE[side].flood) > .5 : tint === 'work' ? lum(L.list[Math.min(wi2, L.n - 1)].color) > .5 : game && !night) ? 'dark' : 'light';
-      const vig = (game ? (night ? .5 : .08) : 1) * (1 - s.t1 * (1 - s.tl)) * (1 - s.flood * .7);
+      const vig = (game ? (night ? .5 : .08) : 1) * (1 - s.t1 * (1 - s.tp)) * (1 - s.flood * .7);
       if (r) { if (ink !== last.ink) { last.ink = ink; r.dataset.ink = ink; if (live.current.embedded && !live.current.covered) document.body.dataset.navTone = ink === 'dark' ? 'light' : 'dark'; } // the site's bar reads its ink from the room too
         if (tint !== last.tint) { last.tint = tint; r.dataset.tint = tint; }
         if (Math.abs(vig - last.vig) > .01) { last.vig = vig; r.style.setProperty('--vig', vig.toFixed(2)); } r.style.setProperty('--pr', s.print.toFixed(4)); }
 
-      const a1 = sm(YA - .26, YA, y), a2 = sm(YAE, YAE + .22, y), c1 = sm(YC - .3, YC - .04, y), c2 = sm(YCE + .02, YCE + .24, y), p1 = sm(YP - .32, YP - .04, y), p2 = sm(YPE + .02, YPE + .24, y), n1 = sm(YS - .34, YS - .06, y), n2 = sm(YSE + .04, YSE + .22, y), w1 = t2 * sm(.62, .97, cover), w2 = sm(WE + .08, WE + .3, y), e1 = sm(L.contact + .34, L.contact + .72, y);
-      show(el.title, 1 - sm(.06, .34, y), -y * 60); show(el.about, a1 * (1 - a2), (1 - a1) * 40 - a2 * 40); show(el.log, c1 * (1 - c2), (1 - c1) * 40 - c2 * 40); show(el.play, p1 * (1 - p2), (1 - p1) * 40 - p2 * 40); show(el.score, n1 * (1 - n2), (1 - n1) * 30 - n2 * 30);
+      const a1 = sm(YA - .26, YA, y), a2 = sm(YAE, YAE + .22, y), p1 = sm(YP - .32, YP - .04, y), p2 = sm(YPE + .02, YPE + .24, y), n1 = sm(YS - .34, YS - .06, y), n2 = sm(YSE + .04, YSE + .22, y), w1 = t2 * sm(.62, .97, cover), w2 = sm(WE + .08, WE + .3, y), e1 = sm(.34, .72, ye);
+      show(el.title, 1 - sm(.06, .34, y), -y * 60); show(el.about, a1 * (1 - a2), (1 - a1) * 40 - a2 * 40); show(el.play, p1 * (1 - p2), (1 - p1) * 40 - p2 * 40); show(el.score, n1 * (1 - n2), (1 - n1) * 30 - n2 * 30);
       show(el.work, w1 * (1 - w2) * (1 - clamp(s.dive * 3)), (1 - w1) * 40 - w2 * 40); show(el.end, e1, (1 - e1) * 24);
       if (el.rec) el.rec.toggleAttribute('data-on', s.t3 > .01); // the paper only exists while the machine is in its printing position
 
@@ -1236,17 +1203,17 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       const at = live.current.sec;
       if (at === SEC.hero) { if (lr) act.pickSide(lr < 0 ? 'product' : 'game'); else if (k === 'enter') act.choose(s.pick); }
       else if (at === SEC.about && lr) scrollBy({top: lr * (lay.current.YAE - lay.current.YA) / 5 * innerHeight, behavior: 'smooth'});
-      else if (at === SEC.log && lr) act.stepLog(lr);
       else if (at === SEC.play && (k === ' ' || k === 'arrowup' || k === 'w' || k === 'enter')) { e.preventDefault(); act.jump(); } // in the play act the space bar belongs to the game
       else if (at === SEC.score && lr) act.stepNum(lr);
       else if (at === SEC.work) { if (lr) act.step(lr); else if (k === 'enter') act.insert(); }
     };
-    // when the scroll comes to rest among the cartridges, the entries of the changelog or the numbers, settle on the nearest one
-    let idle, mag = null;
-    const scroll = () => { stir(); clearTimeout(idle); idle = setTimeout(() => {
+    // When the scroll comes to rest among the cartridges or the numbers, settle on the nearest one. Between the first screen and the works
+    // there is nothing to rest on (the passing cartridge fills the frame there): one turn of the wheel down is the works, one back up is the top
+    let idle, mag = null, was = scrollY, down = true;
+    const scroll = () => { stir(); if (scrollY !== was) { down = scrollY > was; was = scrollY; } clearTimeout(idle); idle = setTimeout(() => {
       const s = S.current, L = lay.current, y = scrollY / innerHeight; if (live.current.open != null || s.busy) return;
       const near = (y0, step, n) => y0 + clamp(Math.round((y - y0) / step), 0, n - 1) * step;
-      const ty = y > YW - .12 && y < L.WE + .2 ? near(YW, STEP, L.n) : y > L.YC - .08 && y < L.YCE + .04 ? near(L.YC, STEPC, NC) : y > L.YS - .08 && y < L.YSE + .04 ? near(L.YS, STEPS, NS) : null;
+      const ty = y > .14 && y <= YW - .12 ? (down ? YW : 0) : y > YW - .12 && y < L.WE + .2 ? near(YW, STEP, L.n) : y > L.YS - .08 && y < L.YSE + .04 ? near(L.YS, STEPS, NS) : null;
       if (ty != null && Math.abs(scrollY - ty * innerHeight) > 6) scrollTo({top: ty * innerHeight, behavior: 'smooth'});
     }, 170); };
     // the pointer: its own mark follows it, a button leans towards it, the receipt tilts under it
@@ -1269,9 +1236,9 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const L = lay.current, w = list[Math.min(wi, list.length - 1)], side = choice || 'product', who = choice || 'none';
   const tr = v => pickLang(v, lang), unit = x => T.work.units[x.short];
   const resume = SIDES[choice || 'game'].resume.href, all = SIDES[choice || 'game'].allWork.href;
-  const marks = [['top', 0], ['work', YW / L.end], ['about', L.YA / L.end], ['log', L.YC / L.end], ['play', L.YP / L.end], ['score', L.YS / L.end], ['contact', 1]]; // in the order of SEC
-  const content = choice || 'game', loop = SIDES[content].loop, exp = SIDES[content].experience.slice(0, 5), logs = SIDES[content].experience.slice(0, NC), nums = SIDES[content].numbers.slice(0, NS);
-  const lg = logs[Math.min(ci, logs.length - 1)], nm = nums[Math.min(ni, nums.length - 1)];
+  const marks = [['top', 0], ['work', YW / L.end], ['about', L.YA / L.end], ['play', L.YP / L.end], ['score', L.YS / L.end], ['contact', 1]]; // in the order of SEC
+  const content = choice || 'game', exp = SIDES[content].experience.slice(0, 5), nums = SIDES[content].numbers.slice(0, NS);
+  const nm = nums[Math.min(ni, nums.length - 1)];
   const at = e => { const r = e.currentTarget.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; };
   const cs = open != null ? list[open] : null;
   // a link into the rest of the site opens the way the site opens its pages; anything it does not take stays a plain link
@@ -1280,14 +1247,13 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const say = quip ? [quip, 0] : phase !== 'on' || nap ? null
     : sec === SEC.hero ? (choice ? [to.company ? T.say.hello(to.company) : T.say.scroll, 1] : [T.say.pick, 1])
     : sec === SEC.about ? [T.say.layers, 0]
-    : sec === SEC.log ? [T.say.log, 0]
     : sec === SEC.play ? (cleared ? [T.say.clear, 0] : demo ? [touch ? T.say.demoTouch : T.say.demo, 1] : [T.say.jump, 0])
     : sec === SEC.score ? [T.say.score, 0]
     : sec === SEC.work ? (choice === 'game' && tall.matches ? null : [T.say.choose, 0]) // on a tall screen the stones lie right under the machine: no room for words there
     : [printed ? T.say.printed : T.say.printing, printed ? 0 : 1];
   const score = got.filter(Boolean).length;
   // As the site's home: the old home's places keep their names, so the site's menu and old links with a hash still land somewhere
-  const anchors = embedded ? [['home', 0], ['journey-about', L.YA + .06], ['journey-timeline', L.YC], ['systems', YW], ['product', YW], ['worlds', YW], ['contact', L.end]] : [];
+  const anchors = embedded ? [['home', 0], ['journey-about', L.YA + .06], ['journey-timeline', L.YA + .06], ['systems', YW], ['product', YW], ['worlds', YW], ['contact', L.end]] : [];
   // the 3D scene is not built while a page of the site covers the home (a visit that lands on a case), only once the home is seen
   const [armed, setArmed] = useState(!covered);
   useEffect(() => { if (!covered) setArmed(true); }, [covered]);
@@ -1315,7 +1281,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
     <div className="jl-stage">
       {armed && <Canvas frameloop={covered || open != null ? 'never' : 'always'} dpr={res} camera={{fov: 26, position: [0, 1.05, 12.6], near: .1, far: 120}} gl={{antialias: false}}
         onCreated={({scene, gl}) => { scene.environmentIntensity = STAGE.product.env; gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.05; }}>
-        <Stage S={S} to={to} on={act} tick={tick} works={list} side={side} content={content} logs={logs} runner={runner.current} words={T} lang={lang}/>
+        <Stage S={S} to={to} on={act} tick={tick} works={list} side={side} content={content} runner={runner.current} words={T} lang={lang}/>
       </Canvas>}
     </div>
 
@@ -1349,23 +1315,12 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       <div className="jl-facts jl-label">{T.about.facts.map(f => <span key={f}>{f}</span>)}</div>
     </section>
 
-    {/* 02 the changelog. The machine has turned its back, where a device says where it comes from: the entry the scroll is at, set large */}
-    <section className="jl-ui jl-col jl-log" ref={grab('log')}>
-      <div className="jl-kick jl-label">{T.log.kick[who]} <b>{pad(ci + 1)}</b>/ {pad(logs.length)}</div>
-      <div className="jl-swap" key={content + ci}>
-        <div className="jl-stat"><b>{plateDate(lg)}</b></div>
-        <h2 className="jl-han">{tr(lg.org)}</h2>
-        <p className="jl-sub">{tr(lg.note)}</p>
-      </div>
-      <div className="jl-acts jl-label">{lg.href && <a className="jl-btn" href={lg.href} onClick={follow(lg.href)}>{T.log.open}</a>}<span>{T.log.swap}</span></div>
-      <ol className="jl-list">{logs.map((x, i) => <li key={i} aria-current={i === ci} onPointerEnter={() => act.logOver(i)} onPointerLeave={() => act.logOver(-1)} onClick={() => act.log(i)}>{plateDate(x)}</li>)}</ol>
-    </section>
-
-    {/* 03 play: the three things every piece of his work starts from, as a game you can take over. Nothing is locked: the lines can be read without playing */}
+    {/* play: the game on the machine's screen, and how it is made, said in the three words every piece of his work starts from (goal, rules,
+        feedback: the letters to be taken). Nothing is locked: the lines can be read without playing, and each lights up when its letter is taken */}
     <section className="jl-ui jl-col jl-play" ref={grab('play')}>
       <div className="jl-kick jl-label">{T.play.kick}</div>
       <h2 className="jl-han">{T.play.title[0]}<br/>{T.play.title[1]}</h2>
-      <ol className="jl-how">{loop.map((h, i) => <li key={h.key} data-got={got[i] || undefined}><i>{h.key[0]}</i><b>{tr(h.title)}</b><span>{tr(h.meta)}</span>{h.href && <a href={h.href} aria-label={tr(h.meta)} onClick={follow(h.href)}>↗</a>}</li>)}</ol>
+      <ol className="jl-how">{T.play.how.map(([key, line], i) => <li key={key} data-got={got[i] || undefined}><i>{key[0]}</i><b>{line}</b><span>{key}</span></li>)}</ol>
       <div className="jl-acts jl-label"><button className="jl-btn" onClick={() => act.jump()}>{T.play.jump}</button><span className="jl-score"><b>{score}</b> / 3</span></div>
     </section>
 
