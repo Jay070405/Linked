@@ -23,9 +23,11 @@ import {createGovernor} from './governor';
 import VoxelJay from './jay';
 import VoxelHider from './hider';
 import {createPulse} from './pulse';
+import {drawReceipt, saveCanvas} from './receipt';
 import VoxelCat from './cat';
 import {COPY, pick as pickLang} from './copy';
 import {useMusic} from '../components/BackgroundMusic';
+import {MUSIC_VOLUME} from '../components/useBackgroundMusic';
 import {SIDES} from '../product/about-content.js';
 import {author} from '../portfolioData';
 import './jl01.css';
@@ -593,6 +595,30 @@ function ScoreWall({S, content}) {
   </>;
 }
 
+// The back of the machine, seen for a moment when it turns round between "about" and "play": what a device says about itself there,
+// a grille for the sound that comes out of it, and four screws.
+function BackPlate({S}) {
+  const K = useMemo(() => { const cv = document.createElement('canvas'); cv.width = 1550; cv.height = 950; return {g: cv.getContext('2d'), tex: texture(cv), key: ''}; }, []);
+  useFrame(() => {
+    const s = S.current, key = [s.choice, document.fonts && document.fonts.check('900 40px "JL Dot"')].join(); if (key === K.key) return; K.key = key;
+    const g = K.g, a = v => `rgba(${s.choice === 'product' ? '236,238,240' : '46,40,33'},${v})`;
+    g.clearRect(0, 0, 1550, 950); g.textBaseline = 'middle'; g.textAlign = 'left'; try { g.letterSpacing = '3px'; } catch { /* older canvas */ }
+    g.fillStyle = a(.92); g.font = `900 150px "JL Dot",${MONO}`; g.fillText('JL-01', 40, 120);
+    g.font = `500 28px ${MONO}`; g.fillStyle = a(.55); g.fillText('JAY LIN  ·  GAME DESIGN / PRODUCT', 46, 236);
+    g.fillStyle = a(.3); g.fillRect(40, 290, 1470, 2); g.fillRect(40, 810, 1470, 2);
+    g.fillStyle = a(.5); for (let j = 0; j < 9; j++) for (let i = 0; i < 44; i++) { g.beginPath(); g.arc(88 + i * 32, 360 + j * 46 + (i % 2) * 14, 7, 0, 7); g.fill(); }
+    g.font = `500 26px ${MONO}`; g.fillText('ARTCENTER BFA 2026  ·  DUKE FUQUA MMS 2027', 46, 866); g.textAlign = 'right'; g.fillText('LOS ANGELES', 1504, 866);
+    K.tex.needsUpdate = true;
+  });
+  return <group position-z={-PZ} rotation-y={Math.PI}>
+    <mesh position-z={.002}><planeGeometry args={[W - .3, H - .3]}/><meshBasicMaterial map={K.tex} transparent depthWrite={false}/></mesh>
+    {[[-1.52, .93], [1.52, .93], [-1.52, -.93], [1.52, -.93]].map(([x, y], i) => <group key={i} position={[x, y, 0]} rotation-z={i * 1.3}>
+      <mesh rotation-x={HALF} position-z={.004}><cylinderGeometry args={[.04, .04, .01, 24]}/><meshStandardMaterial color="#8E9095" metalness={1} roughness={.35}/></mesh>
+      <mesh position-z={.01}><boxGeometry args={[.056, .011, .004]}/><meshStandardMaterial color="#1c1c20" roughness={.5}/></mesh>
+    </group>)}
+  </group>;
+}
+
 // A case's picture arrives the way the machine would draw it: coarse dots first, then finer, then the picture itself.
 function CaseArt({src, alt}) {
   const cv = useRef(), im = useRef();
@@ -732,6 +758,9 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     const T = shots(gameOn, portrait);
     mixPose(T.hero, T.work, s.t2, P); if (s.t1 > 0) mixPose(P, T.about, s.t1, P); if (s.tp > 0) mixPose(P, T.play, s.tp, P); if (s.ts > 0) mixPose(P, T.score, s.ts, P);
     if (s.t3 > 0) mixPose(P, T.print, s.t3, P);
+    // about -> play: once it has shut, the machine turns once round on its way to facing you, and shows its back as it goes (BackPlate).
+    // A whole turn, so every shot after it stands as it did; the game cartridge's machine turns the other way, as its shots do.
+    P.ry += (gameOn ? -1 : 1) * 2 * Math.PI * sm(.25, 1, s.tp);
     // The tall shots are set for a phone. A screen that is only just taller than wide (a tablet, a small window) has much less height for
     // the same width: there the camera stands further back and looks a little higher, so Jay on top of the machine stays under the bar
     if (portrait) { const sq = clamp((aspect - .5) / .4), top = pl + nr * .6; P.d += 2.6 * sq * top; P.ly += .25 * sq * pl + .1 * sq * nr; }
@@ -907,6 +936,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
         <RoundedBox args={[W, H, D]} radius={.15} smoothness={12} material={M.body}/>
         <mesh geometry={GEO.cavity} position-z={PZ + .0005}><meshStandardMaterial color="#0b0c0e" roughness={.8}/></mesh>
         <mesh position={[0, H / 2 + .001, 0]}><boxGeometry args={[1.28, .02, .16]}/><meshStandardMaterial color="#060607" roughness={.7}/></mesh>
+        <BackPlate S={S}/>
       </group>
       {/* battery */}
       <group ref={layer.cell} name="L-cell" position-z={PZ} {...part(4)}>
@@ -947,7 +977,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
         <mesh position={[0, 0, FZ + .0012]} material={M.inkL}><planeGeometry args={[W, H]}/></mesh>
         <mesh position={[0, 0, FZ + .0014]} material={M.inkD}><planeGeometry args={[W, H]}/></mesh>
 
-        <group position={[KNOB.x, KNOB.y, FZ]} {...point('knob')}>
+        <group position={[KNOB.x, KNOB.y, FZ]} onPointerOver={e => { e.stopPropagation(); on.knobOver(true); }} onPointerOut={() => on.knobOver(false)}>
           <mesh rotation-x={HALF} position-z={.012} material={M.ring}><cylinderGeometry args={[.365, .365, .024, 72]}/></mesh>
           <group ref={knob}>
             <mesh rotation-x={HALF} position-z={.145} geometry={GEO.knurl} material={M.knurl}/>
@@ -1040,7 +1070,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const to = useMemo(parseTo, []);
   const saved = useMemo(() => { try { const v = sessionStorage.getItem('jl-side'); return v === 'game' || v === 'product' ? v : null; } catch { return null; } }, []);
   const [phase, setPhase] = useState(saved ? 'on' : 'standby'), [choice, setChoice] = useState(saved), [pick, setPick] = useState(saved || to.side || 'product'), [muted, setMuted] = useState(false);
-  const [sec, setSec] = useState(0), [part, setPart] = useState(-1), [wi, setWi] = useState(0), [open, setOpen] = useState(null), [copied, setCopied] = useState(false);
+  const [sec, setSec] = useState(0), [part, setPart] = useState(-1), [wi, setWi] = useState(0), [open, setOpen] = useState(null), [copied, setCopied] = useState(false), [kept, setKept] = useState(false);
   const [got, setGot] = useState([false, false, false]), [demo, setDemo] = useState(true), [cleared, setCleared] = useState(false); // the game: which letters have been taken, and who is playing
   // Jay's words. quip: what he says when poked. nap: he has dozed off. printed: the receipt is out. seen / clock: what this visit did, for the receipt
   const [ni, setNi] = useState(0); // which of the numbers the scroll is at
@@ -1060,7 +1090,8 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   // The loading screen (Boot). ready: the scene has drawn its first frames. fonts: the page's own faces are in (or were given up on).
   // loaded: the loading screen has gone, and the machine may be woken. Until then no key, click or scroll reaches it
   const [ready, setReady] = useState(false), [fonts, setFonts] = useState(false), [loaded, setLoaded] = useState(() => import.meta.env.DEV && /[?&]boot=0\b/.test(location.search)); // development: ?boot=0 starts without the loading screen (it runs on frames, and a hidden test tab has none)
-  live.current = {open, sec, T, lang, embedded, covered, loaded};
+  live.current = {open, sec, T, lang, embedded, covered, loaded, music};
+  S.current.vol = music ? music.volume : MUSIC_VOLUME;
 
   // everything the visitor can do. The scene reads S every frame; React only redraws the words.
   const act = useMemo(() => {
@@ -1100,6 +1131,11 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
         else if (what === 'clear') { sfx.clear(); s.jayKick = 1; s.jaySay = 'heart'; setCleared(true); } },
       near: i => Math.round(S.current.w) === i,
       over(i) { S.current.hv = i; if (i >= 0) sfx.hover(); },
+      // The knob. It turns with the page; with the music on it is the volume as well: the wheel over it turns the sound up and down
+      // (the page stays where it is, see the wheel listener), and the pointer's label says how loud
+      knobOver(v) { S.current.knobHot = v; const m = live.current.music, tip = live.current.T.tip; a.tip(!v ? '' : m && m.status === 'playing' ? tip.vol(Math.round(m.volume * 100)) : tip.knob); },
+      volume(d) { const m = live.current.music; if (!m) return; const was = m.volume, v = clamp(was + d); if (v === was) return;
+        m.setVolume(v); S.current.vol = v; if (Math.round(v * 20) !== Math.round(was * 20)) sfx.tick(); a.tip(live.current.T.tip.vol(Math.round(v * 100))); },
       part(i) { hov.current = i; },
       stepNum(d) { top(lay.current.YS + clamp(Math.round(S.current.n) + d, 0, NS - 1) * STEPS); },
       // selected work: go to a cartridge, or, if it is already in front, push it in
@@ -1139,6 +1175,8 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
         }, done: () => { s.busy = false; }});
       },
       copy() { sfx.click(); navigator.clipboard?.writeText(author.email).then(() => { setCopied(true); later(1600, () => setCopied(false)); }).catch(() => {}); },
+      // the receipt as a picture to keep (receipt.js): what the paper says at this moment, drawn again and handed over
+      keep() { const d = live.current.receipt; if (!d) return; sfx.print(); saveCanvas(drawReceipt(d), 'JL-01-receipt.png').then(ok => { if (ok) { setKept(true); later(2000, () => setKept(false)); } }); },
       hop() { const s = S.current; s.hop = 1; s.jayKick = 1; s.jaySay = 'note'; sfx.chirp(); },
       shy() { S.current.shy = now(); sfx.tick(); }, // the one behind the machine was clicked: it ducks (hider.jsx)
       // The easter egg (cat.jsx). cat: call it up from behind the machine; only on the first screen, where the machine stands whole and faces you.
@@ -1194,7 +1232,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       s.part = part;
       s.ring = sm(.4, .96, y) * (1 - sm(WE + .1, WE + .45, y)); // the works come down over the slot in the second half of the way in, and rise away when they are over
       s.w = clamp((y - YW) / STEP, 0, L.n - 1);
-      s.knobTo = y * 2.4 + s.kick; s.hop = damp(s.hop, 0, 7, dt);
+      s.knobTo = y * 2.4 + s.kick + (s.vol - MUSIC_VOLUME) * 4.4; s.hop = damp(s.hop, 0, 7, dt); // (the knob is also the volume: knobOver / volume)
       // which act this is (SEC)
       const wi2 = Math.round(s.w), ni2 = Math.round(s.n), sec2 = y < .5 ? SEC.hero : y < WE + .5 ? SEC.work : y < YAE + .3 ? SEC.about : y < YPE + .3 ? SEC.play : ye < .3 ? SEC.score : SEC.end;
       if (sec2 !== last.sec) { last.sec = sec2; setSec(sec2); if (sec2 === SEC.end) setClock(clockOf(now - s.tb)); } // the receipt is stamped with how long the visit took to get here
@@ -1279,10 +1317,14 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       if (mag && mag !== m) mag.style.translate = ''; mag = m || null;
       if (el.cur && !(el.cur.dataset.on === 'tip' && !t)) { el.cur.dataset.on = t ? (t.dataset.cur ? 'tip' : 'hot') : ''; if (el.tip) el.tip.textContent = t && t.dataset.cur ? t.dataset.cur : ''; }
     };
+    // over the knob, with the music playing, the wheel is the volume and not the page
+    const wheel = e => { const m = live.current.music; if (!S.current.knobHot || !m || m.status !== 'playing' || live.current.open != null || live.current.covered) return;
+      e.preventDefault(); act.volume(clamp(-e.deltaY / 2400, -.04, .04)); };
+    addEventListener('wheel', wheel, {passive: false});
     addEventListener('keydown', key); addEventListener('scroll', scroll, {passive: true}); addEventListener('pointermove', move, {passive: true}); addEventListener('pointerover', over, {passive: true}); addEventListener('pointerdown', stir, {passive: true});
     const jump = () => { S.current.snap = true; }; addEventListener('journey:jump', jump); // the site moved the page (its menu, a link with a hash): the scene is simply there
     const pending = timers.current;
-    return () => { removeEventListener('keydown', key); removeEventListener('scroll', scroll); removeEventListener('pointermove', move); removeEventListener('pointerover', over); removeEventListener('pointerdown', stir); removeEventListener('journey:jump', jump); clearTimeout(idle); clearTimeout(quipT.current); pending.forEach(clearTimeout); };
+    return () => { removeEventListener('wheel', wheel); removeEventListener('keydown', key); removeEventListener('scroll', scroll); removeEventListener('pointermove', move); removeEventListener('pointerover', over); removeEventListener('pointerdown', stir); removeEventListener('journey:jump', jump); clearTimeout(idle); clearTimeout(quipT.current); pending.forEach(clearTimeout); };
   }, [act, el]);
 
   const L = lay.current, w = list[Math.min(wi, list.length - 1)], side = choice || 'product', who = choice || 'none';
@@ -1304,6 +1346,10 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
     : sec === SEC.work ? (choice === 'game' && tall.matches ? null : [T.say.choose, 0]) // on a tall screen the stones lie right under the machine: no room for words there
     : [printed ? T.say.printed : T.say.printing, printed ? 0 : 1];
   const score = got.filter(Boolean).length;
+  // what the receipt says right now, for the picture of it (act.keep)
+  live.current.receipt = {zh: lang !== 'en', ground: STAGE[side].flood, head: ['JL-01', T.rec.place], stamp: new Date().toISOString().slice(0, 10) + '  ·  SHIJIEDESIGN.COM',
+    rows: [[T.rec.guest, to.company || 'PLAYER 1'], [T.rec.role, T.role[who]], null, [T.rec.play, score + ' / 3'], [T.rec.seen, pad(seen) + ' / ' + pad(list.length)], [T.rec.time, clock], null],
+    items: exp.map(x => ({date: tr(x.date), org: tr(x.org), note: tr(x.note).split(' · ')[0]})), tail: [[T.rec.items, pad(exp.length)], [T.rec.avail, T.rec.when]], lines: [author.email]};
   // As the site's home: the old home's places keep their names, so the site's menu and old links with a hash still land somewhere
   const anchors = embedded ? [['home', 0], ['journey-about', L.YA + .06], ['journey-timeline', L.YA + .06], ['systems', YW], ['product', YW], ['worlds', YW], ['contact', L.end]] : [];
   // the 3D scene is not built while a page of the site covers the home (a visit that lands on a case), only once the home is seen
@@ -1417,6 +1463,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       <a href={resume} target="_blank" rel="noreferrer">{T.rec.resume}<i>↓</i></a>
       <a href={'mailto:' + author.email}>{T.rec.mail}<i>↗</i></a>
       <button onClick={() => act.copy()}><small>{copied ? T.rec.copied : author.email}</small><i>{copied ? '✓' : T.rec.copy}</i></button>
+      <button onClick={() => act.keep()}>{kept ? T.rec.kept : T.rec.keep}<i>{kept ? '✓' : '↓'}</i></button>
       <a href={all} onClick={follow(all)}>{T.rec.all}<i>↗</i></a>
       <div className="jl-code"/>
       <button className="jl-again" onClick={() => act.again()}>{T.rec.again}</button>

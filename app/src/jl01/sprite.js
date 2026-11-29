@@ -17,7 +17,7 @@ export const JAY = [
   '.....LL....LL....',
 ];
 const LEGS = ['.....LL....LL....', '.......LL.LL.....'];
-const INK = {X: '#3d63ff', L: '#ff8a2b', O: '#ffffff', B: '#ff8a2b', E: '#0c0e13'};
+export const INK = {X: '#3d63ff', L: '#ff8a2b', O: '#ffffff', B: '#ff8a2b', E: '#0c0e13'};
 // Jay off the screen, in his own colours: the walker that follows the scroll along the bottom rail
 export function drawJay(g, k, step, flip) { g.clearRect(0, 0, 17 * k, 14 * k); paintJay(g, k, step, flip); }
 // the same, onto a picture that has other things in it: nothing is cleared first

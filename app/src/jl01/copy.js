@@ -30,12 +30,12 @@ const zh = {
     units: {ROCO: '次投掷记录', LOL: '人周', MAOXIANJIA: 'Unity 原型'}},
   // the last screen and the receipt
   end: {kick: '05 — 联系', title: {product: ['缺 PM？', '小票上有邮箱。'], game: ['缺策划？', '小票上有邮箱。'], none: ['缺策划？缺 PM？', '小票上有邮箱。']}},
-  rec: {place: '林世杰 · 洛杉矶', guest: '访客', role: '方向', play: '试玩', seen: '看过', time: '用时', items: '经历', avail: '到岗', when: '2027 年中', resume: '简历 PDF', mail: '发邮件', copy: '复制', copied: '已复制', all: '全部案例', again: '再玩一次 ↺'},
+  rec: {place: '林世杰 · 洛杉矶', guest: '访客', role: '方向', play: '试玩', seen: '看过', time: '用时', items: '经历', avail: '到岗', when: '2027 年中', resume: '简历 PDF', mail: '发邮件', copy: '复制', copied: '已复制', keep: '带走小票', kept: '已带走', all: '全部案例', again: '再玩一次 ↺'},
   rail: ['开机', '作品', '关于', '试玩', '数字', '联系'],
   // the dots that cover the page say where you are going
   wipe: {top: '开机', about: '关于', play: '试玩', score: '数字', work: '精选作品', contact: '联系', game: '游戏策划', product: '产品经理', again: '再玩一次'},
   // the pointer's own label
-  tip: {insertGame: '策划 · 插入', insertProduct: '产品 · 插入', insert: '插入 ↵', knob: '滚动来转', swap: '换卡带', key: n => '按 ' + n, poke: '戳一下'},
+  tip: {insertGame: '策划 · 插入', insertProduct: '产品 · 插入', insert: '插入 ↵', knob: '滚动来转', vol: n => '音量 ' + n + '% · 滚动调节', swap: '换卡带', key: n => '按 ' + n, poke: '戳一下'},
 };
 
 const en = {
@@ -58,10 +58,10 @@ const en = {
   work: {kick: '01 — Selected work', insert: 'Insert cart ↵', swap: '← → Swap', eject: '← Eject · ESC', open: 'Open case ↗', next: 'Next →', cover: 'SELECTED WORK', coverSub: n => n + ' CARTRIDGES',
     units: {ROCO: 'logged throws', LOL: 'person-weeks', MAOXIANJIA: 'Unity prototype'}},
   end: {kick: '05 — Contact', title: {product: ['Need a PM?', 'Email’s on the receipt.'], game: ['Need a game designer?', 'Email’s on the receipt.'], none: ['Need a designer or a PM?', 'Email’s on the receipt.']}},
-  rec: {place: 'Jay Lin · Los Angeles', guest: 'GUEST', role: 'ROLE', play: 'PLAY', seen: 'SEEN', time: 'TIME', items: 'ITEMS', avail: 'AVAIL', when: 'MID-2027', resume: 'Résumé PDF', mail: 'Email', copy: 'Copy', copied: 'Copied', all: 'All work', again: 'Play again ↺'},
+  rec: {place: 'Jay Lin · Los Angeles', guest: 'GUEST', role: 'ROLE', play: 'PLAY', seen: 'SEEN', time: 'TIME', items: 'ITEMS', avail: 'AVAIL', when: 'MID-2027', resume: 'Résumé PDF', mail: 'Email', copy: 'Copy', copied: 'Copied', keep: 'Keep the receipt', kept: 'Saved', all: 'All work', again: 'Play again ↺'},
   rail: ['Boot', 'Work', 'About', 'Play', 'Score', 'Contact'],
   wipe: {top: 'Boot', about: 'About', play: 'Play', score: 'Numbers', work: 'Selected work', contact: 'Contact', game: 'Game design', product: 'Product', again: 'Play again'},
-  tip: {insertGame: 'Game · insert', insertProduct: 'Product · insert', insert: 'Insert ↵', knob: 'Scroll to turn', swap: 'Swap cart', key: n => 'Press ' + n, poke: 'Poke'},
+  tip: {insertGame: 'Game · insert', insertProduct: 'Product · insert', insert: 'Insert ↵', knob: 'Scroll to turn', vol: n => 'Volume ' + n + '% · scroll', swap: 'Swap cart', key: n => 'Press ' + n, poke: 'Poke'},
 };
 
 export const COPY = {zh, en};

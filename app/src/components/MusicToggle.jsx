@@ -17,11 +17,11 @@ export default function MusicToggle({ lang = 'zh', reduced = false }) {
   const retry = ['pending', 'error', 'suspended'].includes(status);
   const action = retry ? (en ? 'Play music' : '播放背景音乐') : enabled ? (en ? 'Turn music off' : '关闭背景音乐') : (en ? 'Turn music on' : '开启背景音乐');
   return <div className={`v16-music${reduced ? ' is-reduced' : ''}`} data-status={status}>
-    <button data-music-toggle type="button" className="music-toggle" aria-pressed={status === 'playing'} aria-label={`${action} · ${description}`} aria-describedby={tooltipId} onClick={toggle}>
+    <button data-music-toggle type="button" className="music-toggle" aria-keyshortcuts="M" aria-pressed={status === 'playing'} aria-label={`${action} · ${description}`} aria-describedby={tooltipId} onClick={toggle}>
       <span className="music-meter" aria-hidden="true"><i /><i /><i /><i /><span className="music-slash" /></span>
       <span className="music-state" aria-hidden="true"><ExpressiveTitle variant="type" typingSpeed={30} reduced={reduced} hover={false}>{labels[status]}</ExpressiveTitle></span>
     </button>
-    <span className="music-tooltip" id={tooltipId} role="tooltip"><span lang="ja">晴日の調べ</span><span>{description}</span></span>
+    <span className="music-tooltip" id={tooltipId} role="tooltip"><span lang="ja">晴日の調べ</span><span>{description} · {en ? 'press M' : '按 M'}</span></span>
     <span className="music-sr-status" role="status" aria-live="polite">{description}</span>
   </div>;
 }
