@@ -2,7 +2,8 @@
 // wake it (the wall that says PORTFOLIO lights up, and somebody looks out from behind the machine) -> feed it a cartridge (selected work, one screen down)
 // -> open it up (about) -> play it (goal, rules, feedback) -> read the score (his numbers, as tall as the room) -> let it print (let's work)
 // Every act is its own shot: a different lens, a different room, a different place for the camera. What carries you from one
-// to the next is always a thing: the machine coming apart, a cartridge passing the lens, the screen you fall into, the dots.
+// to the next is always a thing: the works coming down over the slot, the machine coming apart, the screen you fall into, the dots.
+// None of it is tied to the wheel directly: the page is placed from a point that glides after the scroll (GLIDE), so every move has the same soft start and stop.
 // Jay, the pixel bird, is in every one of them (jay.jsx) and does the talking: what to do next hangs over his head, not in a caption.
 // The two cartridges set the page differently, not only repaint it, and the receipt at the end hands the visit back: what was played, what was opened, how long it took.
 import React, {useEffect, useMemo, useRef, useState} from 'react';
@@ -35,8 +36,6 @@ const damp = THREE.MathUtils.damp, HALF = Math.PI / 2;
 const post = {bloom: null}; // the bloom pass, so the stage can turn the glow down when the room is bright
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-// towards `to`, easing into it, but never faster than `v` a second: something that follows the scroll without being hurried by it
-const pace = (cur, to, v, dt) => cur + clamp(damp(cur, to, 10, dt) - cur, -v * dt, v * dt);
 const pad = n => String(n).padStart(2, '0');
 const lum = c => { const n = parseInt(c.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
 
@@ -51,10 +50,18 @@ const PARTS = [['face', 'VISUAL', 'ArtCenter 插画', [-1.45, 1.05, FZ]], ['lcd'
 // out per visit (layout()): about (YA..YAE), play (YP..YPE), the numbers (the first at YS, one every STEPS), and the end (contact).
 const YW = 1, STEP = .6, STEPS = .42, NS = 4;
 const SEC = {hero: 0, work: 1, about: 2, play: 3, score: 4, end: 5}; // the acts, in order
-// Two moves take their own time however fast the wheel is turned (pace()): the cartridge that passes the lens on the way to the
-// works takes COVER_T seconds to cross it, the last act (the number breaking up, the room flooding, the wall going up) END_T, and the
-// receipt PRINT_T to come out. The scroll only says where they are going.
-const COVER_T = 1.3, END_T = 2.4, PRINT_T = 1.6;
+// How every move on the page feels. Nothing is placed from the scroll itself, but from a point that follows it the way a weight follows a
+// hand (glide(), s.ys): it starts gently, travels at most GLIDE screens a second (more only when it has been left far behind) and settles
+// without a bump. So a flick of the wheel and a slow drag both play as one smooth move, and an act that is N screens long takes about
+// N / GLIDE seconds at the least. To make the whole page quicker or calmer, change GLIDE; EASE is how soft the start and the stop are.
+const GLIDE = 1.7, EASE = 10;
+// Between the first screen and the works there is nowhere to stop: the scene is at one, or on its way to the other. Scrolling down it leaves
+// for the works at once (GAP[0]: less than one notch of a wheel); coming back up, only when the first cartridge is well behind (GAP[1]).
+const GAP = [.07, YW - .15];
+const through = (y, down) => (y <= GAP[0] ? 0 : y >= YW ? y : down || y > GAP[1] ? YW : 0);
+// The last act, in screens from where it begins: the last number breaks up and the wall goes up (build), then the receipt comes out (print).
+// It is the one place a visitor throws the wheel as far as it goes, so inside it the point never hurries, however far behind it is (pace).
+const END = {build: 1, print: 1.1, pace: 1.15};
 // One shot per act. x/ry: the machine. d: how far the camera stands (measured as if through the 26 degree lens, so a longer lens
 // pulls it back and the machine keeps its size while the perspective flattens). el: how high it looks from. fov: the lens. lx/ly: where it looks.
 //   hero   a product photograph: long lens, eye level
@@ -112,8 +119,8 @@ const WORKS = {
 const MIXED = [WORKS.game[0], WORKS.product[0], WORKS.game[1], WORKS.product[1], WORKS.game[2], WORKS.product[2]]; // before a cartridge is chosen: three of each
 const clockOf = t => pad(Math.floor(t / 60)) + ':' + pad(Math.floor(t % 60));
 const layout = list => { const n = list.length, WE = YW + (n - 1) * STEP, YA = WE + 1, YAE = YA + 1.5, YP = YAE + .6, YPE = YP + 1.1,
-  YS = YPE + .6, YSE = YS + (NS - 1) * STEPS + .1, contact = YSE + .75; // WE: where the last work sits
-  return {list, n, WE, YA, YAE, YP, YPE, YS, YSE, contact, end: contact + 2.4}; };
+  YS = YPE + .6, YSE = YS + (NS - 1) * STEPS + .1, contact = YSE + .5; // WE: where the last work sits
+  return {list, n, WE, YA, YAE, YP, YPE, YS, YSE, contact, end: contact + END.build + END.print + .1}; };
 
 // ?to=公司·岗位 : who this visit is for. The role decides which cartridge is already waiting above the slot.
 function parseTo() {
@@ -312,33 +319,6 @@ function Backdrop({U}) {
         gl_FragColor = vec4(col, 1.);
       }`}), [U]);
   return <mesh frustumCulled={false} renderOrder={-1000} position={[0, 400, 0]} material={mat}><planeGeometry args={[2, 2]}/></mesh>;
-}
-
-// The cut from "about" to "work" is a cartridge. It drops past the lens, close enough to fill the frame, with the name of the next act
-// printed on it; behind it the room, the lens and the camera all change at once.
-function coverLabel(side, n, title, sub, cjk) { // the works are the first act after the opening
-  const cv = document.createElement('canvas'); cv.width = 1272; cv.height = 744; const g = cv.getContext('2d'), dark = side !== 'game';
-  g.fillStyle = dark ? '#0d0f13' : '#F4EBD8'; g.fillRect(0, 0, 1272, 744);
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = dark ? '#FF5A1F' : '#E9452A'; g.font = '900 250px "JL Dot",ui-monospace,monospace'; g.fillText('01', 636, 318);
-  g.fillStyle = dark ? '#F2F2EF' : '#26221c'; g.font = `700 ${cjk ? 74 : 60}px "Songti SC","JL Song",serif`; try { g.letterSpacing = cjk ? '26px' : '12px'; } catch { /* older canvas */ } g.fillText(title, cjk ? 649 : 642, 500);
-  g.fillStyle = dark ? 'rgba(255,255,255,.5)' : '#8b8170'; g.font = `500 24px ${MONO}`; try { g.letterSpacing = '7px'; } catch { /* older canvas */ }
-  g.fillText(sub, 640, 584);
-  g.fillStyle = dark ? '#FF5A1F' : '#3566FF'; g.fillRect(586, 634, 100, 4);
-  return texture(cv);
-}
-function Occluder({innerRef, side, n, words, cjk}) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => { document.fonts?.ready.then(() => setReady(true)); }, []);
-  const label = useMemo(() => coverLabel(side, n, words.cover, words.coverSub(pad(n)), cjk), [side, n, ready, words, cjk]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dark = side !== 'game';
-  const body = <meshPhysicalMaterial color={dark ? '#14161b' : '#F0562B'} roughness={dark ? .2 : .42} clearcoat={dark ? 1 : .45} clearcoatRoughness={.12}/>;
-  return <group ref={innerRef} visible={false}>
-    <RoundedBox args={[1.2, .98, .12]} radius={.04} smoothness={6}>{body}</RoundedBox>
-    <mesh position={[0, .135, .0612]}><planeGeometry args={[1.06, .62]}/><meshBasicMaterial map={label} toneMapped={false}/></mesh>
-    {[0, 1, 2].map(k => <RoundedBox key={k} args={[.5, .016, .13]} radius={.005} smoothness={2} position={[0, -.27 - k * .034, 0]}>{body}</RoundedBox>)}
-    <mesh position={[0, -.53, 0]}><boxGeometry args={[.92, .12, .04]}/><meshStandardMaterial color="#DDB04A" metalness={1} roughness={.24}/></mesh>
-  </group>;
 }
 
 // Two walls of square dots stand in the room: the name on the first screen, LET'S WORK on the last. They are a pair on purpose,
@@ -604,7 +584,7 @@ function CaseArt({src, alt}) {
 
 function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
   const screen = useMemo(createScreen, []);
-  const rig = useRef(), knob = useRef(), lever = useRef(), keys = useRef([]), caps = useRef([]), toys = useRef([]), floor = useRef(), rim = useRef(), key = useRef(), top = useRef(), glow = useRef(), occ = useRef();
+  const rig = useRef(), knob = useRef(), lever = useRef(), keys = useRef([]), caps = useRef([]), toys = useRef([]), floor = useRef(), rim = useRef(), key = useRef(), top = useRef(), glow = useRef();
   const layer = {face: useRef(), lcd: useRef(), pad: useRef(), pcb: useRef(), cell: useRef(), shell: useRef()};
   const product = useRef(), game = useRef(), wc = useRef([]);
   // scratch values the frame loop reuses. P: the shot the scroll asks for. C: the shot the camera is actually at.
@@ -687,12 +667,13 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     caps.current.forEach(c => { if (c) c.scale.z = damp(c.scale.z, sk.keyH, k3 * 2, dt); });
     toys.current.forEach(c => { if (c) c.scale.setScalar(damp(c.scale.x, sk.toy, k3 * 2, dt)); });
 
-    // the shot. hero -> work is a cut, behind a cartridge that passes the lens. work -> about is one long move (the works rise away, the lens
+    // the shot. hero -> work is one move: the camera leaves the product photograph for the works' own shot while the room takes their colour
+    // and the cartridges come down over the slot. work -> about is one long move too (the works rise away, the lens
     // gets longer while the camera climbs, the machine comes apart). about -> play: the machine closes and the camera comes down and in,
     // until the screen is what you look at. play -> score: the camera backs away as far as the room goes. score -> print: it comes back to
     // the first shot while the last number breaks up into the dots of the last wall
     const T = shots(gameOn, portrait);
-    mixPose(s.t2 ? T.work : T.hero, T.about, s.t1, P); if (s.tp > 0) mixPose(P, T.play, s.tp, P); if (s.ts > 0) mixPose(P, T.score, s.ts, P);
+    mixPose(T.hero, T.work, s.t2, P); if (s.t1 > 0) mixPose(P, T.about, s.t1, P); if (s.tp > 0) mixPose(P, T.play, s.tp, P); if (s.ts > 0) mixPose(P, T.score, s.ts, P);
     if (s.t3 > 0) mixPose(P, T.print, s.t3, P);
     // The tall shots are set for a phone. A screen that is only just taller than wide (a tablet, a small window) has much less height for
     // the same width: there the camera stands further back and looks a little higher, so Jay on top of the machine stays under the bar
@@ -783,7 +764,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
         else { jx = KNOB.x; jy = KNOB.y + .3; jz = FZ + .15; walk = Math.abs(s.knobTo - s.knob) > .012 ? 1 : 0; } }
       else if (plan > .5 && s.part >= 0) { const k = PARTS[s.part][0]; jx = SEAT[k]; jy = TOPS[k]; jz = layer[k].current.position.z + (k === 'face' || k === 'lcd' ? PZ : 0); }
       v.set(jx, jy, jz).applyMatrix4(r.matrixWorld); }
-    s.jay.x = v.x; s.jay.y = v.y; s.jay.z = v.z; s.jay.ry = jr; s.jay.walk = walk; s.jay.k = damp(s.jay.k || 1, jk, 6, dt); s.jay.hide = s.dive > .4 || (s.cover > .3 && s.cover < .7);
+    s.jay.x = v.x; s.jay.y = v.y; s.jay.z = v.z; s.jay.ry = jr; s.jay.walk = walk; s.jay.k = damp(s.jay.k || 1, jk, 6, dt); s.jay.hide = s.dive > .4;
 
     // where things are on the page: the screen (dot wipes start there), the paper slot (the receipt and the flood come out of it), the light pool
     cam.updateMatrixWorld();
@@ -792,16 +773,6 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     const a = px(-1.36, H / 2, 0), b = px(1.36, H / 2, 0), g2 = px(0, 2.2, -1.4);
     if (s.t3 > .001) on.slot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[0] - a[0]);
     U.uO.value.set((a[0] + b[0]) / 2 / width, 1 - (a[1] + b[1]) / 2 / height); U.uG.value.set(g2[0] / width, 1 - g2[1] / height);
-
-    // The cartridge that passes the lens between the first screen and the works. It rides with the camera, so the cut behind it cannot be
-    // seen. It slows in the middle of its way, where it fills the frame and its label is centred: long enough to be read
-    const oc = occ.current, cv = s.cover + .42 * Math.sin(2 * Math.PI * s.cover) / (2 * Math.PI);
-    if (s.cover > 0 && s.cover < 1) {
-      // big enough to hide the whole frame while its label, which sits above its middle, is centred in it
-      const zc = 2.2, hV = 2 * zc * Math.tan(cam.fov * RAD / 2), sc = Math.max(1.14 * hV * aspect / 1.2, 1.46 * hV), travel = hV / 2 + .64 * sc;
-      oc.visible = true; oc.position.copy(cam.position); oc.quaternion.copy(cam.quaternion);
-      oc.translateZ(-zc); oc.translateY(travel * (1 - 2 * cv) - .135 * sc); oc.rotateZ((.5 - cv) * .1); oc.rotateX((.5 - cv) * .5); oc.scale.setScalar(sc);
-    } else oc.visible = false;
 
     // the numeral behind the carousel, white on the dark room. The game cartridge looks down at the floor, where a wall behind the machine
     // would only show its bottom edge, so there it is left out: the count is on the machine's screen
@@ -944,7 +915,6 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     <Dots S={S} content={content} game={side === 'game'}/>
     <VoxelJay S={S} on={on}/>
     <mesh ref={num} position={[-1.9, 1.75, -3.6]} visible={false}><planeGeometry args={[5.6, 3.5]}/><meshBasicMaterial map={numeral.tex} transparent opacity={0} depthWrite={false} toneMapped={false}/></mesh>
-    <Occluder innerRef={occ} side={side} n={works.length} words={words.work} cjk={lang !== 'en'}/>
     <Post/>
   </>;
 }
@@ -999,7 +969,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const lay = useRef(null); lay.current = useMemo(() => layout(list), [list]);
   const S = useRef(null);
   if (!S.current) S.current = {phase: saved ? 'on' : 'standby', t0: performance.now() / 1000, tb: performance.now() / 1000, last: performance.now() / 1000, nap: false, poke: 0, tc: 0, pick: saved || to.side || 'product', choice: saved, press: [0, 0, 0, 0], lift: [0, 0, 0, 0, 0],
-    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ye: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
+    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ye: 0, ys: 0, ya: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
   const el = useRef({}).current, grab = k => n => { el[k] = n; }; // the nodes the frame loop writes to without asking React
   const hov = useRef(null), wipe = useRef(() => {}), timers = useRef([]), live = useRef({}), runner = useRef(null), opened = useRef(new Set()), quipT = useRef(0);
   // The cat (kit.jsx). It looks in from the top edge next to Jay twice: when he says there is no easter egg, and when he has dozed off
@@ -1117,34 +1087,33 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
 
   // once a frame: read the scroll, tell the scene what act this is, and move the words that belong to it
   const tick = useMemo(() => {
-    const last = {sec: -1, part: -2, wi: -1, ni: -1, pr: 0, y: 0, jay: -1, ink: '', tint: '?', vig: -1, first: true}; let dir = 1, walk = 0;
+    const last = {sec: -1, part: -2, wi: -1, ni: -1, pr: 0, y: 0, raw: 0, away: -1, jay: -1, ink: '', tint: '?', vig: -1, first: true}; let dir = 1, walk = 0, down = true;
     return (now, dt) => {
-      const s = S.current, L = lay.current, y = scrollY / (innerHeight || 1); s.y = y;
-      if (s.phase === 'standby' && y > .05) act.boot();
+      const s = S.current, L = lay.current, raw = scrollY / (innerHeight || 1);
+      if (s.phase === 'standby' && raw > .05) act.boot();
       const {WE, YA, YAE, YP, YPE, YS, YSE} = L, cut = s.snap || last.first; // cut: a wipe has just put the page somewhere else, or this is the first frame
-      s.t1 = sm(WE + .12, YA - .08, y); s.tp = sm(YAE + .1, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y);
+      // Where the scroll asks the scene to be (between the first screen and the works that is one of the two, never in between), and the
+      // point that glides there: first the pull, which has a top speed, then the weight behind it, which rounds off its start and its stop
+      if (raw !== last.raw) { down = raw > last.raw; last.raw = raw; }
+      const to = through(raw, down), away = to >= YW ? 1 : 0;
+      if (away !== last.away) { if (last.away >= 0 && !cut) sfx.wipe(); last.away = away; } // leaving the first screen, or coming back to it
+      if (cut) s.ya = s.ys = to;
+      else { const most = (Math.min(to, s.ya) > L.contact - .1 ? END.pace : Math.max(GLIDE, Math.abs(to - s.ya) * 1.6)) * dt; s.ya += clamp(damp(s.ya, to, EASE, dt) - s.ya, -most, most); s.ys = damp(s.ys, s.ya, EASE, dt); }
+      const y = s.y = s.ys; last.first = false;
+      // how far each move has got. t2: the first screen -> the works. t1: the works -> about. tp: -> play. ts: -> the numbers. t3 and the rest: the last act
+      s.t2 = sm(.08, .92, y); s.t1 = sm(WE + .12, YA - .08, y); s.tp = sm(YAE + .1, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y);
       s.n = clamp((y - YS) / STEPS, 0, NS - 1);
-      // The first screen -> the works is a cut hidden behind a passing cartridge: cover runs 0..1 across the gap, and the world changes at its
-      // middle. The scroll says where the cartridge should be; it gets there in its own time (in a hurry only when the visitor is already past the works)
-      const coverTo = clamp((y - .3) / (YW - .4)), cover = cut ? coverTo : pace(s.cover, coverTo, (y > WE + .4 ? 6 : 1) / COVER_T, dt), t2 = cover >= .5 ? 1 : 0;
-      if (t2 !== s.t2) { s.t2 = t2; s.snap = true; if (!last.first) sfx.wipe(); }
-      s.cover = cover;
-      // The last act, counted in screens from where it begins (ye). It takes its time too; on the way back up it may hurry once the numbers are behind
-      const endTo = clamp(y - L.contact, -.1, .75), ye = s.ye = cut ? endTo : pace(s.ye, endTo, (y < YS ? 6 : 1) * .85 / END_T, dt);
-      s.t3 = sm(0, .5, ye);
+      const ye = s.ye = y - L.contact; // the last act, counted in screens from where it begins
+      s.t3 = sm(0, .62, ye); s.gone = sm(.03, .42, ye); s.flood = sm(.06, .8, ye); s.m = sm(-.04, .95 * END.build, ye); // gone: the last number breaks up into the dots of the last wall
+      s.print = clamp((ye - END.build) / END.print);
       s.explodeTo = sm(WE + .3, YA - .05, y) * (1 - sm(YAE - .02, YAE + .3, y)); // the works leave first, then the machine comes apart
       const part = y > YA - .18 && y < YAE + .08 ? (hov.current ?? clamp(Math.floor((y - YA) / ((YAE - YA) / 5)), 0, 4)) : -1;
       s.part = part;
-      s.ring = t2 * sm(.52, .96, cover) * (1 - sm(WE + .1, WE + .45, y)); s.gone = sm(.02, .34, ye); // gone: the last number breaks up into the dots of the last wall
+      s.ring = sm(.4, .96, y) * (1 - sm(WE + .1, WE + .45, y)); // the works come down over the slot in the second half of the way in, and rise away when they are over
       s.w = clamp((y - YW) / STEP, 0, L.n - 1);
-      s.flood = sm(.04, .62, ye); s.m = sm(-.04, .7, ye);
-      // the receipt comes out once the wall is up, a line at a time (and goes back in faster than it came)
-      const printTo = ye > .62 ? clamp((y - L.contact - .5) / 1.65) : 0;
-      s.print = last.first ? printTo : pace(s.print, printTo, (printTo < s.print ? 3 : 1) / PRINT_T, dt);
-      last.first = false;
       s.knobTo = y * 2.4 + s.kick; s.hop = damp(s.hop, 0, 7, dt);
       // which act this is (SEC)
-      const wi2 = Math.round(s.w), ni2 = Math.round(s.n), sec2 = !t2 ? SEC.hero : y < WE + .5 ? SEC.work : y < YAE + .3 ? SEC.about : y < YPE + .3 ? SEC.play : ye < .2 ? SEC.score : SEC.end;
+      const wi2 = Math.round(s.w), ni2 = Math.round(s.n), sec2 = y < .5 ? SEC.hero : y < WE + .5 ? SEC.work : y < YAE + .3 ? SEC.about : y < YPE + .3 ? SEC.play : ye < .3 ? SEC.score : SEC.end;
       if (sec2 !== last.sec) { last.sec = sec2; setSec(sec2); if (sec2 === SEC.end) setClock(clockOf(now - s.tb)); } // the receipt is stamped with how long the visit took to get here
       if (ni2 !== last.ni) { if (sec2 === SEC.score && last.ni >= 0) { sfx.chirp(); s.jayKick = 1; s.jaySay = 'note'; } last.ni = ni2; setNi(ni2); }
       if (part !== last.part) { if (part >= 0 && last.part >= 0) sfx.tick(); last.part = part; setPart(part); }
@@ -1164,7 +1133,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
 
       // the words follow the room: dark ink on a bright room, light ink on a dark one, and no grey on a flood of colour
       const r = el.root, side = s.choice || 'product', game = s.choice === 'game';
-      const tint = s.flood > .5 ? 'flood' : game && t2 && s.t1 < .5 ? 'work' : '';
+      const tint = s.flood > .5 ? 'flood' : game && s.t2 > .5 && s.t1 < .5 ? 'work' : '';
       const night = game && s.ts * (1 - s.t3) > .5; // the game cartridge's one dark room: the numbers
       const ink = (tint === 'flood' ? lum(STAGE[side].flood) > .5 : tint === 'work' ? lum(L.list[Math.min(wi2, L.n - 1)].color) > .5 : game && !night) ? 'dark' : 'light';
       const vig = (game ? (night ? .5 : .08) : 1) * (1 - s.t1 * (1 - s.tp)) * (1 - s.flood * .7);
@@ -1172,7 +1141,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
         if (tint !== last.tint) { last.tint = tint; r.dataset.tint = tint; }
         if (Math.abs(vig - last.vig) > .01) { last.vig = vig; r.style.setProperty('--vig', vig.toFixed(2)); } r.style.setProperty('--pr', s.print.toFixed(4)); }
 
-      const a1 = sm(YA - .26, YA, y), a2 = sm(YAE, YAE + .22, y), p1 = sm(YP - .32, YP - .04, y), p2 = sm(YPE + .02, YPE + .24, y), n1 = sm(YS - .34, YS - .06, y), n2 = sm(YSE + .04, YSE + .22, y), w1 = t2 * sm(.62, .97, cover), w2 = sm(WE + .08, WE + .3, y), e1 = sm(.34, .72, ye);
+      const a1 = sm(YA - .26, YA, y), a2 = sm(YAE, YAE + .22, y), p1 = sm(YP - .32, YP - .04, y), p2 = sm(YPE + .02, YPE + .24, y), n1 = sm(YS - .34, YS - .06, y), n2 = sm(YSE + .04, YSE + .22, y), w1 = sm(.62, .97, y), w2 = sm(WE + .08, WE + .3, y), e1 = sm(.5, .95, ye);
       show(el.title, 1 - sm(.06, .34, y), -y * 60); show(el.about, a1 * (1 - a2), (1 - a1) * 40 - a2 * 40); show(el.play, p1 * (1 - p2), (1 - p1) * 40 - p2 * 40); show(el.score, n1 * (1 - n2), (1 - n1) * 30 - n2 * 30);
       show(el.work, w1 * (1 - w2) * (1 - clamp(s.dive * 3)), (1 - w1) * 40 - w2 * 40); show(el.end, e1, (1 - e1) * 24);
       if (el.rec) el.rec.toggleAttribute('data-on', s.t3 > .01); // the paper only exists while the machine is in its printing position
@@ -1208,12 +1177,12 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       else if (at === SEC.work) { if (lr) act.step(lr); else if (k === 'enter') act.insert(); }
     };
     // When the scroll comes to rest among the cartridges or the numbers, settle on the nearest one. Between the first screen and the works
-    // there is nothing to rest on (the passing cartridge fills the frame there): one turn of the wheel down is the works, one back up is the top
+    // the scene has already gone to one of the two (through()); the page follows it there
     let idle, mag = null, was = scrollY, down = true;
     const scroll = () => { stir(); if (scrollY !== was) { down = scrollY > was; was = scrollY; } clearTimeout(idle); idle = setTimeout(() => {
       const s = S.current, L = lay.current, y = scrollY / innerHeight; if (live.current.open != null || s.busy) return;
       const near = (y0, step, n) => y0 + clamp(Math.round((y - y0) / step), 0, n - 1) * step;
-      const ty = y > .14 && y <= YW - .12 ? (down ? YW : 0) : y > YW - .12 && y < L.WE + .2 ? near(YW, STEP, L.n) : y > L.YS - .08 && y < L.YSE + .04 ? near(L.YS, STEPS, NS) : null;
+      const ty = y > 0 && y < YW ? through(y, down) : y >= YW && y < L.WE + .2 ? near(YW, STEP, L.n) : y > L.YS - .08 && y < L.YSE + .04 ? near(L.YS, STEPS, NS) : null;
       if (ty != null && Math.abs(scrollY - ty * innerHeight) > 6) scrollTo({top: ty * innerHeight, behavior: 'smooth'});
     }, 170); };
     // the pointer: its own mark follows it, a button leans towards it, the receipt tilts under it

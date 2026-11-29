@@ -26,7 +26,7 @@ const zh = {
   // the numbers
   score: {kick: '04 — 数字', hint: '点一下墙'},
   // selected work
-  work: {kick: '01 — 精选作品', insert: '插入卡带 ↵', swap: '← → 换一张', eject: '← 退出卡带 · ESC', open: '打开案例 ↗', next: '下一张 →', cover: '精选作品', coverSub: n => 'SELECTED WORK  ·  ' + n + ' CARTRIDGES',
+  work: {kick: '01 — 精选作品', insert: '插入卡带 ↵', swap: '← → 换一张', eject: '← 退出卡带 · ESC', open: '打开案例 ↗', next: '下一张 →',
     units: {ROCO: '次投掷记录', LOL: '人周', MAOXIANJIA: 'Unity 原型'}},
   // the last screen and the receipt
   end: {kick: '05 — 联系', title: {product: ['缺 PM？', '小票上有邮箱。'], game: ['缺策划？', '小票上有邮箱。'], none: ['缺策划？缺 PM？', '小票上有邮箱。']}},
@@ -55,7 +55,7 @@ const en = {
   play: {kick: '03 — Play', title: ['Play a round.', 'One key, three letters.'], jump: 'Jump ␣',
     how: [['GOAL', 'Take all three: G, R, F'], ['RULES', 'Miss a jump, same letter again'], ['FEEDBACK', 'Each one makes the next harder']]},
   score: {kick: '04 — Numbers', hint: 'Tap the wall'},
-  work: {kick: '01 — Selected work', insert: 'Insert cart ↵', swap: '← → Swap', eject: '← Eject · ESC', open: 'Open case ↗', next: 'Next →', cover: 'SELECTED WORK', coverSub: n => n + ' CARTRIDGES',
+  work: {kick: '01 — Selected work', insert: 'Insert cart ↵', swap: '← → Swap', eject: '← Eject · ESC', open: 'Open case ↗', next: 'Next →',
     units: {ROCO: 'logged throws', LOL: 'person-weeks', MAOXIANJIA: 'Unity prototype'}},
   end: {kick: '05 — Contact', title: {product: ['Need a PM?', 'Email’s on the receipt.'], game: ['Need a game designer?', 'Email’s on the receipt.'], none: ['Need a designer or a PM?', 'Email’s on the receipt.']}},
   rec: {place: 'Jay Lin · Los Angeles', guest: 'GUEST', role: 'ROLE', play: 'PLAY', seen: 'SEEN', time: 'TIME', items: 'ITEMS', avail: 'AVAIL', when: 'MID-2027', resume: 'Résumé PDF', mail: 'Email', copy: 'Copy', copied: 'Copied', all: 'All work', again: 'Play again ↺'},
