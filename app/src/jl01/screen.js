@@ -73,7 +73,7 @@ export function createScreen() {
     return e.mono ? e : null;
   };
 
-  function draw({phase, t, now, side, pick, company, part = 0, label = '', work, index = 0, total = 3, print = 0, run, score = '', num = 0}) {
+  function draw({phase, t, now, side, pick, company, part = 0, label = '', work, index = 0, total = 3, print = 0, run, score = '', num = 0, tune = -1}) {
     buf.fill(0);
     const blink = now % 3.7 < .14;
     let bright = 1, pic = null;
@@ -101,6 +101,8 @@ export function createScreen() {
       text(side === 'game' ? 'GAME DESIGN' : 'PRODUCT', 6, 40, 5);
       text('SCROLL', 6, 52, 1); const a = Math.floor(now * 3) % 3; for (let i = 0; i < 3; i++) { set(33 + i, 53 + a, 6); set(33 + i, 52 + a, i === 1 ? 0 : 6); }
       jay(74, 40, blink);
+      // the music is on: five bars in the corner, as tall as it is loud
+      if (tune >= 0) for (let k = 0; k < 5; k++) { const h = 1 + Math.round(8 * Math.min(1, tune * (.55 + .45 * Math.abs(Math.sin(now * 7 + k * 1.9))) + .12 * Math.abs(Math.sin(now * 3.1 + k)))); for (let j = 0; j < h; j++) { set(80 + k * 3, 15 - j, 6); set(81 + k * 3, 15 - j, 6); } }
     } else if (phase === 'who') {
       text('ABOUT', 3, 2, 5); text('0' + (part + 1) + '/05', GW - 21, 2, 5);
       fit(label, 20, 1, 3);

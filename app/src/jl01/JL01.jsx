@@ -22,6 +22,7 @@ import {createRunner} from './game';
 import {createGovernor} from './governor';
 import VoxelJay from './jay';
 import VoxelHider from './hider';
+import {createPulse} from './pulse';
 import VoxelCat from './cat';
 import {COPY, pick as pickLang} from './copy';
 import {useMusic} from '../components/BackgroundMusic';
@@ -487,8 +488,11 @@ function DotWall({S, kind}) {
     if (name) { // on the dark stage the name is a lamp: it lights the side of the machine that faces it, and the floor in between
       lamp.current.position.set(pl.x + cols / 2 * pl.p * pl.cs, pl.y + 6 * pl.p, pl.z + 1.1);
       lamp.current.intensity = damp(lamp.current.intensity, game || !awake ? 0 : 34 * clamp(since / 1.2) * (1 - off), 5, dt); }
+    const tune = s.au.mu * (.2 * s.au.level + .5 * s.au.thump);
     for (let i = 0; i < W.length; i++) { const d = W[i], a = wallDot(pl, d, K.toy * (name ? .55 : 1), now, K.q); let lit = 1, size, spin = 0; // the first wall's letters stand closer together: knocked less askew, so they do not touch
-      if (name) { lit = awake ? clamp((since - d.x * .03 - K.rnd[i] * .14) / .22) : 0; size = (1 - clamp(off * 1.6 - (1 - d.x / cols) * .6)) * (.7 + .3 * lit); }
+      // (with the music on, a wave of light runs along the first wall, away from the machine: taller with the loudness, and with every note that lands)
+      const wave = name && tune > .01 ? tune * Math.max(0, Math.sin(d.x * .5 + now * 6.5 - d.y * .18)) : 0;
+      if (name) { lit = awake ? clamp((since - d.x * .03 - K.rnd[i] * .14) / .22) : 0; size = (1 - clamp(off * 1.6 - (1 - d.x / cols) * .6)) * (.7 + .3 * lit) * (1 + wave * .16); }
       else size = clamp((s.m - .7 - K.rnd[i] * .2) / .1); // a dot of the last wall is there once the dots flying in have reached it
       K.v.copy(K.q).project(state.camera);
       K.sw[i] = damp(K.sw[i], 1 - sm(0, .26, Math.hypot((K.v.x - state.pointer.x) * aspect, K.v.y - state.pointer.y)), 10, dt);
@@ -496,8 +500,8 @@ function DotWall({S, kind}) {
         K.q.x += bx / len * amt * 1.3; K.q.y += by / len * amt * 1.3 + amt * .4; K.q.z += (K.rnd[i] - .4) * amt * 2; spin = amt * 5; }
       K.o.position.set(K.q.x + pl.sn * K.sw[i] * pl.p * .5, K.q.y, K.q.z + pl.cs * K.sw[i] * pl.p * .5); K.o.rotation.set(spin, pl.ry + spin * .7, a);
       K.o.scale.setScalar(Math.max(1e-4, pl.p * size * (1 + K.sw[i] * .34))); K.o.updateMatrix(); m.setMatrixAt(i, K.o.matrix);
-      if (game) K.c.set(name ? TOY[d.k % TOY.length] : TOY_END[d.k % TOY_END.length]).multiplyScalar(name ? .45 + .55 * lit + K.sw[i] * .25 : 1 + K.sw[i] * .2);
-      else if (name) { const b = (.2 + .8 * lit) * (.9 + .1 * Math.sin(now * 1.3 - d.x * .4 + d.y * .25)) * (1 + K.sw[i] * .7); K.c.setRGB(b, b, b); }
+      if (game) K.c.set(name ? TOY[d.k % TOY.length] : TOY_END[d.k % TOY_END.length]).multiplyScalar(name ? .45 + .55 * lit + K.sw[i] * .25 + wave * .35 : 1 + K.sw[i] * .2);
+      else if (name) { const b = (.2 + .8 * lit) * (.9 + .1 * Math.sin(now * 1.3 - d.x * .4 + d.y * .25)) * (1 + K.sw[i] * .7) * (1 + wave * .55); K.c.setRGB(b, b, b); }
       else K.c.set('#08090b').lerp(K.white, K.sw[i] * .9); // the dark machine's last wall: black blocks in an orange room, white where the pointer is
       m.setColorAt(i, K.c); }
     m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
@@ -613,6 +617,27 @@ function CaseArt({src, alt}) {
   return <><img ref={im} src={src} alt={alt}/><canvas ref={cv} className="jl-mosaic"/></>;
 }
 
+// While the music plays, the machine is what is playing it, and every note that lands sends a ring out across the floor from under
+// it. The rings start as an oval that hugs the machine's foot and grow rounder as they go; a louder note goes further. They lie in the
+// room, not on the machine, so they stay flat on the floor when it leans. (What the music is doing comes from pulse.js, through S.au.)
+const RINGS = 7, RING_LIFE = 1.9;
+function Ripples({S}) {
+  const refs = useRef([]), geo = useMemo(() => new THREE.RingGeometry(.975, 1, 96), []);
+  const K = useMemo(() => ({age: Array(RINGS).fill(9), amp: Array(RINGS).fill(0), next: 0, seen: 0}), []);
+  useFrame((state, dt) => {
+    const s = S.current, au = s.au; dt = Math.min(dt, .05); if (import.meta.env.DEV && window.__jl?.dt) dt = window.__jl.dt;
+    if (au.rings !== K.seen) { K.seen = au.rings; K.age[K.next] = 0; K.amp[K.next] = au.amp; K.next = (K.next + 1) % RINGS; }
+    const col = s.choice === 'game' ? (s.ts * (1 - s.t3) > .5 ? '#FFC933' : '#3566FF') : s.flood > .5 ? '#0A0B0D' : '#FF5A1F';
+    refs.current.forEach((m, i) => { if (!m) return;
+      K.age[i] += dt / RING_LIFE; const a = K.age[i], on = a < 1 && au.mu > .02 && au.floor > .05; m.visible = on; if (!on) return;
+      const e = 1 - (1 - a) * (1 - a), grow = e * (2.6 + 2.2 * K.amp[i]);
+      m.position.set(au.x, -H / 2 + .006 + i * .0004, 0); m.rotation.set(-HALF, 0, au.ry); m.scale.set(1.95 + grow, .62 + grow, 1);
+      m.material.color.set(col); m.material.opacity = Math.pow(1 - a, 1.5) * (.3 + .45 * K.amp[i]) * au.mu * au.floor * (1 - s.dive); });
+  });
+  return <>{Array.from({length: RINGS}, (_, i) => <mesh key={i} ref={n => { refs.current[i] = n; }} geometry={geo} visible={false} renderOrder={3}>
+    <meshBasicMaterial transparent opacity={0} depthWrite={false} toneMapped={false} side={THREE.DoubleSide}/></mesh>)}</>;
+}
+
 function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
   const screen = useMemo(createScreen, []);
   const rig = useRef(), knob = useRef(), lever = useRef(), keys = useRef([]), caps = useRef([]), toys = useRef([]), floor = useRef(), rim = useRef(), key = useRef(), top = useRef(), glow = useRef(), occ = useRef();
@@ -623,7 +648,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     pos: new THREE.Vector3(), v: new THREE.Vector3(), n: new THREE.Vector3(), P: {...POSE.hero}, C: {...POSE.hero}, o: {}, wp: {}, seen: 0, push: 0, floor: 1, floorOn: true, gov: null}), []);
   const U = useMemo(() => ({uA: {value: new THREE.Color(STAGE.product.bg)}, uGridCol: {value: new THREE.Color(STAGE.product.grid)}, uC: {value: new THREE.Color(STAGE.product.flood)}, uGlowCol: {value: new THREE.Color('#000')},
     uGrid: {value: 0}, uFlood: {value: 0}, uGlow: {value: 0}, uShift: {value: 0}, uRun: {value: 0}, uRunX: {value: 0}, uO: {value: new THREE.Vector2(.5, .4)}, uG: {value: new THREE.Vector2(.6, .5)}, uRes: {value: new THREE.Vector2(1, 1)}}), []);
-  const acc = useRef(1), axis = useRef([]), num = useRef();
+  const acc = useRef(1), axis = useRef([]), num = useRef(), pulse = useMemo(createPulse, []);
   const [floorOn, setFloorOn] = useState(true); // the floor's mirror is a second render of the whole scene, so it only exists while there is a floor to see
   // the centre lines of an exploded drawing: one through each corner screw, as long as the machine is far apart
   const axisGeo = useMemo(() => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, 1)]); g.setAttribute('lineDistance', new THREE.Float32BufferAttribute([0, 1], 1)); return g; }, []);
@@ -718,6 +743,18 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     r.position.x = C.x + (narrow ? .35 * clamp(C.x, -1, 1) * (1 - s.t3) * (1 - pl) * (gameOn ? 1 - s.t2 : 1) : 0);
     r.rotation.y = damp(r.rotation.y, C.ry + (mx * .09 + Math.sin(now * .55) * .016) * calm, k6, dt);
     r.rotation.x = damp(r.rotation.x, -my * .04 * calm, k6, dt);
+    // The music (pulse.js). While it plays, the machine is what is playing it: it swells a hair on every note that lands, its three keys
+    // tap in turn (the fourth is the cat's), the knob's ring glows with the loudness, Jay hops on the strong notes, and the stronger ones
+    // send a ring out across the floor (Ripples). mu: how much of all that is on. Not while the machine is still asleep or being fallen into
+    const au = s.au, hear = pulse(dt);
+    au.mu = damp(au.mu, hear.on && s.phase === 'on' && s.dive < .2 ? 1 : 0, 2.5, dt); au.level = damp(au.level, hear.level, 12, dt); au.bass = damp(au.bass, hear.bass, 12, dt); au.thump = damp(au.thump, 0, 6, dt);
+    if (hear.hit > .28 && au.mu > .3 && now - (K.hitAt || 0) > .14) { K.hitAt = now; au.thump = Math.max(au.thump, .45 + .55 * hear.hit); au.n++;
+      s.press[au.n % 3] = Math.max(s.press[au.n % 3], .5);
+      if (hear.hit > .4 && now - (K.ringAt || 0) > .42) { K.ringAt = now; au.amp = hear.hit; au.rings++; }
+      if (hear.hit > .55 && now - (K.bobAt || 0) > 1.3 && pl < .5 && s.m < .9) { K.bobAt = now; s.jayKick = 1; K.bobs = (K.bobs || 0) + 1; if (K.bobs % 5 === 0) s.jaySay = 'note'; } }
+    au.x = r.position.x; au.ry = r.rotation.y; au.floor = K.floor;
+    r.scale.setScalar(1 + .012 * au.thump * au.mu);
+    M.ring.emissive.set(sk.ring).multiplyScalar(au.mu * (.2 * au.level + .55 * au.thump));
     s.shake = damp(s.shake, 0, 9, dt); s.flash = damp(s.flash, 0, 4, dt); s.bk = damp(s.bk, 0, 2.2, dt); glow.current.color.setScalar(1.45 + s.flash * 1.7);
     if (!window.__jlFirstFrame) window.__jlFirstFrame = Math.round(performance.now());
     if (K.seen < 3 && ++K.seen === 3) on.ready(); // three frames in: everything on the page has been put in its place, and the picture is up
@@ -833,7 +870,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
       if (numeral.shown !== want) { numeral.shown = want; const g = numeral.g; g.clearRect(0, 0, 800, 500); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.font = '900 520px "JL Dot",ui-monospace,monospace'; g.fillText(pad(i + 1), 400, 262); numeral.tex.needsUpdate = true; }
       const mode = s.phase !== 'on' ? s.phase : s.ins ? (now - s.ins.t0 < .9 ? 'load' : 'work') : playing ? 'run' : nr > .5 ? 'score' : s.print > .01 || s.gone > .6 ? 'print' : s.ring > .5 ? 'work' : open > .3 && s.part >= 0 ? 'who' : s.choice ? 'hello' : 'choose';
-      screen.draw({phase: mode, t: mode === 'load' ? now - s.ins.t0 : t, now, side: s.choice, pick: s.pick, company: to.company, part, label: PARTS[part][1], work: works[i], index: i, total: works.length, print: s.print, run: runner, score: SCORES[content][Math.round(s.n)].text, num: Math.round(s.n)}); }
+      screen.draw({phase: mode, t: mode === 'load' ? now - s.ins.t0 : t, now, side: s.choice, pick: s.pick, company: to.company, part, label: PARTS[part][1], work: works[i], index: i, total: works.length, print: s.print, run: runner, score: SCORES[content][Math.round(s.n)].text, num: Math.round(s.n), tune: s.au.mu > .3 ? .35 * s.au.level + .65 * s.au.thump : -1}); }
   });
 
   const tag = i => <group position={PARTS[i][3]}><Html zIndexRange={[4, 0]} style={{pointerEvents: 'none'}}><div className="jl-tag" data-i={i}><b>{pad(i + 1)}<em> {PARTS[i][1]}</em></b><span>{words.about.parts[i]}</span></div></Html></group>;
@@ -862,6 +899,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
       <MeshReflectorMaterial ref={floor} transparent opacity={0} resolution={1024} blur={[360, 110]} mixBlur={1} mixStrength={5} mirror={.55} roughness={.82} metalness={.25}
         depthScale={.9} minDepthThreshold={.5} maxDepthThreshold={1.3} color={STAGE.product.floor}/></mesh>}
     <ContactShadows position={[0, -H / 2, 0]} opacity={.7} scale={16} blur={2.2} far={3.4} resolution={512}/>
+    <Ripples S={S}/>
 
     <group ref={rig} position={[1.5, 0, 0]} rotation={[0, -.4, 0]}>
       {/* back shell */}
@@ -1013,7 +1051,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const lay = useRef(null); lay.current = useMemo(() => layout(list), [list]);
   const S = useRef(null);
   if (!S.current) S.current = {phase: saved ? 'on' : 'standby', t0: performance.now() / 1000, tb: performance.now() / 1000, last: performance.now() / 1000, nap: false, poke: 0, tc: 0, pick: saved || to.side || 'product', choice: saved, press: [0, 0, 0, 0], lift: [0, 0, 0, 0, 0],
-    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ye: 0, ys: 0, ya: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
+    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ye: 0, ys: 0, ya: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, au: {mu: 0, level: 0, bass: 0, thump: 0, amp: 0, n: 0, rings: 0, x: 1.5, ry: 0, floor: 1}, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
   const el = useRef({}).current, grab = k => n => { el[k] = n; }; // the nodes the frame loop writes to without asking React
   const hov = useRef(null), wipe = useRef(() => {}), timers = useRef([]), live = useRef({}), runner = useRef(null), opened = useRef(new Set()), quipT = useRef(0);
   // The cat (kit.jsx). It looks in from the top edge next to Jay twice: when he says there is no easter egg, and when he has dozed off
@@ -1164,8 +1202,8 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       if (part !== last.part) { if (part >= 0 && last.part >= 0) sfx.tick(); last.part = part; setPart(part); }
       if (wi2 !== last.wi) { if (sec2 === SEC.work && last.wi >= 0) { sfx.tick(); s.jayKick = 1; } last.wi = wi2; setWi(wi2); }
       const pr = Math.floor(s.print * 30); if (pr !== last.pr) { if (pr > last.pr) sfx.print(); if (pr === 30 && last.pr < 30) { s.jayKick = 1; s.jaySay = 'heart'; } if ((pr === 30) !== (last.pr === 30)) setPrinted(pr === 30); last.pr = pr; }
-      // nobody has moved, pressed or scrolled for a while: Jay dozes off (not during the game, which he may be playing himself)
-      const nap = s.phase === 'on' && sec2 !== SEC.play && now - s.last > 22; if (nap !== s.nap) { s.nap = nap; setNap(nap); }
+      // nobody has moved, pressed or scrolled for a while: Jay dozes off (not during the game, which he may be playing himself, and not while the music is on)
+      const nap = s.phase === 'on' && sec2 !== SEC.play && now - s.last > 22 && s.au.mu < .5; if (nap !== s.nap) { s.nap = nap; setNap(nap); }
       // his words hang over his head, wherever he is (but not over the cartridge that passes the lens)
       if (el.say) { const J = s.jay, tight = J.sy < 118, side = J.sx > innerWidth * .6 ? -1 : 1; // no room over his head (he is at the top of the frame, under the bar): the words go beside it
         const beside = sec2 === SEC.work && s.choice !== 'game' && !s.ins && s.m < .9; // on the knob the cartridges hang right over him: there the words go beside his face
