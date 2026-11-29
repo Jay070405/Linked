@@ -21,7 +21,6 @@ const RAMP = ['#0e1211', '#48524f', '#98a39f', '#e9f1ee'];
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 const STRIP = 255;
 
-export const clockText = s => { const n = Math.max(0, Math.floor(s)); return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
 
 export function createScreen() {
   const cv = document.createElement('canvas'); cv.width = GW * CELL; cv.height = GH * CELL;

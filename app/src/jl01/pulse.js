@@ -5,7 +5,7 @@
 const FPS = 30, SRC = '/assets/audio/clear-day-melody.pulse.bin', OFF = {on: 0, level: 0, bass: 0, hit: 0};
 let data = null, asked = false;
 const load = () => { if (asked) return; asked = true;
-  fetch(SRC).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b && b.byteLength % 3 === 0) data = new Uint8Array(b); }).catch(() => { /* the page is the same without it */ }); };
+  fetch(SRC).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b && b.byteLength >= 3 && b.byteLength % 3 === 0) data = new Uint8Array(b); }).catch(() => { /* the page is the same without it */ }); };
 
 export function createPulse() {
   let el = null, est = 0, last = -1;

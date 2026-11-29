@@ -6,7 +6,7 @@ import {paintJay} from './sprite';
 const PAPER = '#F4F0E6', INK = '26,24,20', MONO = 'ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace', SONG = '"Songti SC","JL Song","Noto Serif SC",serif';
 const ink = (a = 1) => `rgba(${INK},${a})`;
 
-/** -> a canvas. d: {ground, zh, head: [left, right], rows: [[label, value] or null for a rule], items: [{date, org, note}], tail: rows, lines: [text]} */
+/** -> a canvas. d: {ground, zh, head: [left, right], rows: [[label, value] or null for a rule], items: [{date, org, note}], tail: rows, lines: [text], stamp: text} */
 export function drawReceipt(d) {
   const k = 2, W = 400, P = 28, M = 44, R = W - P; // k: canvas pixels per unit. W: the paper's width. P: its padding. M: the card round it. R: the right edge of a line
   // laid out twice with the same code: once with no canvas, to learn how long the paper is, and once to draw it

@@ -44,9 +44,9 @@ const lum = c => { const n = parseInt(c.slice(1), 16); return (.299 * (n >> 16) 
 
 // how far each layer travels when the machine comes apart, and where it rests when it is whole
 const LAYER = {face: [0, 2.3], lcd: [0, 1.36], pad: [-.05, .54], pcb: [-.1, -.22], cell: [-.08, -1.1], shell: [0, -1.78]}; // at rest everything is inside the shell
-// about: the machine's five parts are the five things Jay is made of. [layer, label, what, where the label is pinned]
-const PARTS = [['face', 'VISUAL', 'ArtCenter 插画', [-1.45, 1.05, FZ]], ['lcd', 'SYSTEMS', '目标 · 规则 · 反馈', [-1.6, .8, PZ]], ['pad', 'PRODUCT', '5 个可试用的原型', [-1.35, .95, 0]],
-  ['pcb', 'CODE', 'Claude Code · Codex', [-1.3, .9, 0]], ['cell', 'BUSINESS', 'Duke Fuqua · 商科', [-1.2, .56, 0]]];
+// about: the machine's five parts are the five things Jay is made of. [layer, label, where the label is pinned] (what each part is, in words, is in copy.js: about.parts)
+const PARTS = [['face', 'VISUAL', [-1.45, 1.05, FZ]], ['lcd', 'SYSTEMS', [-1.6, .8, PZ]], ['pad', 'PRODUCT', [-1.35, .95, 0]],
+  ['pcb', 'CODE', [-1.3, .9, 0]], ['cell', 'BUSINESS', [-1.2, .56, 0]]];
 
 // Where each act sits on the scroll, counted in screen heights. The works come first: a visitor who has a minute sees them one
 // screen down from the top (the first at YW, one every STEP). What follows them depends on how many works there are, so it is laid
@@ -330,7 +330,7 @@ function Backdrop({U}) {
 // On the way from the first screen to the works a cartridge drops past the lens, close enough to fill the frame, with the name of the
 // act printed on it. Behind it the camera, the lens and the room are already on their way to the works' shot, so what it uncovers is
 // not what it covered.
-function coverLabel(side, n, title, sub, cjk) { // the works are the first act after the opening
+function coverLabel(side, title, sub, cjk) { // the works are the first act after the opening
   const cv = document.createElement('canvas'); cv.width = 1272; cv.height = 744; const g = cv.getContext('2d'), dark = side !== 'game';
   g.fillStyle = dark ? '#0d0f13' : '#F4EBD8'; g.fillRect(0, 0, 1272, 744);
   g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -344,7 +344,7 @@ function coverLabel(side, n, title, sub, cjk) { // the works are the first act a
 function Occluder({innerRef, side, n, words, cjk}) {
   const [ready, setReady] = useState(false);
   useEffect(() => { document.fonts?.ready.then(() => setReady(true)); }, []);
-  const label = useMemo(() => coverLabel(side, n, words.cover, words.coverSub(pad(n)), cjk), [side, n, ready, words, cjk]); // eslint-disable-line react-hooks/exhaustive-deps
+  const label = useMemo(() => coverLabel(side, words.cover, words.coverSub(pad(n)), cjk), [side, n, ready, words, cjk]); // eslint-disable-line react-hooks/exhaustive-deps
   const dark = side !== 'game';
   const body = <meshPhysicalMaterial color={dark ? '#14161b' : '#F0562B'} roughness={dark ? .2 : .42} clearcoat={dark ? 1 : .45} clearcoatRoughness={.12}/>;
   return <group ref={innerRef} visible={false}>
@@ -626,7 +626,7 @@ function CaseArt({src, alt}) {
     const c = cv.current, img = im.current; if (!c || !img) return undefined;
     let stop = false, timer = 0;
     const run = () => {
-      const w = c.width = img.clientWidth, h = c.height = img.clientHeight; if (!w || stop) return;
+      if (stop) return; const w = c.width = img.clientWidth, h = c.height = img.clientHeight; if (!w) return;
       const g = c.getContext('2d'), small = document.createElement('canvas'), sg = small.getContext('2d'), steps = [30, 17, 9, 5]; let k = 0;
       g.imageSmoothingEnabled = false; c.style.opacity = 1;
       const draw = () => { if (stop) return; if (k >= steps.length) { c.style.opacity = 0; return; }
@@ -638,7 +638,7 @@ function CaseArt({src, alt}) {
         timer = setTimeout(draw, 120); };
       draw(); };
     if (img.complete && img.naturalWidth) run(); else img.addEventListener('load', run, {once: true});
-    return () => { stop = true; clearTimeout(timer); };
+    return () => { stop = true; clearTimeout(timer); img.removeEventListener('load', run); };
   }, [src]);
   return <><img ref={im} src={src} alt={alt}/><canvas ref={cv} className="jl-mosaic"/></>;
 }
@@ -710,7 +710,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     const now = performance.now() / 1000 + ((import.meta.env.DEV && window.__jl?.skew) || 0); tick(now, dt);
     const s = S.current, t = now - s.t0, awake = s.phase !== 'standby';
     const {width, height} = state.size, aspect = width / height, portrait = aspect < .9, narrow = !portrait && aspect < 1.55;
-    const snap = s.snap; s.snap = false; // a cut: under a wipe or behind the passing cartridge the new world is simply there
+    const snap = s.snap; s.snap = false; // a cut: under a wipe, or after the site has moved the page itself, the new world is simply there
     const st = STAGE[s.choice || 'product'], sk = SKIN[s.choice || 'raw'], gameOn = s.choice === 'game';
     const ease = snap ? 1 : 1 - Math.exp(-3 * dt), slow = snap ? 1 : 1 - Math.exp(-2.2 * dt), k3 = snap ? 1e3 : 3, k6 = snap ? 1e3 : 6;
     const {bg, tmp, aim, wcol, look, pos, v, n, P, C, o} = K;
@@ -758,7 +758,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     const T = shots(gameOn, portrait);
     mixPose(T.hero, T.work, s.t2, P); if (s.t1 > 0) mixPose(P, T.about, s.t1, P); if (s.tp > 0) mixPose(P, T.play, s.tp, P); if (s.ts > 0) mixPose(P, T.score, s.ts, P);
     if (s.t3 > 0) mixPose(P, T.print, s.t3, P);
-    // about -> play: once it has shut, the machine turns once round on its way to facing you, and shows its back as it goes (BackPlate).
+    // about -> play: as it finishes closing, the machine turns once round on its way to facing you, and shows its back as it goes (BackPlate).
     // A whole turn, so every shot after it stands as it did; the game cartridge's machine turns the other way, as its shots do.
     P.ry += (gameOn ? -1 : 1) * 2 * Math.PI * sm(.25, 1, s.tp);
     // The tall shots are set for a phone. A screen that is only just taller than wide (a tablet, a small window) has much less height for
@@ -776,7 +776,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     // tap in turn (the fourth is the cat's), the knob's ring glows with the loudness, Jay hops on the strong notes, and the stronger ones
     // send a ring out across the floor (Ripples). mu: how much of all that is on. Not while the machine is still asleep or being fallen into
     const au = s.au, hear = pulse(dt);
-    au.mu = damp(au.mu, hear.on && s.phase === 'on' && s.dive < .2 ? 1 : 0, 2.5, dt); au.level = damp(au.level, hear.level, 12, dt); au.bass = damp(au.bass, hear.bass, 12, dt); au.thump = damp(au.thump, 0, 6, dt);
+    au.mu = damp(au.mu, hear.on && s.phase === 'on' && s.dive < .2 ? 1 : 0, 2.5, dt); au.level = damp(au.level, hear.level, 12, dt); au.thump = damp(au.thump, 0, 6, dt);
     if (hear.hit > .28 && au.mu > .3 && now - (K.hitAt || 0) > .14) { K.hitAt = now; au.thump = Math.max(au.thump, .45 + .55 * hear.hit); au.n++;
       s.press[au.n % 3] = Math.max(s.press[au.n % 3], .5);
       if (hear.hit > .4 && now - (K.ringAt || 0) > .42) { K.ringAt = now; au.amp = hear.hit; au.rings++; }
@@ -869,7 +869,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
     const px = (x, y, z) => { v.set(x, y, z).applyMatrix4(r.matrixWorld).project(cam); return [(v.x * .5 + .5) * width, (-v.y * .5 + .5) * height]; };
     [s.sx, s.sy] = px(SCR.x, SCR.y, PZ);
     const a = px(-1.36, H / 2, 0), b = px(1.36, H / 2, 0), g2 = px(0, 2.2, -1.4);
-    if (s.t3 > .001) on.slot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[0] - a[0]);
+    if (s.t3 > .001) on.slot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     U.uO.value.set((a[0] + b[0]) / 2 / width, 1 - (a[1] + b[1]) / 2 / height); U.uG.value.set(g2[0] / width, 1 - g2[1] / height);
 
     // The cartridge that passes the lens between the first screen and the works. It rides with the camera, whose lens is changing as it
@@ -902,7 +902,7 @@ function Stage({S, to, on, tick, works, side, content, runner, words, lang}) {
       screen.draw({phase: mode, t: mode === 'load' ? now - s.ins.t0 : t, now, side: s.choice, pick: s.pick, company: to.company, part, label: PARTS[part][1], work: works[i], index: i, total: works.length, print: s.print, run: runner, score: SCORES[content][Math.round(s.n)].text, num: Math.round(s.n), tune: s.au.mu > .3 ? .35 * s.au.level + .65 * s.au.thump : -1}); }
   });
 
-  const tag = i => <group position={PARTS[i][3]}><Html zIndexRange={[4, 0]} style={{pointerEvents: 'none'}}><div className="jl-tag" data-i={i}><b>{pad(i + 1)}<em> {PARTS[i][1]}</em></b><span>{words.about.parts[i]}</span></div></Html></group>;
+  const tag = i => <group position={PARTS[i][2]}><Html zIndexRange={[4, 0]} style={{pointerEvents: 'none'}}><div className="jl-tag" data-i={i}><b>{pad(i + 1)}<em> {PARTS[i][1]}</em></b><span>{words.about.parts[i]}</span></div></Html></group>;
   const point = (k, arg) => ({onPointerOver: e => { e.stopPropagation(); on.tipKey(k, arg); }, onPointerOut: () => on.tip('')});
   // once the machine is apart, pointing at a part is the same as reading its line in the list
   const part = i => ({onPointerOver: e => { if (S.current.explode > .6) { e.stopPropagation(); on.part(i); } }, onPointerOut: () => on.part(null)});
@@ -1081,10 +1081,10 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const lay = useRef(null); lay.current = useMemo(() => layout(list), [list]);
   const S = useRef(null);
   if (!S.current) S.current = {phase: saved ? 'on' : 'standby', t0: performance.now() / 1000, tb: performance.now() / 1000, last: performance.now() / 1000, nap: false, poke: 0, tc: 0, pick: saved || to.side || 'product', choice: saved, press: [0, 0, 0, 0], lift: [0, 0, 0, 0, 0],
-    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ye: 0, ys: 0, ya: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, au: {mu: 0, level: 0, bass: 0, thump: 0, amp: 0, n: 0, rings: 0, x: 1.5, ry: 0, floor: 1}, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
+    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ys: 0, ya: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, au: {mu: 0, level: 0, thump: 0, amp: 0, n: 0, rings: 0, x: 1.5, ry: 0, floor: 1}, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
   const el = useRef({}).current, grab = k => n => { el[k] = n; }; // the nodes the frame loop writes to without asking React
   const hov = useRef(null), wipe = useRef(() => {}), timers = useRef([]), live = useRef({}), runner = useRef(null), opened = useRef(new Set()), quipT = useRef(0);
-  // The cat (kit.jsx). It looks in from the top edge next to Jay twice: when he says there is no easter egg, and when he has dozed off
+  // the game on the machine's screen (game.js)
   if (!runner.current) runner.current = createRunner();
   if (import.meta.env.DEV) window.__jl = Object.assign(window.__jl || {}, {runner: runner.current, setRes}); // development only, see Stage
   // The loading screen (Boot). ready: the scene has drawn its first frames. fonts: the page's own faces are in (or were given up on).
@@ -1176,7 +1176,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       },
       copy() { sfx.click(); navigator.clipboard?.writeText(author.email).then(() => { setCopied(true); later(1600, () => setCopied(false)); }).catch(() => {}); },
       // the receipt as a picture to keep (receipt.js): what the paper says at this moment, drawn again and handed over
-      keep() { const d = live.current.receipt; if (!d) return; sfx.print(); saveCanvas(drawReceipt(d), 'JL-01-receipt.png').then(ok => { if (ok) { setKept(true); later(2000, () => setKept(false)); } }); },
+      keep() { const d = live.current.receipt; if (!d) return; sfx.print(); saveCanvas(drawReceipt(d), 'JL-01-receipt.png').then(ok => { if (ok && el.root) { setKept(true); later(2000, () => setKept(false)); } }); },
       hop() { const s = S.current; s.hop = 1; s.jayKick = 1; s.jaySay = 'note'; sfx.chirp(); },
       shy() { S.current.shy = now(); sfx.tick(); }, // the one behind the machine was clicked: it ducks (hider.jsx)
       // The easter egg (cat.jsx). cat: call it up from behind the machine; only on the first screen, where the machine stands whole and faces you.
@@ -1224,7 +1224,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       s.t2 = sm(.08, .92, y); s.cover = clamp((y - COVER[0]) / (COVER[1] - COVER[0])); // cover: how far the passing cartridge has got across the frame
       s.t1 = sm(WE + .12, YA - .08, y); s.tp = sm(YAE + .1, YP - .06, y); s.ts = sm(YPE + .08, YS - .1, y);
       s.n = clamp((y - YS) / STEPS, 0, NS - 1);
-      const ye = s.ye = y - L.contact; // the last act, counted in screens from where it begins
+      const ye = y - L.contact; // the last act, counted in screens from where it begins
       s.t3 = sm(0, .62, ye); s.gone = sm(.03, .42, ye); s.flood = sm(.06, .8, ye); s.m = sm(-.04, .95 * END.build, ye); // gone: the last number breaks up into the dots of the last wall
       s.print = clamp((ye - END.build) / END.print);
       s.explodeTo = sm(WE + .3, YA - .05, y) * (1 - sm(YAE - .02, YAE + .3, y)); // the works leave first, then the machine comes apart
@@ -1440,7 +1440,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       <ol className="jl-list">{list.map((x, i) => <li key={x.side + x.short} aria-current={i === wi} onPointerEnter={() => act.over(i)} onPointerLeave={() => act.over(-1)} onClick={() => act.work(i)}>{pad(i + 1)} {x.short}</li>)}</ol>
     </section>
 
-    {/* 04 the last screen. LET'S WORK stands in the scene as a wall of dots; the page adds one line, and the machine prints the rest */}
+    {/* the last screen. LET'S WORK stands in the scene as a wall of dots; the page adds one line, and the machine prints the rest */}
     <section className="jl-ui jl-end" ref={grab('end')}>
       <div className="jl-kick jl-label">{T.end.kick}</div>
       <h2 className="jl-han">{T.end.title[who][0]}<br/>{T.end.title[who][1]}</h2>
