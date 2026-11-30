@@ -27,6 +27,10 @@ for (const slug of ['variables-for-agents','last-100-feet','common-ground']) {
   assert.equal(routing.resolvePath('/other-project/'+slug+'/').slug,slug);
   assert.equal(routing.routeFor({type:'product-film',slug}),'/other-project/'+slug);
 }
+for (const slug of ['frost-ring','condensation-well']) {
+  assert.equal(routing.resolvePath('/other-project/'+slug+'/').type,'cg-film');
+  assert.equal(routing.routeFor({type:'cg-film',slug}),'/other-project/'+slug);
+}
 assert.equal(routing.resolvePath('/other-project/constructor'),null);
 assert.equal(routing.resolvePath('/other-project/hako/').type,'hako');
 assert.equal(routing.resolvePath('/other-project/data-hall/').type,'data-hall');
