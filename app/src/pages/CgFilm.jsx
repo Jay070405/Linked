@@ -10,6 +10,7 @@ const FILMS={
   title:'霜环 · 环冕',subtitle:['First','ignition.'],kicker:'CG FILM / BLENDER 5.3',accent:'#2fa7b8',
   media:'/assets/other-project/frost-ring',file:'frost-ring.mp4',ratio:'1920 / 804',duration:'00:50',spec:'1920 × 804 / 24 FPS',
   label:{en:'CG SHORT FILM',zh:'CG 短片'},
+  making:{href:'https://github.com/Jay070405/blender-ai-director',label:{en:'How it was made',zh:'制作方法'}},
   intro:{en:'An ice giant, its ring of ice, and a ring world 60 km across parked at the ring’s outer edge. At sunrise a beam runs from the research tower into the fusion core, and the ark the world was built for fires for the first time. No dialogue.',zh:'一颗冰巨星和它的冰环，冰环外缘停着一座 60 公里宽的环形世界。清晨，一道光从研究院的塔尖射进聚变核，这座世界为之而建的方舟第一次点火。全片没有对白。'},
   heading:{en:'Eight shots, hard cuts',zh:'八个镜头，硬切'},
   lede:{en:'Arrival, life, ignition. It opens and closes on the same wide shot; the second time there is a beam in it, and one more star.',zh:'到达、生活、点火。首尾是同一个全景，第二次多了一道光和一颗星。'},
@@ -80,7 +81,10 @@ export default function CgFilm({lang,onNavigate,slug}){
      <a href={src}>{en?'Open video':'打开视频'}</a>
     </video>
     {failed&&<p className="brand-motion-error" role="alert">{en?'The video could not load. Try opening it directly below.':'视频暂时未能加载，请通过下方链接直接打开。'}</p>}
-    <div className="brand-motion-film-note"><span>{film.spec} / {en?'SILENT':'无声'}</span><a href={src} target="_blank" rel="noopener noreferrer">{en?'Open video':'单独打开视频'} ↗</a></div>
+    <div className="brand-motion-film-note"><span>{film.spec} / {en?'SILENT':'无声'}</span><span className="cg-film-links">
+     {film.making&&<a href={film.making.href} target="_blank" rel="noopener noreferrer">{film.making.label[lang]} ↗</a>}
+     <a href={src} target="_blank" rel="noopener noreferrer">{en?'Open video':'单独打开视频'} ↗</a>
+    </span></div>
    </section>
   </div>
   <section className="tob-section" aria-labelledby={'cg-stills-'+slug}>

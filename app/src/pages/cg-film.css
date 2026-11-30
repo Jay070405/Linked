@@ -2,6 +2,7 @@
 .cg-page .brand-motion-title h1{font-size:clamp(64px,9.5vw,148px);letter-spacing:.02em;white-space:nowrap}
 .cg-page .brand-motion-title i{color:var(--cg-accent)}
 .cg-page .brand-motion-film video{aspect-ratio:var(--cg-ratio);background:#0b0c0e}
+.cg-film-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 28px}
 .cg-stills{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
 .cg-stills img{aspect-ratio:var(--cg-still);object-fit:cover}
 .cg-stills figcaption span:first-child{letter-spacing:.04em}
