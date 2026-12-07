@@ -7,9 +7,9 @@ const T = (zh, en) => ({zh, en});
 const COPY = {
   label: T('01 / SYSTEMS — 系统策划', '01 / SYSTEMS — Systems design'),
   lead: T('规则、目标与反馈。', 'Rules, goals and feedback.'),
-  body: T('拆解系统，找出玩家的理解断点，提出改动，做成可试玩、可验证的原型。',
-    'I dissect systems, find player comprehension gaps, propose changes and build playable, testable prototypes.'),
-  hint: T('悬停预览 · 点击进入', 'Hover to preview · click to enter'),
+  body: T('拆解系统，找出玩家理解断点，提出改动，做成可试玩、可验证的原型。',
+    'I find where players lose track of a system, propose changes and build playable, testable prototypes.'),
+  hint: T('悬停预览', 'Hover to preview'),
   soon: T('筹备中', 'In progress'),
   footLead: T('另一半，是画面。', 'The other half is pictures.'),
   footLink: T('美术作品 ↗', 'Visual worlds ↗'),

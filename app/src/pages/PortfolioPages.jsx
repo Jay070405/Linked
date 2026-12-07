@@ -10,7 +10,7 @@ const loadField01=pageLoaders.field01;
 class PageBoundary extends Component {
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
- render(){return this.state.failed?<div className="portfolio-page-loading"><h1>{this.props.lang==='en'?'The page could not load.':'页面暂时未能加载。'}</h1><button onClick={()=>location.reload()}>{this.props.lang==='en'?'Try again':'重新加载'}</button></div>:this.props.children;}
+ render(){return this.state.failed?<div className="portfolio-page-loading"><h1>{this.props.lang==='en'?'The page failed to load.':'页面加载失败。'}</h1><button onClick={()=>location.reload()}>{this.props.lang==='en'?'Try again':'重新加载'}</button></div>:this.props.children;}
 }
 export default function PortfolioPages({page,lang,reduced,onNavigate,onBack,pageScroll,archiveState}){
  const {desk:ArtDesk,systems:SystemsIndex,roco:RocoCase,league:LeagueCase,nexus:NexusCase,maoxianjia:MaoxianjiaCase,model:RocoModel,vibecoding:VibeCoding,'brand-motion':BrandMotion,'touch-on-beat':TouchOnBeat,'product-film':FilmCase,'cg-film':CgFilm,hako:HakoFilm,'data-hall':DataHall,field01:Field01,product:ProductRoute}={...lazyPages,...loadedPages};
@@ -35,7 +35,7 @@ export default function PortfolioPages({page,lang,reduced,onNavigate,onBack,page
  const props={lang,reduced,onNavigate,onBack,onProjectIntent:prepareProject,isOpening:false};
  const cameraActive=page.type==='field01';
  return <><main ref={viewport} className={'portfolio-page-viewport route-'+page.type} id="portfolio-page" tabIndex={-1} inert={cameraActive?true:undefined} aria-hidden={cameraActive?true:undefined} data-nav-tone={['desk','archive','systems'].includes(page.type)?'dark':'light'} aria-label={en?'Portfolio page':'作品集页面'} onScroll={event=>{pageScroll.current.set(path,event.currentTarget.scrollTop);}}>
-   <PageBoundary key={path} lang={lang}><Suspense fallback={<div className="portfolio-page-loading" role="status"><span>JAY LIN / PORTFOLIO</span><p>{en?'Unfolding the work…':'正在展开作品…'}</p></div>}>
+   <PageBoundary key={path} lang={lang}><Suspense fallback={<div className="portfolio-page-loading" role="status"><span>JAY LIN / PORTFOLIO</span><p>{en?'Loading…':'加载中…'}</p></div>}>
     {PRODUCT_TYPES.includes(page.type)?<ProductRoute page={page} reduced={reduced} onNavigate={onNavigate} lang={lang}/>:page.type==='vibecoding'?<VibeCoding {...props}/>:page.type==='brand-motion'?<BrandMotion {...props}/>:page.type==='touch-on-beat'?<TouchOnBeat {...props}/>:page.type==='product-film'?<FilmCase {...props} slug={page.slug}/>:page.type==='cg-film'?<CgFilm {...props} key={page.slug} slug={page.slug}/>:page.type==='hako'?<HakoFilm {...props}/>:page.type==='data-hall'?<DataHall {...props}/>:cameraActive?null:page.type==='desk'?<ArtDesk {...props}/>:page.type==='systems'?<SystemsIndex {...props}/>:page.type==='archive'?<WorkArchive {...props} archiveState={archiveState}/>:page.type==='art'?<WorkDetail {...props} item={page.item}/>:page.type==='model'?<RocoModel {...props}/>:page.item?.id==='nexus'?<NexusCase {...props} item={page.item}/>:page.item?.id==='league-of-legends'?<LeagueCase {...props}/>:page.item?.id==='maoxianjia'?<MaoxianjiaCase {...props}/>:<RocoCase {...props}/>}
    </Suspense></PageBoundary>
   </main>{cameraActive&&<div key="field01-host" ref={cameraHost} className="vc-project-host is-active" tabIndex={-1} role="main" aria-label="FIELD / 01">

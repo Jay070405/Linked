@@ -204,7 +204,7 @@ function PathPlot({film,lang,reduced,onWatch,onSkip}){
     <header className="vf-hero">
      <p className="vf-kicker"><a href="/other-project" data-nav>← {en?'Other Project':'其他项目'}</a><span>{en?'How the film was made':'片子是怎么做的'}</span><button type="button" className="vf-skip-m" onClick={onSkip}>{en?'Skip ahead':'跳过'} ↓</button></p>
      <h1 id="vf-title">{film.name}</h1>
-     <p className="vf-deck">{en?'The film has no cut for its first 20.4 seconds.':'片子前 20.4 秒没有剪辑点。'} <span className="vf-deck-more">{en?'From 6.9 s the camera follows one path through twelve framings of the file, and the screens change while the window moves.':'从 6.9 秒开始，镜头沿一条路径经过文件的 12 个构图，界面在移动的窗口里切换。'}</span> <b className="vf-hint-scroll">{reduced?(en?'Drag the ruler to move the camera along its path.':'拖动下方的标尺，镜头就沿路径移动。'):(en?'Scroll to move the camera along its path.':'往下滚动，镜头就沿路径移动。')}</b></p>
+     <p className="vf-deck">{en?'The film has no cut for its first 20.4 seconds.':'片子前 20.4 秒没有剪辑点。'} <span className="vf-deck-more">{en?'From 6.9 s one camera path runs through twelve framings of the file; screens change while the window moves.':'从 6.9 秒起，镜头沿一条路径经过文件的 12 个构图，界面在移动中切换。'}</span> <b className="vf-hint-scroll">{reduced?(en?'Drag the ruler to move the camera along its path.':'拖动下方的标尺，镜头就沿路径移动。'):(en?'Scroll to move the camera along its path.':'往下滚动，镜头就沿路径移动。')}</b></p>
      <div className="vf-actions">
       <button type="button" className="vf-btn is-primary" onClick={onWatch}>▶ {en?'Watch the film':'看片子'}</button>
       <button type="button" className="vf-btn" onClick={onSkip}>{en?'Skip ahead':'跳过这段'} ↓</button>
@@ -434,7 +434,7 @@ const SpeedLab=memo(function SpeedLab({lang,reduced}){
      <span ref={dotA} className="vf-gdot is-a" aria-hidden="true"/>
     </div>
     <div className="vf-gx" aria-hidden="true">{[8,10,12,14,16,18,20].map(t=><span key={t} style={{left:lp(t)}}>{t} s</span>)}</div>
-    <figcaption>{en?'Picture speed, calculated in the browser from the film’s twelve keyframes. It is how fast the points of the file under a 5 × 3 grid move across the 1920 × 1080 frame, with perspective. The vertical axis is logarithmic, so slow drifts and stops both show. Drag across the graph or use the arrow keys.':'画面速度由片子的 12 个关键帧在浏览器里算出。取画面上 5 × 3 网格处对应的文件点，看它们在 1920 × 1080 画面里移动多快，含透视。纵轴用对数刻度，慢速漂移和停顿都看得到。可以在图上拖动，或用方向键。'}</figcaption>
+    <figcaption>{en?'Picture speed, computed in the browser from the twelve keyframes: how fast the file points under a 5 × 3 grid cross the 1920 × 1080 frame, with perspective. Log scale, so drifts and stops both show. Drag or use the arrow keys.':'画面速度由 12 个关键帧在浏览器里算出：5 × 3 网格处的文件点在 1920 × 1080 画面里移动多快，含透视。纵轴取对数，漂移和停顿都看得到。可拖动或用方向键。'}</figcaption>
    </figure>
    <div className="vf-speed-side">
     <figure className="vf-mini">
@@ -453,8 +453,8 @@ const SpeedLab=memo(function SpeedLab({lang,reduced}){
    </div>
   </div>
   <div className="vf-cols">
-   <p>{en?`With the usual ease in and out at each keyframe, the camera stops at every one of them, ${S.eased.stops.length} times in 13.5 seconds. The first smoothness rule in the project’s README is that cameras never ease to a stop between framings or before a cut. A Catmull-Rom spline through the same keyframes keeps moving, but it overshoots, carrying the window up to ${num(S.catmull.over)} px past a keyframe before it comes back.`:`如果按通常的做法在每个关键帧缓入缓出，镜头每到一个关键帧都会停下，13.5 秒里停 ${S.eased.stops.length} 次。项目 README 的第一条流畅规则就是：镜头不能在构图之间或剪辑点之前缓停。Catmull-Rom 样条经过同一组关键帧时一直在动，但会冲过头，窗口最多越过关键帧 ${num(S.catmull.over)} px 再折回来。`}</p>
-   <p>{en?`The film uses one monotone cubic through all twelve keyframes. At each keyframe the tangent is the harmonic mean of the slopes on either side, or zero where a value changes direction. A value that keeps going keeps its speed through the keyframe, and no value goes past one. The camera stops once, at ${stop?stop.t.toFixed(1):'18.0'} s, where the fast pull-back ends and every value changes direction at the same moment. At ${sp.slow.length} other keyframes most values change direction too, and the one or two still moving keep the picture drifting at ${num(slowLo)}–${num(slowHi)} px/s.`:`片子用一条穿过全部 12 个关键帧的单调三次曲线。每个关键帧处的切线取两侧斜率的调和平均，数值在这里折返时取零。继续往同一方向走的数值，经过关键帧时速度不掉；也没有哪个数值会越过关键帧。镜头只在 ${stop?stop.t.toFixed(1):'18.0'} 秒停了一次，那里快速拉远结束，所有数值同时折返。另有 ${sp.slow.length} 个关键帧上大部分数值也在折返，剩下一两个还在动，画面以 ${num(slowLo)}–${num(slowHi)} px/s 慢慢漂移。`}</p>
+   <p>{en?`Easing in and out at each keyframe stops the camera at every one, ${S.eased.stops.length} times in 13.5 s; the project README’s first smoothness rule is never to ease to a stop between framings or before a cut. A Catmull-Rom spline keeps moving but overshoots, up to ${num(S.catmull.over)} px past a keyframe.`:`每个关键帧都缓入缓出，镜头就会在每个关键帧停下，13.5 秒里停 ${S.eased.stops.length} 次；项目 README 的第一条流畅规则是：构图之间和剪辑点前都不能缓停。Catmull-Rom 样条一直在动，但会冲过头，最多越过关键帧 ${num(S.catmull.over)} px。`}</p>
+   <p>{en?`The film uses one monotone cubic through all twelve. Each tangent is the harmonic mean of the slopes either side, or zero where a value reverses, so values keep their speed through a keyframe and never pass one. The camera stops once, at ${stop?stop.t.toFixed(1):'18.0'} s, where the pull-back ends and every value reverses together. At ${sp.slow.length} other keyframes most values reverse; the one or two still moving keep the picture drifting at ${num(slowLo)}–${num(slowHi)} px/s.`:`片子用一条穿过全部 12 个关键帧的单调三次曲线。切线取两侧斜率的调和平均，数值折返处取零，所以数值经过关键帧时速度不掉，也不会越过关键帧。镜头只在 ${stop?stop.t.toFixed(1):'18.0'} 秒停一次：快速拉远结束，所有数值同时折返。另有 ${sp.slow.length} 个关键帧上大部分数值也折返，剩下一两个还在动，画面以 ${num(slowLo)}–${num(slowHi)} px/s 漂移。`}</p>
   </div>
  </div>;
 });
@@ -641,7 +641,7 @@ function Scramble({lang,reduced}){
    <button type="button" className="vf-play" onClick={()=>setPlaying(v=>!v)} aria-pressed={playing}>{playing?(en?'❚❚ Pause':'❚❚ 暂停'):(en?'▶ Play at 1/10 speed':'▶ 以 1/10 速度播放')}</button>
    <label className="vf-slider is-inline"><span className="vf-sr">{en?'Frame':'帧'}</span><input type="range" min="0" max={SCR_N-1} value={k} onChange={e=>{setPlaying(false);setK(+e.target.value);}} aria-valuetext={`${en?'frame':'帧'} ${f}: ${text}`}/></label>
   </div>
-  <p className="vf-note">{en?`The scramble runs for ${scrN} frames and the name settles on the next one, 0.25 s in all. The reviewers set a limit of 8 frames, about a quarter second, when the films ran at 30 fps; at 60 fps a quarter second is 15 frames. The product name is never scrambled. It rises in word by word. The characters are held for the whole frame (frameT), so all 16 shutter samples show the same string; without that, one frame would print two strings on top of each other.`:`乱码持续 ${scrN} 帧，下一帧落定成名字，一共 0.25 秒。评审定这条上限时片子还是 30 帧，上限是 8 帧，约四分之一秒；换成 60 帧后，四分之一秒是 15 帧。产品名从不做乱码，它是逐词升起来的。字符在整帧内保持不变（frameT），16 次快门采样看到的是同一串字；不这样做，一帧里会叠出两串字。`}</p>
+  <p className="vf-note">{en?`The scramble runs ${scrN} frames and settles on the next, 0.25 s in all. The reviewers’ limit was 8 frames at 30 fps, a quarter second; at 60 fps that is 15. The product name is never scrambled; it rises in word by word. Characters are held for the whole frame (frameT), so all 16 shutter samples show one string, not two overprinted.`:`乱码持续 ${scrN} 帧，下一帧落定，共 0.25 秒。评审的上限是 30 帧下 8 帧，约四分之一秒；60 帧下就是 15 帧。产品名不做乱码，逐词升起。字符整帧不变（frameT），16 次快门采样看到同一串字，不会叠出两串。`}</p>
  </div>;
 }
 
@@ -665,7 +665,7 @@ function PlateDetail({film,lang}){
   <div className="vf-rev">
    <p className="vf-rev-n"><Tri n={1}/>{en?'Review note':'评审意见'}</p>
    <p>{note.note[L]}</p>
-   <p className="vf-rev-fix">{note.fix[L]} <span>{en?'The plate is 860 × 210 px in the frame, near-black at 84% opacity with a 16 px backdrop blur. It fades in and out with the shot.':'底板在画面里是 860 × 210 px，近黑色，不透明度 84%，加 16 px 背景模糊，随镜头淡入淡出。'}</span></p>
+   <p className="vf-rev-fix">{note.fix[L]} <span>{en?'860 × 210 px, near-black at 84% opacity, 16 px backdrop blur; it fades with the shot.':'860 × 210 px，近黑，不透明度 84%，16 px 背景模糊，随镜头淡入淡出。'}</span></p>
   </div>
  </div>;
 }
@@ -697,7 +697,7 @@ function PixelSnap({lang,reduced}){
   {row(a,en?'transform: translate3d':'transform: translate3d',ra)}
   {row(b,en?'left / top':'left / top',rb)}
   {reduced&&<label className="vf-slider"><span className="vf-seg-k">{en?'Position':'位置'}</span><input type="range" min="0" max={CELLS-.01} step=".01" value={x} onChange={e=>setX(+e.target.value)}/></label>}
-  <p className="vf-note">{en?`A simulated drift of ${DRIFT} px a second, one cell per pixel. With transform, the edge moves a tenth of a pixel each frame and the browser shades it across two pixels. With left/top, Chrome snaps it to whole pixels, so it holds and then jumps one pixel, ${DRIFT} times a second. In the film, the window and the flying chips are positioned with transform.`:`模拟每秒漂移 ${DRIFT} px，一格代表一个像素。用 transform 时，边缘每帧移动十分之一像素，浏览器把它分摊在两个像素上显示。用 left/top 时，Chrome 会把位置吸附到整像素，于是停一下、跳一个像素，每秒 ${DRIFT} 次。片子里的窗口和飞行的芯片都用 transform 定位。`}</p>
+  <p className="vf-note">{en?`A simulated drift of ${DRIFT} px/s, one cell per pixel. With transform the edge moves a tenth of a pixel per frame, shaded across two pixels. With left/top Chrome snaps to whole pixels: hold, then jump, ${DRIFT} times a second. The film positions the window and flying chips with transform.`:`模拟每秒漂移 ${DRIFT} px，一格一个像素。用 transform，边缘每帧移动十分之一像素，分摊在两个像素上显示。用 left/top，Chrome 吸附到整像素：停一下、跳一格，每秒 ${DRIFT} 次。片子里的窗口和飞行芯片都用 transform 定位。`}</p>
  </div>;
 }
 
@@ -748,13 +748,13 @@ function Revisions({film,lang}){
    </Reveal>)}
   </div>
   <dl className="vf-diff">
-   <div><dt>{en?'First cut':'第一版'}</dt><dd>{en?'37 s, on light grey. Sampled one frame a second, 11 of those seconds looked almost the same as the second before, and there were only 6 big changes. It ended on a still card held for 5 s.':'37 秒，浅灰底。按每秒一帧取样，有 11 秒和前一秒几乎一样，大变化只有 6 次。结尾是一张停了 5 秒的静止卡。'}</dd></div>
-   <div><dt>{en?'Final':'终版'}</dt><dd>{en?'29.4 s, in a dark room lit like a canvas. No cut until 20.4 s, then cuts at 24 and 27.4 s. The end card lasts 2 s and keeps pushing in.':'29.4 秒，暗场，像一块被照亮的画布。20.4 秒之前没有剪辑点，之后在 24 秒和 27.4 秒硬切。结尾卡 2 秒，一直在推近。'}</dd></div>
+   <div><dt>{en?'First cut':'第一版'}</dt><dd>{en?'37 s on light grey. At one frame a second, 11 seconds nearly matched the one before and only 6 changed much. It ended on a 5 s still card.':'37 秒，浅灰底。每秒取一帧，11 秒和前一秒几乎一样，大变化只有 6 次。结尾是 5 秒静止卡。'}</dd></div>
+   <div><dt>{en?'Final':'终版'}</dt><dd>{en?'29.4 s in a dark room lit like a canvas. No cut until 20.4 s, then cuts at 24 and 27.4 s. A 2 s end card that keeps pushing in.':'29.4 秒，暗场，像被照亮的画布。20.4 秒前没有剪辑点，之后在 24、27.4 秒硬切。结尾卡 2 秒，一直推近。'}</dd></div>
   </dl>
   <div className="vf-study">
    <div>
     <h3>{en?'Study of nine app launch films':'九支 App 宣传片的对照研究'}</h3>
-    <p>{en?'Before the rebuild, I laid the first cut out one frame a second next to nine launch films from software companies. For this film, the study pointed to Linear’s. That film is nearly one long take, with the interface on a large tilted plane, a low camera gliding over it, shallow focus, and a dark room where only the active line is lit.':'重做之前，我把第一版按每秒一帧铺开，和九支软件公司的宣传片放在一起比。对这支片子，研究指向 Linear 那支。那支片子近乎一个长镜头，界面铺在倾斜的大平面上，镜头低角度滑过，景深很浅，暗场里只照亮正在发生的那一行。'}</p>
+    <p>{en?'Before the rebuild I laid the first cut out at one frame a second beside nine software launch films. The study pointed to Linear’s: nearly one long take, the interface on a large tilted plane, a low gliding camera, shallow focus, and a dark room where only the active line is lit.':'重做前，我把第一版按每秒一帧铺开，和九支软件公司的宣传片对比。研究指向 Linear 那支：近乎一个长镜头，界面铺在倾斜的大平面上，镜头低角度滑过，景深浅，暗场里只照亮正在发生的那一行。'}</p>
     <p className="vf-note">{en?'Studied from notes and contact sheets. No frames from these films are reproduced here.':'研究只用文字记录和联系表，这里不放这些片子的画面。'}</p>
    </div>
    <ol className="vf-study-list">{STUDY.map(([who,what,s],i)=><li key={i} className={who==='Linear'?'is-on':undefined}><span>{pad2(i+1)}</span><b>{who}</b><em>{what}</em><i>{s} s</i></li>)}</ol>
@@ -770,7 +770,7 @@ function Revisions({film,lang}){
   <div className="vf-rules">
    <p className="vf-k"><span>§</span>{en?'Rules from the reviews':'评审定下的规则'}</p>
    <ol>{RULES.map((r,i)=><li key={i}><span>{pad2(i+1)}</span>{r[L]}</li>)}</ol>
-   <p className="vf-note">{en?'The reviewer was an AI agent that could look at the renders and frame scans but could not change files. After six rounds the score was 85, short of the 95 I asked for.':'评审是一个 AI 智能体，可以看渲染和逐帧扫描，不能改文件。六轮之后是 85 分，没到我要求的 95 分。'}</p>
+   <p className="vf-note">{en?'The reviewer was an AI agent that could see renders and frame scans but not change files. After six rounds: 85, short of the 95 I asked for.':'评审是一个 AI 智能体，能看渲染和逐帧扫描，不能改文件。六轮后 85 分，没到我要求的 95 分。'}</p>
   </div>
  </>;
 }
@@ -779,13 +779,13 @@ function Revisions({film,lang}){
    worded for this page. */
 const COPY={
  firstCut:[
-  {en:'At “But they invent the names.”, the first cut listed five invented names in red on light grey. The final pulls five chips out of a stream of values and scrambles each one into its name.',zh:'在“But they invent the names.”这一句，第一版在浅灰底上用红色列出五个编出来的名字；终版从一串流动的数值里拽出五个芯片，逐个乱码成名字。'},
-  {en:'For “12 unbound values”, the first cut put a caption beside the whole window and outlined the row. The final pushes in on the panel row and rolls up a large 12 beside it.',zh:'讲“12 个未绑定的值”时，第一版把说明文字放在整个窗口旁边，再给那一行描边；终版推近到面板那一行，在旁边滚出一个很大的 12。'},
+  {en:'“But they invent the names.” First cut: five red names on light grey. Final: five chips pulled from a stream of values, each scrambling into its name.',zh:'“But they invent the names.” 第一版：浅灰底上五个红色名字。终版：从数值流里拽出五个芯片，逐个乱码成名字。'},
+  {en:'“12 unbound values.” First cut: a caption beside the whole window, the row outlined. Final: a push onto the panel row, a large 12 rolling up beside it.',zh:'“12 个未绑定的值”。第一版：整个窗口旁一行说明，再给那一行描边。终版：推近到面板那一行，旁边滚出一个很大的 12。'},
  ],
  ideas:[
-  {title:{en:'One object throughout',zh:'一个东西贯穿全片'},body:{en:'The hex values. They stream past as what the agent sees, get renamed, get bound, and come back as the measurement.',zh:'就是那些色值。先是 agent 看到的数值流，然后被改名、被绑定，最后变成测量结果。'}},
-  {title:{en:'Colour as a code',zh:'颜色只用来编码'},body:{en:'A dark room lit like a canvas. Invented names are red, the file’s own token names are blue, and nothing else is coloured.',zh:'暗场像一块被照亮的画布。编出来的名字是红色，文件里的 token 名是蓝色，其余都不上色。'}},
-  {title:{en:'Nearly one take',zh:'几乎是一个长镜头'},body:{en:'No cut for the first 20.4 seconds. The camera follows one spline through twelve framings of the file, so the workflow plays as one continuous action.',zh:'前 20.4 秒没有剪辑点。镜头沿一条样条曲线经过文件的 12 个构图，整个流程是一个连续的动作。'}},
+  {title:{en:'One object throughout',zh:'一个东西贯穿全片'},body:{en:'The hex values: streamed as what the agent sees, renamed, bound, then back as the measurement.',zh:'色值：先是 agent 看到的数值流，再被改名、绑定，最后变成测量结果。'}},
+  {title:{en:'Colour as a code',zh:'颜色只用来编码'},body:{en:'Invented names are red, the file’s own token names blue; nothing else is coloured.',zh:'编出来的名字是红色，文件里的 token 名是蓝色，其余不上色。'}},
+  {title:{en:'Nearly one take',zh:'几乎是一个长镜头'},body:{en:'No cut for 20.4 s, so the workflow plays as one continuous action.',zh:'20.4 秒不剪，整个流程是一个连续的动作。'}},
  ],
 };
 
@@ -809,20 +809,20 @@ export default function VariablesPage({lang,reduced,onNavigate,slug='variables-f
 
   <div className="vf-sheets">
    <Sheet id="vf-speed" n={2} kicker={en?'Speed':'速度'} title={en?'Camera speed between keyframes':'关键帧之间的镜头速度'}
-    lead={<p>{en?'The camera is written as twelve keyframes. Each one sets which point of the file sits where in the frame, and at what scale and tilt. The graph compares the film’s interpolation between them with two others on the same keyframes.':'镜头写成 12 个关键帧，每个关键帧定下文件上哪一点落在画面哪里、缩放多少、倾斜多少。下图把片子在关键帧之间的插值方式，和同一组关键帧上的另外两种放在一起比较。'}</p>}>
+    lead={<p>{en?'Each of the twelve keyframes sets which point of the file sits where in the frame, at what scale and tilt. The graph compares the film’s interpolation with two others on the same keyframes.':'12 个关键帧各自定下文件哪一点落在画面哪里、缩放和倾斜多少。下图把片子的插值方式和同一组关键帧上的另两种对比。'}</p>}>
     <Near min={720}><SpeedLab lang={lang} reduced={reduced}/></Near>
    </Sheet>
 
    <Sheet id="vf-shutter" n={3} kicker={en?'Shutter':'快门'} title={en?'Motion blur with 16 samples per frame':'每帧 16 次采样的运动模糊'}
-    lead={<><p>{en?'Without motion blur, a fast move shows up as a row of sharp copies. Remotion’s CameraMotionBlur stacks its samples in the browser at 8 bits per channel. On light backgrounds, such as this film’s screens, that left echoes of text and pink and green blotches.':'没有运动模糊，快速运动会显示成一排清晰的副本。Remotion 的 CameraMotionBlur 在浏览器里按每通道 8 位叠加采样，在浅色背景上（比如这支片子的界面）会留下文字残影和粉绿色色斑。'}</p>
-     <p>{en?'The film has a Sub composition that runs at 16 times its frame rate. Sample j of frame F is rendered at F + j/32, which spreads 16 samples across the first half of each frame (a 180° shutter). scripts/render-mb.mjs adds each group of 16 into a Uint16Array in Node, divides once with rounding, and encodes the result. That is 1,764 frames × 16 = 28,224 renders.':'片子另有一个 16 倍帧率的 Sub 合成。第 F 帧的第 j 次采样渲染在 F + j/32 处，16 次采样分布在每帧的前一半，相当于 180° 快门。scripts/render-mb.mjs 在 Node 里把每 16 次采样累加到 Uint16Array，四舍五入后只除一次，再编码。一共是 1,764 帧 × 16 = 28,224 次渲染。'}</p></>}>
+    lead={<><p>{en?'Remotion’s CameraMotionBlur stacks its samples in the browser at 8 bits per channel; on this film’s light screens that left text echoes and pink and green blotches.':'Remotion 的 CameraMotionBlur 在浏览器里按每通道 8 位叠加采样，在这支片子的浅色界面上留下了文字残影和粉绿色斑。'}</p>
+     <p>{en?'A Sub composition runs at 16× the frame rate: sample j of frame F renders at F + j/32, spreading 16 samples over the first half of each frame (a 180° shutter). scripts/render-mb.mjs sums each 16 into a Uint16Array in Node and divides once, with rounding: 1,764 frames × 16 = 28,224 renders.':'片子另有一个 16 倍帧率的 Sub 合成：第 F 帧的第 j 次采样渲染在 F + j/32，16 次采样铺在每帧前一半（180° 快门）。scripts/render-mb.mjs 在 Node 里把每 16 次累加到 Uint16Array，四舍五入只除一次：1,764 帧 × 16 = 28,224 次渲染。'}</p></>}>
     <Near min={560}><Shutter lang={lang} reduced={reduced}/></Near>
     <div className="vf-fix">
      <div className="vf-rev">
       <p className="vf-rev-n"><Tri n={2}/>{en?'Review note':'评审意见'}</p>
       <p>{film.notes[1].note[L]}</p>
-      <p className="vf-rev-fix">{film.notes[1].fix[L]} <span>{en?'In the code, the name’s opacity is 1 − smoother(u from 0.02 to 0.2). It is zero a fifth of the way into the flight time, when the chip has covered 3% of the distance.':'代码里，名字的不透明度是 1 − smoother(u 从 0.02 到 0.2)。飞行时间过了五分之一，名字已经完全消失，这时芯片只走了 3% 的距离。'}</span></p>
-      <p className="vf-note">{en?'kit/kinetic.tsx notes that type moving faster than about 1.5 px per sample shows as separate copies. Headlines therefore enter on a quartic ease-out, whose peak speed is a third of expoOut’s, and leave with a fade and a short lift.':'按 kit/kinetic.tsx 里的说明，字的移动超过每次采样约 1.5 px，就会出现分开的副本。所以标题用四次方缓出进场，最快时只有 expoOut 的三分之一；离场时淡出，同时稍微上移。'}</p>
+      <p className="vf-rev-fix">{film.notes[1].fix[L]} <span>{en?'Opacity is 1 − smoother(u from 0.02 to 0.2): zero a fifth into the flight, when the chip has covered 3% of the distance.':'名字不透明度是 1 − smoother(u 从 0.02 到 0.2)：飞行时间过五分之一即为零，这时芯片只走了 3% 的距离。'}</span></p>
+      <p className="vf-note">{en?'Per kit/kinetic.tsx, type moving over about 1.5 px per sample shows as separate copies, so headlines enter on a quartic ease-out (a third of expoOut’s peak speed) and leave with a fade and a short lift.':'按 kit/kinetic.tsx，文字每次采样移动超过约 1.5 px 就会出现分开的副本，所以标题用四次方缓出进场（最快只有 expoOut 的三分之一），离场时淡出并稍微上移。'}</p>
      </div>
      <ol className="vf-strip" aria-label={en?'Frames from the film, 18.55 to 19.2 s':'片中画面，18.55 到 19.2 秒'}>
       {[[18.55,en?'Names on, before take-off':'名字还在，尚未起飞'],[18.8,en?'The first names fade as their chips start to move':'先起飞的芯片名字开始淡出'],[19,en?'Blank pills on their arc':'空白胶囊沿弧线落下'],[19.2,en?'Mid-flight, with the 16-sample shutter':'飞行中，16 次采样的快门']].map(([t,c],i)=>
@@ -832,23 +832,23 @@ export default function VariablesPage({lang,reduced,onNavigate,slug='variables-f
    </Sheet>
 
    <Sheet id="vf-type" n={4} kicker={en?'Type':'文字'} title={en?'Text on a moving camera':'运动镜头上的文字'}
-    lead={<p>{en?'The camera moves under the headlines almost all the time, so they have to stay readable over a moving picture. Three details from the film.':'镜头几乎一直在标题下面移动，标题要在运动的画面上保持可读。下面是片子里的三处细节。'}</p>}>
+    lead={<p>{en?'The camera moves under the headlines almost all the time. Three details keep them readable.':'镜头几乎一直在标题下面移动，下面三处细节让标题保持可读。'}</p>}>
     <div className="vf-details">
      <Reveal className="vf-detail is-a"><p className="vf-dk"><i>A</i>{en?'Scramble effect':'乱码效果'}</p><Scramble lang={lang} reduced={reduced}/></Reveal>
      <Reveal className="vf-detail is-b"><p className="vf-dk"><i>B</i>{en?'Headline plate sized to the text':'按文字大小做的标题底板'}</p><PlateDetail film={film} lang={lang}/></Reveal>
      <Reveal className="vf-detail is-c"><p className="vf-dk"><i>C</i>{en?'Positioning with transform, and 60 fps':'用 transform 定位，以及 60 帧'}</p><PixelSnap lang={lang} reduced={reduced}/>
-      <p className="vf-note">{en?'The film is rendered at 1920 × 1080 and 60 fps. Eleven of the 13 app films in the study run at 24 or 30 fps. When I watched the motion-first cuts, Common Ground and Last 100 Feet stuttered, and all three films moved to 60 fps as part of the fix.':'片子以 1920 × 1080、60 帧渲染。研究里的 13 支 App 片有 11 支是 24 或 30 帧。我看动效优先的那一版时，Common Ground 和 Last 100 Feet 画面一卡一卡，修的时候三支片子都改成了 60 帧。'}</p>
+      <p className="vf-note">{en?'Rendered at 1920 × 1080, 60 fps. Eleven of the 13 app films in the study run at 24 or 30 fps; after the motion-first cuts of Common Ground and Last 100 Feet stuttered, all three films moved to 60 fps.':'以 1920 × 1080、60 帧渲染。研究里 13 支 App 片有 11 支是 24 或 30 帧；Common Ground 和 Last 100 Feet 的动效优先版卡顿后，三支片子都改成了 60 帧。'}</p>
      </Reveal>
     </div>
    </Sheet>
 
    <Sheet id="vf-revisions" n={5} kicker={en?'Revisions':'修订'} title={en?'First cut, study and review rounds':'第一版、对照研究和评审'}
-    lead={<p>{en?'The first cut read like a slide deck. I compared it with nine launch films, rebuilt it with motion first, and put it through six rounds of review.':'第一版看起来像幻灯片。我把它和九支宣传片对照，以动效为先重做，又做了六轮评审。'}</p>}>
+    lead={<p>{en?'The first cut read like a slide deck. I compared it with nine launch films, rebuilt it motion-first and ran six review rounds.':'第一版像幻灯片。我把它和九支宣传片对照，以动效为先重做，再评审六轮。'}</p>}>
     <Revisions film={film} lang={lang}/>
    </Sheet>
 
    <Sheet id="vf-edit" n={6} kicker={en?'The edit':'剪辑'} title={en?'The film and its timeline':'片子和它的时间线'}
-    lead={<p>{en?'29.4 s at 60 fps, silent on the site. It was not cut in an editing app. Every frame is a function of time in React, rendered by Remotion. The timeline below is drawn from the film’s data (beats, headlines and the three cuts), with the picture change per frame measured from this video file.':'29.4 秒，60 帧，网站上是无声版。它没有用剪辑软件剪，每一帧都是 React 里的一个时间函数，由 Remotion 渲染。下面的时间线由片子的数据画出（段落、字幕、三个剪辑点），再加上从这个视频文件逐帧量出的画面变化。'}</p>}>
+    lead={<p>{en?'29.4 s, 60 fps, silent here. No editing app: every frame is a function of time in React, rendered by Remotion. The timeline is drawn from the film’s data (beats, headlines, three cuts) plus the picture change per frame measured from this file.':'29.4 秒，60 帧，网站上无声。没用剪辑软件：每一帧都是 React 里的时间函数，由 Remotion 渲染。时间线由片子的数据（段落、字幕、三个剪辑点）画出，加上从这个文件逐帧量出的画面变化。'}</p>}>
     <div className="vf-desk" ref={desk} data-nav-tone="dark"><Desk film={film} slug={slug} lang={L} video={video}/></div>
     <ol className="vf-gnotes">{COPY.ideas.map((idea,i)=><li key={i}><span>{en?'NOTE':'注'} {i+1}</span><h3>{idea.title[L]}</h3><p>{idea.body[L]}</p></li>)}</ol>
     <p className="vf-links">

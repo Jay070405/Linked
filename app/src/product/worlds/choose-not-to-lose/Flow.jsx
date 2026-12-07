@@ -10,7 +10,7 @@ const T = {
   showing: (i, label) => L(`Prototype showing step ${i}: ${label.en}`, `原型正在显示第 ${i} 步：${label.zh}`),
   title: L('Choose Not to Lose prototype, following the steps', 'Choose Not to Lose 原型，跟着步骤走'),
   rail: L('Steps of the redesign', '新设计的步骤'),
-  note: L('The live prototype, moved by your scroll.', '真实原型，随你滚动切换。'),
+  note: L('The live prototype, moved by your scroll.', '真实原型，随滚动切换。'),
 };
 
 /* The redesign, step by step (D4 world). On wide screens the steps print down the receipt while the live prototype

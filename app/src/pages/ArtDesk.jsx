@@ -218,6 +218,6 @@ export default function ArtDesk({ lang = 'zh', reduced = false, onNavigate }) {
     <PlainLink className="art-desk__archive" href="/works/archive" onNavigate={onNavigate}><span>{english ? 'All works' : '全部作品'}</span><span aria-hidden="true">↗</span></PlainLink>
     <button className="art-desk__lamp-control" type="button" aria-pressed={lamp} onClick={() => setLamp(value => !value)} aria-label={english ? (lamp ? 'Turn the desk lamp off' : 'Turn the desk lamp on') : (lamp ? '关闭台灯' : '打开台灯')}><span className="art-desk__power" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"><path d="M12 3v9M7.3 5.9a8 8 0 1 0 9.4 0"/></svg></span><span>{english ? 'DESK LIGHT' : '台灯'}<b>{lamp ? 'ON' : 'OFF'}</b></span></button>
     <button className="art-desk__lamp-hotspot" type="button" tabIndex={-1} aria-hidden="true" onClick={() => setLamp(value => !value)} title={english ? 'Switch the desk lamp' : '开关台灯'} />
-    <p className="art-desk__hint" aria-live="polite">{english ? `0${selected + 1} / 03 · Select a print. Look a little closer.` : `0${selected + 1} / 03 · 翻一张画稿，走近一点。`}</p>
+    <p className="art-desk__hint" aria-live="polite">{english ? `0${selected + 1} / 03 · Select a print.` : `0${selected + 1} / 03 · 翻一张画稿。`}</p>
   </section>;
 }

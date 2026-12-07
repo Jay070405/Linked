@@ -36,22 +36,22 @@ const T = {
     '金额按网络内（in-network）的承保（covered）服务算。保费不算进免赔额，也不算进自付额上限。四个方案用同一个医疗网络，承保服务也一样。'),
   same: L('= A', '同 A'),
   moreThanA: d => L(`+${d} vs A`, `比 A 多 ${d}`),
-  wait: L('Your pick stays on this page. Nothing is sent or saved.', '你的选择只留在这页上，不发送，也不保存。'),
+  wait: L('Nothing is sent or saved.', '选择不会发送或保存。'),
   takeaway: L('Every number you needed was in the table. The $600 wasn’t.', '你需要的每个数字表里都有，唯独没有那 $600。'),
   gap: L(`a year more on Plan B: ${money(annualPremium(B))} in premiums against ${money(annualPremium(A))} for Plan A, whatever the year’s bills.`,
-    `选 Plan B，每年就多花这么多：它的保费是 ${money(annualPremium(B))}，Plan A 是 ${money(annualPremium(A))}；这一年账单多少都一样。`),
-  study: L('In a study of 23,894 employees choosing from a menu that included plans like Plan B, most picked one. Bhargava, Loewenstein and Sydnor, Quarterly Journal of Economics, 2017.',
-    '有一项研究看了 23,894 名员工，他们的方案菜单里有像 Plan B 这样被占优（dominated）的方案，多数人选了这类方案。Bhargava、Loewenstein 和 Sydnor，《经济学季刊》（Quarterly Journal of Economics），2017。'),
+    `选 Plan B 每年多花的钱：保费 ${money(annualPremium(B))}，Plan A 为 ${money(annualPremium(A))}，与账单多少无关。`),
+  study: L('Of 23,894 employees whose menu included plans like Plan B, most picked one. Bhargava, Loewenstein and Sydnor, QJE, 2017.',
+    '一项研究中，23,894 名员工的菜单里有 Plan B 这类被占优（dominated）方案，多数人选了这类方案。Bhargava、Loewenstein 和 Sydnor，《经济学季刊》，2017。'),
 };
 
 function Verdict({chosen, beatenBy}) {
   const {zh} = useCaseLang();
   if (zh) return beatenBy
     ? <>保障相同，<b>{chosen.name}</b> 却比 {beatenBy.name} <b>每年多花 {money(GAP)}</b>：免赔额、共同保险和自付额上限都一样，保费更高。</>
-    : <>这里没有哪个方案在每项条款上都比 {chosen.name} 好。但有一个方案被比下去了：<b>Plan B</b> 的免赔额、共同保险和上限都和 Plan A 一样，<b>每年却多花 {money(GAP)}</b>。</>;
+    : <>没有哪个方案在每项条款上都比 {chosen.name} 好。但 <b>Plan B</b> 被比下去了：免赔额、共同保险和上限都和 Plan A 一样，<b>每年却多花 {money(GAP)}</b>。</>;
   return beatenBy
     ? <><b>{chosen.name}</b> costs <b>{money(GAP)} more a year</b> than {beatenBy.name} for the same coverage: the same deductible, coinsurance and out-of-pocket maximum, and a higher premium.</>
-    : <>{chosen.name} isn’t beaten on every term by another plan here. But one plan is: <b>Plan B</b> has Plan A’s deductible, coinsurance and maximum, and costs <b>{money(GAP)} more a year</b>.</>;
+    : <>No plan here beats {chosen.name} on every term. <b>Plan B</b> is beaten: it has Plan A’s deductible, coinsurance and maximum, and costs <b>{money(GAP)} more a year</b>.</>;
 }
 
 /** What a cell in Plan B's column says once you've picked: which terms match A's, and what the premium costs. */

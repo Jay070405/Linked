@@ -28,13 +28,13 @@ const T = {
   overA: d => L(`+${d} vs A, same terms`, `比 A 多 ${d}，条款相同`),
   coinsToMax: L('Coinsurance, to the maximum', '共同保险（算到上限为止）'),
   takeaway: L('At every amount, Plan B costs exactly $600 more than Plan A.', '无论金额多少，Plan B 都正好比 Plan A 多花 $600。'),
-  cap: L('Fictional plans, the prototype’s own cost model and its tests: covered, in-network bills only. Uncovered and out-of-network bills can add more.',
-    '虚构方案，用原型自己的费用模型（测试过）来算：只算网络内的承保医疗费用。不在承保范围内或网络外的账单，可能还会更多。'),
+  cap: L('The prototype’s tested cost model, covered in-network bills only. Uncovered and out-of-network bills can add more.',
+    '原型里测试过的费用模型，只算网络内的承保医疗费用。承保范围外或网络外的账单可能更多。'),
   slip: L('Every plan’s year, $0 to $40,000 in covered bills', '承保医疗费用从 $0 到 $40,000 时，每个方案的全年费用'),
   chartLabel: (v, list) => L(`Yearly total per plan for covered bills from $0 to $40,000. At ${v}: ${list}. Plan B is $600 above Plan A everywhere.`,
     `承保医疗费用从 $0 到 $40,000 时各方案的全年总费用。在 ${v} 时：${list}。Plan B 在每个金额下都比 Plan A 高 $600。`),
-  chartCap: L('Plan A solid, Plan B dashed, C and D in gray. Drag across the chart to scrub. The red strip is the $600 B costs over A.',
-    'Plan A 是实线，Plan B 是虚线，C 和 D 是灰线。在图上左右拖动也能调整金额。红色带就是 B 比 A 多花的 $600。'),
+  chartCap: L('A solid, B dashed, C and D gray; drag the chart to scrub. The red strip is the $600 B costs over A.',
+    'A 实线，B 虚线，C、D 灰线；可在图上拖动。红色带是 B 比 A 多花的 $600。'),
 };
 
 export function useScrub(still = false, onBills) {

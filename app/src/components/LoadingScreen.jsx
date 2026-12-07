@@ -77,7 +77,7 @@ export default function LoadingScreen({lang='zh',reduced=false,onDone}) {
   <div className="loading-veil" aria-hidden="true"/>
   <div className="loading-top"><span>PORTFOLIO / 2026</span></div>
   <h1 id="loading-title" className="loading-accessible">{en?'Welcome to Jay Lin’s portfolio':'欢迎来到 Jay Lin 的作品集'}</h1>
-  <div className="loading-center"><BrandConstruction reduced={reduced} handoff onTimeline={timeline=>{construction.current=timeline;}} onComplete={()=>setConstructed(true)}/><p className="loading-caption">{en?'A world is taking shape.':'一个世界，正在成形。'}</p></div>
-  <div className="loading-bottom"><div><span>{en?'SYSTEMS THINKING. VISUAL WORLDS.':'系统思考，视觉造境。'}</span><div className="loading-resource-line" aria-hidden="true"><i className={resources?'is-ready':''}/></div></div><button type="button" onClick={leave} aria-label={en?'Skip introduction and enter the portfolio':'跳过加载动画，进入作品集'}>{en?'Enter the studio':'进入作品集'} <span>↗</span></button></div>
+  <div className="loading-center"><BrandConstruction reduced={reduced} handoff onTimeline={timeline=>{construction.current=timeline;}} onComplete={()=>setConstructed(true)}/><p className="loading-caption">{en?'Loading…':'加载中…'}</p></div>
+  <div className="loading-bottom"><div><span>{en?'SYSTEMS · VISUAL DESIGN':'系统 · 视觉设计'}</span><div className="loading-resource-line" aria-hidden="true"><i className={resources?'is-ready':''}/></div></div><button type="button" onClick={leave} aria-label={en?'Skip introduction and enter the portfolio':'跳过加载动画，进入作品集'}>{en?'Enter the studio':'进入作品集'} <span>↗</span></button></div>
  </dialog>;
 }

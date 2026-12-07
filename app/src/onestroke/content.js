@@ -47,7 +47,7 @@ export const ABOUT = {
 export const TIMELINE = [
   {x: 700, side: -1, year: '2023', tag: '2023.09 — 2026.05', title: T('ArtCenter College of Design', 'ArtCenter College of Design'), sub: T('插画本科（娱乐设计方向），辅修商科', 'BFA Illustration · Business minor'), w: 470, h: 250, go: 'about'},
   {x: 1400, side: 1, year: '2024', tag: 'VISUAL WORLDS', title: T('视觉世界', 'Visual worlds'), sub: T('场景设计与视觉开发：秘境森林、剑仙', 'Environments & vis dev: Enchanted Forest, Sword Immortal'), img: 'enchanted-forest', w: 380, h: 300, go: 'works'},
-  {x: 2080, side: -1, year: '2025', tag: 'ENVIRONMENT', title: T('世界树 · 樱花村', 'World Tree · Sakura Village'), sub: T('可以走进去的幻想世界', 'Imagined worlds you could walk into'), img: 'world-tree', w: 520, h: 300, go: 'art:world-tree'},
+  {x: 2080, side: -1, year: '2025', tag: 'ENVIRONMENT', title: T('世界树 · 樱花村', 'World Tree · Sakura Village'), sub: T('场景设计', 'Environment design'), img: 'world-tree', w: 520, h: 300, go: 'art:world-tree'},
   {x: 2760, side: 1, year: 'SYS', tag: 'SYSTEMS DESIGN', title: T('系统研究', 'Systems research'), sub: T('洛克王国：世界 · 英雄联盟 · NEXUS', 'Roco Kingdom · League of Legends · NEXUS'), img: 'roco', w: 400, h: 300, go: 'systems'},
   {x: 3380, side: -1, year: '2026', tag: '2026.05', title: T('ArtCenter 毕业', 'ArtCenter, graduated'), sub: T('插画本科 · 娱乐设计方向', 'BFA Illustration · Entertainment design'), w: 400, h: 220, go: 'about'},
   {x: 3960, side: 1, year: '2026', tag: '2026.07 — 2027.05', title: T('Duke University, Fuqua', 'Duke University, Fuqua'), sub: T('商业管理学硕士在读', 'Master of Management Studies'), w: 440, h: 230, go: 'about'},
@@ -62,10 +62,10 @@ export const COPY = {
   hud: 'DRAG THE MARK · TOUCH THE WATER',
   timelineHead: T('03 / TIMELINE — 一条线，走到现在', '03 / TIMELINE — one line, all the way to now'),
   soon: T(['原神', 'COMING SOON · 抽卡系统策划'], ['Genshin Impact', 'COMING SOON · WISH SYSTEMS']),
-  marquee: T(['把想法，做成体验。', 'Between rules & wonder.'], ['Ideas, made into experiences.', 'Between rules & wonder.']),
+  marquee: T(['系统策划 × 视觉世界。', 'Between rules & wonder.'], ['Systems design × visual worlds.', 'Between rules & wonder.']),
   outro: {
     top: ['05 / CONTACT', "LET'S WORK TOGETHER"],
-    lead: T(['有想法、有项目，', '或者只是想聊聊——'], ['An idea, a project,', 'or just a conversation —']),
+    lead: T(['在招产品经理', '或游戏策划？'], ['Hiring a product manager', 'or a game designer?']),
     letter: 'write me a letter.',
     write: T('写信给我 ↗', 'Write to me ↗'),
     foot: {systems: T('系统策划', 'Systems'), art: T('美术作品', 'Art'), about: T('关于我', 'About'), resume: T('简历 PDF ↗', 'Résumé PDF ↗'), top: T('回到顶部 ↑', 'Back to top ↑')},

@@ -44,7 +44,7 @@ export function LolOpening({lang,reduced,onRead}) {
         <span className="lol-title-game"><LolTitle reduced={reduced}>{en?'League of Legends':'英雄联盟'}</LolTitle></span>
         <span className="lol-title-main"><LolTitle reduced={reduced}>{en?<>Live<br/>operations.</>:'长线运营'}</LolTitle></span>
       </h1>
-      <p className="lol-intro-description">{en?'Reward targets, team comparisons and a two-day Fearless Cup. Three proposals built around the systems players already use.':'目标奖励还来不来得及拿，匹配分数该怎么展示，普通玩家怎么参加无畏比赛。下面是对应的界面与规则改动。'}</p>
+      <p className="lol-intro-description">{en?'Three proposals built on existing systems: battle-pass reward targets, team averages on the loading screen and a two-day Fearless Cup.':'三项改动，均基于现有系统：通行证目标奖励、加载页队伍均分、两天制无畏杯。'}</p>
       <div className="lol-opening-links">
         <LolGlass className="lol-read-glass" width="auto" height={54} radius={28}>
           <button type="button" onClick={()=>onRead(preview)}><span>{en?'Read the proposal':'阅读方案'}</span><ArrowDown size={18}/></button>

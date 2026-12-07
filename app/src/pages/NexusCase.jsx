@@ -16,7 +16,7 @@ export default function NexusCase({item,lang,reduced}) {
   <header className="nexus-heading">
    <div className="nexus-kicker"><span>SYSTEMS / UNITY</span><span>PROJECT FILM — 02:25</span></div>
    <div className="nexus-title"><h1><ExpressiveTitle reduced={reduced}>NEXUS</ExpressiveTitle></h1><div><span>CHAPTER 01</span><h2>{en?'The Island':'孤岛'}</h2></div></div>
-   <div className="nexus-intro"><span className="nexus-mark" aria-hidden="true">↳</span><p>{en?item.descriptionEn:item.description}</p><span>{en?'PLAY / EXPLORE / WATCH':'播放 · 探索 · 观看'}</span></div>
+   <div className="nexus-intro"><span className="nexus-mark" aria-hidden="true">↳</span><p>{en?item.descriptionEn:item.description}</p></div>
   </header>
   <figure className="nexus-film">
    <video ref={video} controls playsInline preload="none" poster={item.image} aria-label={en?'NEXUS Chapter 01: The Island — full Unity showcase':'NEXUS 第一章：孤岛 — 完整 Unity 作品演示'}
@@ -26,7 +26,7 @@ export default function NexusCase({item,lang,reduced}) {
    </video>
    <figcaption><span>{en?'FULL SHOWCASE / ORIGINAL AUDIO':'完整演示 / 原声'}</span><span>1920 × 1080 · UNITY</span></figcaption>
   </figure>
-  {failed&&<p className="nexus-error" role="alert">{en?'The player could not load the film. Use the video link below to open it directly.':'播放器暂时未能加载，请通过下方链接直接打开视频。'}</p>}
+  {failed&&<p className="nexus-error" role="alert">{en?'The film could not load. Open it with the link below.':'视频未能加载，请用下方链接打开。'}</p>}
   <footer className="nexus-resources"><p>{en?'Scrub, adjust the volume or watch full screen.':'拖动进度、调节音量或全屏播放。'}</p><a href={item.video} target="_blank" rel="noreferrer">{en?'Open video':'单独打开视频'} ↗</a><a href={item.video} download="NEXUS-Chapter-01.mp4">{en?'Download video':'下载视频'} ↓</a></footer>
  </article>;
 }

@@ -117,7 +117,7 @@ export const CoherenceCharts = () => <div className="pp-chart-pair">{COHERENCE.m
 /* Design-to-code: the same pricing screen (S2) built from L0 and from L0V, before and after one injected token change.
    Source: p2-benchmark/runs/S2-L0-r1 and S2-L0V-r1 (render.png, render-themed.png), cropped to the top 640px. */
 const WIRING = [
-  {src: 'design-to-code-s2-before', wide: 'L0 Raw: as built', narrow: 'Before the change: the L0 and L0V builds look the same', alt: 'The pricing screen built from the L0 file: indigo buttons, grey page, dark text.'},
+  {src: 'design-to-code-s2-before', wide: 'L0 Raw: as built', narrow: 'Before the change: L0 and L0V look the same', alt: 'The pricing screen built from the L0 file: indigo buttons, grey page, dark text.'},
   {src: 'design-to-code-s2-l0v-before', wide: 'L0V Raw + variables: as built', alt: 'The pricing screen built from the L0V file, identical to the L0 build.', wideOnly: true},
   {src: 'design-to-code-s2-l0-themed', wide: 'L0 Raw: after a token change', alt: 'The L0 build after the change: buttons and borders turned magenta and cyan, but the text stayed dark and the page stayed grey.'},
   {src: 'design-to-code-s2-l0v-themed', wide: 'L0V Raw + variables: after the same token change', alt: 'The L0V build after the change: magenta buttons, cyan borders, green text and a yellow page.'},

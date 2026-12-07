@@ -110,7 +110,7 @@ function World({item, reduced, root, artId, setArtId, sizeId, setSizeId, next, o
     <Problem/>
     <Scrolly id="at-flow" reduced={reduced} steps={steps} art="blue-hour" label={t(L('The drop flow', '上新流程'))} title={t(L('Atelier prototype, following the steps', 'Atelier 原型，跟着步骤走'))}
       heading={t(L('Five steps to a drop, then share it', '五步完成上新，再分享出去'))}
-      lede={t(L('Scroll through the artist’s drop flow in the live phone prototype.', '往下滚动，走完画师端上新流程；手机里是真实原型。'))}/>
+      lede={t(L('The artist’s side.', '画师端。'))}/>
     <Deferred minHeight={1800} label={t(L('The press, loading', '印刷机，加载中'))}>
       <Press reduced={reduced} artId={artId} setArtId={setArtId} sizeId={sizeId} setSizeId={setSizeId}/>
     </Deferred>
@@ -118,19 +118,19 @@ function World({item, reduced, root, artId, setArtId, sizeId, setSizeId, next, o
       <WallPrice artId={artId} sizeId={sizeId} setSizeId={setSizeId} reduced={reduced}/>
     </Deferred>
     <Decisions id="at-decisions" items={decisions}
-      heading={t(L('What I chose, and what I tried first', '最后选了什么，之前试过什么'))}
-      lede={t(L('Five choices from three critique rounds. Open a label to see what it replaced.', '三轮评审，五个选择。展开标签查看被替换的方案。'))}/>
+      heading={t(L('What I chose, and what I tried first', '选了什么，之前试过什么'))}
+      lede={t(L('Five choices from three critique rounds. Open one to see what it replaced.', '三轮评审中的五个选择。展开可看被替换的方案。'))}/>
     <BeforeAfter id="at-compare" reduced={reduced} pairs={rounds} label={t(L('Compare round 1 with round 2', '对比第一轮和第二轮'))}
       heading={t(L('Round 1 → Round 2', '第一轮 → 第二轮'))}
-      lede={t(L('Round 2 follows a design review. Pick a screen and drag to compare.', '第二轮根据设计评审修改。选一个界面，左右拖动对比。'))}>
-      <p className="atw-review-note"><span><b>{t(L('A model-assisted design review.', '借模型做了一次设计评审。'))}</b> {t(REVIEW_NOTE)}</span></p>
+      lede={t(L('Pick a screen and drag to compare.', '选一个界面，左右拖动对比。'))}>
+      <p className="atw-review-note"><span><b>{t(L('Design review.', '设计评审。'))}</b> {t(REVIEW_NOTE)}</span></p>
       <RoundChanges items={CHANGES.map(c => ({what: t(c.what), why: t(c.why)}))} title={t(L('What changed and why', '改了什么，为什么改'))}/>
     </BeforeAfter>
     <LivePrototype id="try" reduced={reduced} tasks={tasks} start={{screen: 'onboarding', art: 'blue-hour'}} name={t(L('Atelier prototype', 'Atelier 原型'))}
       heading={t(L('Try it yourself', '自己试试'))}
       lede={t(L('Full-size prototype. Pick a task to open its starting screen.', '原尺寸原型。选任务，打开对应界面。'))}
-      phoneLede={t(L('Same prototype. Pick a task to open its starting screen full screen.', '同一个原型。选任务，全屏打开起始界面。'))}
-      note={t(L('It runs in your browser only: no account, no payment, no shipping. Drafts and test orders stay in this browser until you reset.', '它只在你的浏览器里运行：不用账号，不付款，不发货。草稿和测试订单会一直留在这个浏览器里，直到你点重置。'))}
+      phoneLede={t(L('Pick a task to open its starting screen full screen.', '选任务，全屏打开起始界面。'))}
+      note={t(L('Runs only in your browser: no account, payment or shipping. Drafts and test orders stay here until you reset.', '只在你的浏览器里运行：不用账号，不付款，不发货。草稿和测试订单保留到你点重置。'))}
       after={<WatchCard className="atw-watch-card"/>}/>
     <Testing/>
     <Reflection/>
@@ -229,7 +229,7 @@ function Testing() {
   return <section id="at-testing-section" className="atw-testing" aria-labelledby="at-testing">
     <div className="atw-room-head">
       <h2 id="at-testing" className="atw-h2">{t(L('Testing comes next', '接下来是测试'))}</h2>
-      <p className="atw-lede">{t(L('Nothing here has been tested with artists yet. This is the plan, and the space the results will fill.', '这里的内容都还没找画师测过。下面是测试计划，结果的位置也留好了。'))}</p>
+      <p className="atw-lede">{t(L('Not yet tested with artists.', '还没找画师测过。'))}</p>
     </div>
     <div className="atw-testing-grid">
       <div className="atw-testing-plan">
@@ -239,9 +239,8 @@ function Testing() {
         <ul className="atw-hypotheses">{TESTING.hypotheses.map(h => <li key={h.en}><Ev label="Hypothesis"/><span>{t(h)}</span></li>)}</ul>
       </div>
       <div className="atw-results" aria-label={t(L('Results, not collected yet', '结果（还没收集）'))}>
-        <p className="atw-slot-badge">{t(L('Placeholder: results after test day', '占位：测试日之后再填'))}</p>
+        <p className="atw-slot-badge">{t(L('Placeholder: results after test day', '占位：测试日后填写'))}</p>
         <dl>{TESTING.results.map(([k, v]) => <div key={k.en}><dt>{t(k)}</dt><dd>{t(v)}</dd></div>)}</dl>
-        <p className="atw-results-note">{t(L('Each result will sit next to the change it caused.', '每条结果都会放在它带来的改动旁边。'))}</p>
       </div>
     </div>
   </section>;

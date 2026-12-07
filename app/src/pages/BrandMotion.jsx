@@ -4,8 +4,8 @@ import './brand-motion.css';
 
 const media='/assets/other-project/jay-lin';
 const films=[
- {id:'motion',number:'01',duration:'00:55',poster:'motion-poster.jpg',title:{en:'Portfolio in motion',zh:'作品集动态展示'},description:{en:'A walkthrough of the portfolio, from the studio to the projects and visual worlds.',zh:'从工作室出发，走过项目、交互与视觉世界。'}},
- {id:'logo-motion',number:'02',duration:'00:07',poster:'logo-poster.jpg',title:{en:'A mark takes shape',zh:'让标识成形'},description:{en:'The JL monogram moves from a three-dimensional form into the JAY LIN identity.',zh:'JL 标识从三维形态，逐步化为 JAY LIN 的品牌符号。'}},
+ {id:'motion',number:'01',duration:'00:55',poster:'motion-poster.jpg',title:{en:'Portfolio in motion',zh:'作品集动态展示'},description:{en:'From the studio through the projects and visual worlds.',zh:'从工作室走过项目与视觉世界。'}},
+ {id:'logo-motion',number:'02',duration:'00:07',poster:'logo-poster.jpg',title:{en:'A mark takes shape',zh:'让标识成形'},description:{en:'The JL monogram turns from a 3D form into the JAY LIN identity.',zh:'JL 标识从三维形态化为 JAY LIN 品牌符号。'}},
 ];
 
 export default function BrandMotion({lang,onNavigate}){
@@ -41,7 +41,7 @@ export default function BrandMotion({lang,onNavigate}){
      <source src={media+'/'+film.id+'.mp4'} type="video/mp4"/>
      <a href={media+'/'+film.id+'.mp4'}>{en?'Open video':'打开视频'}</a>
     </video>
-    {failed[film.id]&&<p className="brand-motion-error" role="alert">{en?'The video could not load. Try opening it directly below.':'视频暂时未能加载，请通过下方链接直接打开。'}</p>}
+    {failed[film.id]&&<p className="brand-motion-error" role="alert">{en?'The video could not load. Open it directly below.':'视频未能加载，请用下方链接打开。'}</p>}
     <div className="brand-motion-film-note"><span>1920 × 1080 / 60 FPS</span><a href={media+'/'+film.id+'.mp4'} target="_blank" rel="noopener noreferrer">{en?'Open video':'单独打开视频'} ↗</a></div>
    </section>)}
   </div>

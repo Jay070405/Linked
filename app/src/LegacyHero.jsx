@@ -35,7 +35,7 @@ export default function LegacyHero({ lang = 'zh', reduced = false, onProduct }) 
       <div className="legacy-film-progress" aria-hidden="true"><i /></div><div className="legacy-pointer" aria-hidden="true"><i /></div>
       <div className="intro-follow" aria-hidden="true" />
     </div>
-    <div className="legacy-static-caption" data-nav-tone="light"><p>{english ? 'A world to step into. Rules that create possibilities.' : '想让人走进去的世界，也有值得探索的规则。'}</p><a href="#systems" onClick={goToWork}>{english ? 'Explore the work ↗' : '浏览作品 ↗'}</a>
+    <div className="legacy-static-caption" data-nav-tone="light"><p>{english ? 'I paint worlds and design rules.' : '画世界，也设计规则。'}</p><a href="#systems" onClick={goToWork}>{english ? 'Explore the work ↗' : '浏览作品 ↗'}</a>
       <a className="legacy-product-link" href="/product" onClick={goToProduct}>{productLabel}</a></div>
   </section>;
 }

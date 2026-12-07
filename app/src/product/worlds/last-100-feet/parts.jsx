@@ -52,7 +52,7 @@ export function PhotoCard({stop, i}) {
       <img src={photoSmall(stop.photo)} srcSet={`${photoSmall(stop.photo)} 480w, ${photoLarge(stop.photo)} 1280w`} sizes="(max-width: 760px) 92vw, 320px"
         width="480" height="360" alt={t(stop.alt)} loading="lazy" decoding="async"/>
     </button>
-    <figcaption><b>{t(stop.name)}</b><span>{t(stop.card)}</span><small>{t(L('The resident’s photo. AI-generated, illustrative.', '住户拍的照片。AI 生成，仅作示意。'))}</small></figcaption>
+    <figcaption><b>{t(stop.name)}</b><span>{t(stop.card)}</span>{i ? null : <small>{t(AI)}</small>}</figcaption>
   </figure>;
 }
 

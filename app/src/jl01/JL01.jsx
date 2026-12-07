@@ -62,6 +62,31 @@ const GLIDE = 1.7, EASE = 10;
 // for the works at once (GAP[0]: less than one notch of a wheel); coming back up, only when the first cartridge is well behind (GAP[1]).
 const GAP = [.07, YW - .15];
 const through = (y, down) => (y <= GAP[0] ? 0 : y >= YW ? y : down || y > GAP[1] ? YW : 0);
+// In the works the point stops at every cartridge it reaches and stands there DWELL seconds before it goes on: however far the wheel is
+// thrown, each work is seen standing still, the last one too before about takes over. Only the scene waits; the scroll is never held.
+// Within ARRIVE screens of a cartridge the point has arrived. A move the visitor asks for by name (a cartridge clicked, a key, a link:
+// top()) goes straight to its place without stopping on the way (s.dwSkip). Between two cartridges the point never travels faster than
+// WORK_PACE screens a second, so the one leaving and the one arriving can both be read.
+const DWELL = .9, ARRIVE = .012, WORK_PACE = .9;
+const restAt = (L, y) => { const k = Math.round((y - YW) / STEP); return k >= 0 && k < L.n && Math.abs(y - (YW + k * STEP)) <= ARRIVE ? k : -1; };
+const settle = (s, L, to, dt) => {
+  const at = i => YW + i * STEP;
+  if (s.dwSkip != null) { if (Math.abs(s.ya - s.dwSkip) <= ARRIVE || (s.dwSkip - s.ya) * (to - s.ya) < 0) s.dwSkip = null; else return to; }
+  if (s.dwI >= 0 && Math.abs(s.ya - at(s.dwI)) > STEP / 2) s.dwI = -1; // well away from the cartridge it last stood at: it may stop there again
+  if (s.dwT > 0) {                                                       // standing at a cartridge, unless the visitor has turned back
+    if ((to - at(s.dwI)) * s.dwD < -ARRIVE) s.dwT = 0; else { s.dwT -= dt; return at(s.dwI); }
+  }
+  if (Math.abs(to - s.ya) <= ARRIVE) { const k = restAt(L, s.ya); if (k >= 0) s.dwI = k; return to; } // at rest on a cartridge: it has been seen
+  const down = to > s.ya;
+  for (let k = 0; k < L.n; k++) {
+    const i = down ? k : L.n - 1 - k, p = at(i);
+    if (down ? p < s.ya - ARRIVE : p > s.ya + ARRIVE) continue;          // already behind the point
+    if (down ? p >= to - ARRIVE : p <= to + ARRIVE) return to;            // the scroll stops at or before it: nothing to wait for
+    if (Math.abs(p - s.ya) <= ARRIVE) { if (i === s.dwI) continue; s.dwI = i; s.dwT = DWELL; s.dwD = down ? 1 : -1; return p; } // just arrived: stand still
+    return p;                                                              // on the way: get there first
+  }
+  return to;
+};
 // On that way a cartridge drops past the lens: it enters the frame at COVER[0] of the way and has left it at COVER[1]; half-way between it fills the frame.
 // The way itself is taken at PASS screens a second, never faster, so the cartridge is in the frame for about (COVER[1] - COVER[0]) / PASS seconds.
 const COVER = [.12, .92], PASS = 1.3;
@@ -1081,7 +1106,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   const lay = useRef(null); lay.current = useMemo(() => layout(list), [list]);
   const S = useRef(null);
   if (!S.current) S.current = {phase: saved ? 'on' : 'standby', t0: performance.now() / 1000, tb: performance.now() / 1000, last: performance.now() / 1000, nap: false, poke: 0, tc: 0, pick: saved || to.side || 'product', choice: saved, press: [0, 0, 0, 0], lift: [0, 0, 0, 0, 0],
-    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ys: 0, ya: 0, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, au: {mu: 0, level: 0, thump: 0, amp: 0, n: 0, rings: 0, x: 1.5, ry: 0, floor: 1}, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
+    knob: 0, knobTo: 0, kick: 0, shake: 0, flash: 0, bx: 0, by: 0, bk: 0, explode: 0, explodeTo: 0, t1: 0, tp: 0, ts: 0, t2: 0, t3: 0, ys: 0, ya: 0, dwI: -1, dwT: 0, dwD: 1, dwSkip: null, n: 0, roost: null, jay: {x: 0, y: 0, z: 0, ry: 0, hide: false, sx: 0, sy: 0, on: 0}, catCall: 0, catPet: 0, hider: {sx: 0, sy: 0, on: false}, jayKick: 0, jaySay: null, jayFlip: 0, cover: 0, au: {mu: 0, level: 0, thump: 0, amp: 0, n: 0, rings: 0, x: 1.5, ry: 0, floor: 1}, flood: 0, m: 0, dive: 0, ring: 0, gone: 0, w: 0, hv: -1, print: 0, part: -1, y: 0, ins: null, busy: false, hop: 0, sx: 0, sy: 0};
   const el = useRef({}).current, grab = k => n => { el[k] = n; }; // the nodes the frame loop writes to without asking React
   const hov = useRef(null), wipe = useRef(() => {}), timers = useRef([]), live = useRef({}), runner = useRef(null), opened = useRef(new Set()), quipT = useRef(0);
   // the game on the machine's screen (game.js)
@@ -1096,7 +1121,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
   // everything the visitor can do. The scene reads S every frame; React only redraws the words.
   const act = useMemo(() => {
     const now = () => performance.now() / 1000 + ((import.meta.env.DEV && window.__jl?.skew) || 0), later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
-    const top = y => scrollTo({top: y * innerHeight, behavior: 'smooth'});
+    const top = y => { S.current.dwSkip = y; scrollTo({top: y * innerHeight, behavior: 'smooth'}); };
     const inkOn = c => (lum(c) > .5 ? '#14110D' : '#F2F2EF');
     const see = w => { opened.current.add(w.side + w.short); setSeen(opened.current.size); }; // the receipt counts the cartridges that were actually opened
     const a = {
@@ -1153,7 +1178,7 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
         const s = S.current, L = lay.current; if (s.busy) return; s.busy = true; sfx.wipe();
         const j = to2 == null ? null : (to2 + L.n) % L.n, w = j == null ? null : L.list[j], c = w ? (w.side === 'product' ? '#0B0C0F' : w.color) : STAGE[s.choice || 'product'].bg;
         wipe.current({color: c, ink: w && w.side === 'product' ? w.color : inkOn(c), label: w ? pad(j + 1) : '', sub: w ? w.short : '', mid: () => {
-          if (j == null) { setOpen(null); s.ins = null; } else { setOpen(j); see(w); s.ins = {i: j, t0: 0}; scrollTo({top: (YW + j * STEP) * innerHeight}); }
+          if (j == null) { setOpen(null); s.ins = null; } else { setOpen(j); see(w); s.ins = {i: j, t0: 0}; scrollTo({top: (YW + j * STEP) * innerHeight}); s.snap = true; }
         }, done: () => { s.busy = false; }});
       },
       // the three places in the menu: the dots cover the page, say where you are going, and you are there
@@ -1217,8 +1242,9 @@ export default function JL01({lang = 'zh', embedded = false, covered = false, on
       if (raw !== last.raw) { down = raw > last.raw; last.raw = raw; }
       const to = through(raw, down), away = to >= YW ? 1 : 0;
       if (away !== last.away) { if (last.away >= 0 && !cut) sfx.wipe(); last.away = away; } // leaving the first screen, or coming back to it
-      if (cut) s.ya = s.ys = to;
-      else { const lo = Math.min(to, s.ya), most = (lo > L.contact - .1 ? END.pace : lo < YW - .001 ? PASS : Math.max(GLIDE, Math.abs(to - s.ya) * 1.6)) * dt; s.ya += clamp(damp(s.ya, to, EASE, dt) - s.ya, -most, most); s.ys = damp(s.ys, s.ya, EASE, dt); }
+      if (cut) { s.ya = s.ys = to; s.dwT = 0; s.dwSkip = null; s.dwI = restAt(L, to); }
+      else { const goal = settle(s, L, to, dt), lo = Math.min(goal, s.ya), inWork = lo >= YW - .001 && Math.max(goal, s.ya) <= L.WE + ARRIVE && s.dwSkip == null,
+        most = (lo > L.contact - .1 ? END.pace : lo < YW - .001 ? PASS : inWork ? WORK_PACE : Math.max(GLIDE, Math.abs(goal - s.ya) * 1.6)) * dt; s.ya += clamp(damp(s.ya, goal, EASE, dt) - s.ya, -most, most); s.ys = damp(s.ys, s.ya, EASE, dt); }
       const y = s.y = s.ys; last.first = false;
       // how far each move has got. t2: the first screen -> the works. t1: the works -> about. tp: -> play. ts: -> the numbers. t3 and the rest: the last act
       s.t2 = sm(.08, .92, y); s.cover = clamp((y - COVER[0]) / (COVER[1] - COVER[0])); // cover: how far the passing cartridge has got across the frame

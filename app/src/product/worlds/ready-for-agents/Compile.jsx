@@ -260,19 +260,19 @@ export default function Compile({reduced = false, root, title, lede}) {
           <FigIcon name={l.icon}/><span>{l.name}</span>
         </li>)}
       </ol>
-      <p className="cp-same">{t(L('Same 142 layers and names in both files. Only L0V binds its colors.', '两个文件的 142 个图层和命名完全相同，只有 L0V 绑定了颜色。'))}</p>
+      <p className="cp-same">{t(L('Same 142 layers and names in both files.', '两个文件的 142 个图层和命名完全相同。'))}</p>
     </section>
     <Pane file="L0V" title={t(L('from the file with variables (L0V)', '来自带 variables 的文件（L0V）'))} landed={landed} tally={tallyV}/>
     <Pane file="L0" title={t(L('from the raw file (L0)', '来自原始文件（L0）'))} landed={landed} tally={tally0}/>
     <p className="cp-legend" aria-hidden="true">
       <span className="cp-chip is-var is-static"><i className="cp-chip-sw" style={{'--c': '#4f46e5'}}/><b className="cp-chip-a">color/primary</b></span><span>{t(L('a bound variable', '绑定的 variable'))}</span>
       <span className="cp-chip is-hex is-static"><i className="cp-chip-sw" style={{'--c': '#4f46e5'}}/><b className="cp-chip-a">4F46E5</b></span><span>{t(L('a raw value', '原始值'))}</span>
-      {finished ? null : <span className="cp-scroll">{t(L('Scroll to compile; scroll back to undo it.', '向下滚动开始生成，往回滚动就撤销。'))}</span>}
+      {finished ? null : <span className="cp-scroll">{t(L('Scroll to compile; scroll back to undo.', '向下滚动生成，往回滚动撤销。'))}</span>}
     </p>
     <p className="v2-sr">{t(L('In the build from the file with variables, all four colors use the file’s names: --color-background, --color-text-primary, --color-primary and --color-border. In the build from the raw file, the agent made up --color-bg and --color-text, and happened to guess --color-primary and --color-border.',
       '用带 variables 的文件构建时，四个颜色都沿用了文件里的名字：--color-background、--color-text-primary、--color-primary 和 --color-border。用原始文件构建时，agent 自己编了 --color-bg 和 --color-text，又碰巧猜中了 --color-primary 和 --color-border。'))}</p>
     <div ref={chips} className="cp-chips" aria-hidden="true"/>
-    <p className="rfaw-caption cp-caption"><Ev label="Measured"/><span>{t(L('Lines and line numbers quoted from the two agents’ files, S2-L0V-r1 and S2-L0-r1. Layer names, boxes and bindings read from the benchmark file with Figma’s MCP server.',
-      '代码行和行号摘自两个 agent 写的文件 S2-L0V-r1 和 S2-L0-r1。图层名称、位置和绑定，是用 Figma 的 MCP server 从测试文件里读的。'))}</span></p>
+    <p className="rfaw-caption cp-caption"><Ev label="Measured"/><span>{t(L('Code quoted from the agents’ files S2-L0V-r1 and S2-L0-r1. Layers and bindings read from the benchmark file via Figma’s MCP server.',
+      '代码摘自 agent 的文件 S2-L0V-r1 和 S2-L0-r1。图层和绑定经 Figma 的 MCP server 从测试文件读取。'))}</span></p>
   </div>;
 }

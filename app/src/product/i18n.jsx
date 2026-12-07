@@ -98,7 +98,7 @@ export const UI = {
   halfMin: L('30 s', '30 秒'),
   oneMin: L('1 min', '1 分钟'),
   oneAndHalfMin: L('1.5 min', '1.5 分钟'),
-  watchApp: L('Watch the app in use', '看看原型怎么用'),
+  watchApp: L('Watch the app', '看原型演示'),
   appVideoMeta: L('Video, 1.5 min', '视频，1.5 分钟'),
   captionsBurnedIn: L('Burned-in captions.', '视频内嵌字幕。'),
   filmSilent: L('Silent film with on-screen text.', '无声宣传片，文字在画面中。'),
@@ -108,9 +108,9 @@ export const UI = {
 
 /** What each evidence label means (the tooltip in Chinese; the label itself stays English). */
 export const EVIDENCE_ZH = {
-  Measured: '实测：我自己数的或记下来的',
-  Sourced: '引用：出自公开资料，标了出处',
-  Estimated: '估算：我自己算的，写明了假设',
-  Simulated: '模拟：模型算出来的，不是真实玩家',
-  Hypothesis: '假设：我的预期，还没验证',
+  Measured: '实测：我自己数或记录的',
+  Sourced: '引用：公开资料，注明出处',
+  Estimated: '估算：我算的，写明假设',
+  Simulated: '模拟：模型输出，不是真实玩家',
+  Hypothesis: '假设：预期，还没验证',
 };

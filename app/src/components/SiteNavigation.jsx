@@ -98,7 +98,7 @@ export default function SiteNavigation({ lang = 'zh', onLanguage, onNavigate, on
     </div>
     <StaggeredMenu key={`${lang}-${menuReset}`} className="v16-staggered" isFixed logoUrl={logo} items={fullMenu} reducedMotion={reducedMotion || prefersReduced}
       colors={['#d9d9d9', '#737373']} menuButtonColor={surfaceTone === 'light' ? '#111111' : '#ffffff'} openMenuButtonColor="#ffffff" accentColor="#b6b6b6"
-      openLabel={en ? 'Menu' : '目录'} closeLabel={en ? 'Close' : '关闭'} socialLabel={en ? 'A conversation starts here' : '下一幕，从一次交谈开始'}
+      openLabel={en ? 'Menu' : '目录'} closeLabel={en ? 'Close' : '关闭'} socialLabel={en ? 'Contact' : '联系'}
       onMenuOpen={() => setMenuOpen(true)} onMenuClose={() => setMenuOpen(false)}
       onItemClick={(item, event) => { event.preventDefault(); event.currentTarget.closest('.staggered-menu-wrapper')?.querySelector('.sm-toggle')?.focus({ preventScroll: true }); navigate(item.id); }}
       socialItems={[{ label: en ? 'Email ↗' : '邮箱 ↗', link: `mailto:${author.email}` }, { label: en ? 'Résumé ↗' : '简历 ↗', link: resumeFor(author,lang) }]} />

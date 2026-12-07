@@ -33,7 +33,6 @@ export function VisionCopy({compact = false}) {
     </> : <>
       <p><b>{t(VISION.prescriptionTitle)}</b> {t(VISION.prescription)}</p>
       <p><b>{t(VISION.focusTitle)}</b> {t(VISION.focus)} <Ev label="Estimated"/></p>
-      <p>{t(VISION.limit)}</p>
       <p className="ar-note">{t(VISION.precedent)} <Ev label="Sourced"/></p>
     </>}
     <p className="ar-vision-sources">{VISION.sources.map(s => <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer">{s.name} ↗</a>)}</p>

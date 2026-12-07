@@ -90,8 +90,8 @@ export default function Gallery({reduced}) {
       <div ref={track} className="atw-track" onFocus={onFocusIn} tabIndex={reduced ? 0 : undefined} aria-label={reduced ? t(L('The collection, scroll sideways', '作品陈列，可左右滚动')) : undefined}>
         <div className="atw-intro">
           <h2 id="at-gallery-title" className="atw-h2">{t(L('The collection', '作品陈列'))}</h2>
-          <p className="atw-walltext">{t(L('Catalog: eight of my paintings. Collector labels show file dimensions, the largest sharp print size and price.', '作品库：我自己的八幅画。藏家标签列出原图尺寸、最大清晰印刷尺寸和价格。'))}</p>
-          <p className="atw-hint">{fine ? t(L('Move the light across a painting to see the original file up close. Click to enlarge.', '把光移到画上，可以近看原图。点击放大。')) : t(L('Tap a painting to light it, and tap again to enlarge it.', '轻点一幅画把它照亮，再点一次放大。'))}</p>
+          <p className="atw-walltext">{t(L('Each label is what a collector sees: file size, largest sharp print, price.', '每张标签就是藏家看到的：原图尺寸、最大清晰印刷尺寸、价格。'))}</p>
+          <p className="atw-hint">{fine ? t(L('Move the light across a painting to see the original file up close. Click to enlarge.', '把光移到画上，可以近看原图。点击放大。')) : t(L('Tap a painting to light it; tap again to enlarge.', '轻点画作照亮，再点放大。'))}</p>
           <dl className="atw-facts">
             {NUMBERS.map(n => <div key={n.label.en}>
               <dt>{t(n.label)}</dt>
@@ -104,14 +104,14 @@ export default function Gallery({reduced}) {
           onTap={() => setTapped(w.id)} onOpen={open}/>)}
         <div className="atw-outro">
           {zh
-            ? <p className="atw-walltext">这八个文件里，有七个最大只能印 5 × 3 英寸。只有《The Blue Hour》宽 4,096 像素，能印到 10 × 8。</p>
+            ? <p className="atw-walltext">八个文件里七个最大只能印 5 × 3 英寸；只有《The Blue Hour》宽 4,096 像素，能印到 10 × 8。</p>
             : <p className="atw-walltext">Seven of these eight files top out at a 5 × 3 inch print. Only <em>The Blue Hour</em>, at 4,096 pixels across, reaches 10 × 8.</p>}
-          <p className="atw-walltext is-quiet">{t(L('That limit is the check Atelier runs before a size can go on sale. The press, further down, runs it by hand.', '这个上限，就是 Atelier 上架前要做的检查。再往下，印刷机会手动走一遍。'))}</p>
+          <p className="atw-walltext is-quiet">{t(L('Atelier checks this limit before a size goes on sale.', 'Atelier 在尺寸上架前检查的就是这个上限。'))}</p>
         </div>
       </div>
       {fine ? <div ref={torch} className="atw-torch" aria-hidden="true"/> : null}
     </div>
-    <p className="atw-caption atw-gallery-note">{t(L('Labels: the prototype’s own numbers. A size is listed only if the whole painting prints at 300 dpi or more inside a quarter-inch white border; $38 is the prototype’s default price for the largest size.', '标签上的数字都来自原型。一个尺寸要列出来，整幅画留出四分之一英寸白边后，还得有 300 dpi 以上；$38 是原型给最大尺寸的默认价。'))}</p>
+    <p className="atw-caption atw-gallery-note">{t(L('Label numbers come from the prototype. A size is listed only if the whole painting prints at 300 dpi or more inside a quarter-inch white border; $38 is the default price for the largest size.', '标签数字来自原型。整幅画留四分之一英寸白边后仍有 300 dpi 以上，尺寸才会列出；最大尺寸默认 $38。'))}</p>
     {zoom ? <Suspense fallback={null}><Lightbox items={items} index={zoom.index} keyboard={zoom.keyboard} opener={zoom.opener} reduced={reduced} onClose={() => setZoom(null)}/></Suspense> : null}
   </section>;
 }

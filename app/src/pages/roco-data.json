@@ -1482,8 +1482,8 @@
           "en": "One player journey needs a clear account of actions, state, outcomes and evidence."
         },
         "body": {
-          "zh": "延长收集目标，给玩家更多追求，增加在线活跃时长。",
-          "en": "Extend collection goals, give players more to pursue, and encourage longer active play."
+          "zh": "延长收集目标，增加在线时长。",
+          "en": "Extend collection goals to lengthen active play."
         },
         "contributions": [
           {
@@ -1492,8 +1492,8 @@
               "en": "S3 system breakdown"
             },
             "body": {
-              "zh": "用实机截图、主流程与配置表说明怎么玩、如何处理。",
-              "en": "Explain play and system responses through gameplay screenshots, a main flow and configuration tables."
+              "zh": "用实机截图、主流程与配置表拆解玩法与系统处理。",
+              "en": "Gameplay screenshots, a main flow and configuration tables map play and system responses."
             }
           },
           {
@@ -1502,8 +1502,8 @@
               "en": "Resource loop"
             },
             "body": {
-              "zh": "记录投球消耗、回顾收益与牵手情景，检查下一轮资源从哪里来。",
-              "en": "Track ball costs, review income and co-op scenarios to examine how the next run is funded."
+              "zh": "记录耗球、回顾收益与牵手情景，核算下一轮资源来源。",
+              "en": "Ball costs, review income and co-op scenarios: how the next run is funded."
             }
           },
           {
@@ -1512,14 +1512,14 @@
               "en": "Original S5 proposals"
             },
             "body": {
-              "zh": "A优化连续捕捉，B增加生态调查，分别写清规则、流程和配置。",
-              "en": "A refines continuous capture; B adds ecological investigation, each with rules, flows and configuration."
+              "zh": "A复用连续捕捉，B新增生态调查，均附规则、流程与配置。",
+              "en": "A reuses continuous capture; B adds ecological investigation. Both include rules, flows and configuration."
             }
           }
         ],
         "scope_note": {
-          "zh": "这是个人系统策划作品，不属于官方开发经历；原型演示不代表正式游戏实现或上线成果。",
-          "en": "This is a personal systems design project, not official development experience. The prototype does not represent a production game or live results."
+          "zh": "个人系统策划作品，非官方开发经历；原型不代表正式实现或上线成果。",
+          "en": "A personal systems design project, not official development work. The prototype is not a production build or live result."
         },
         "sources": [
           "system §1–2, §7–12",
@@ -1539,8 +1539,8 @@
           "en": "A book appears before its encounter begins."
         },
         "judgment": {
-          "zh": "成功捕捉触发童话书或绘本，完成战斗或故事后揭晓精灵，捕捉成功才入库。",
-          "en": "Successful captures trigger a Storybook or Picture Book; combat or story reveals candidates, and only successful captures add them to storage."
+          "zh": "成功捕捉触发童话书或绘本，战斗或故事后揭晓精灵，捕捉成功才入库。",
+          "en": "Successful captures trigger a Storybook or Picture Book; combat or story reveals candidates, which must be captured to collect."
         },
         "body": {
           "zh": "成功捕捉触发童话书或绘本，完成战斗或故事后揭晓精灵，捕捉成功才入库。",
@@ -1630,14 +1630,14 @@
               "en": "Wild corruption · Parallel event"
             },
             "body": {
-              "zh": "单独记录污染、血脉与最终结果，不把它写成草团子或童话书的子结果。",
-              "en": "Record corruption, lineage and final outcomes separately; this is not a child branch of clover or Storybook events."
+              "zh": "污染、血脉与最终结果单独记录，不属于草团子或童话书分支。",
+              "en": "Corruption, lineage and outcomes are recorded separately, not as a clover or Storybook branch."
             }
           }
         },
         "visible_limit": {
-          "zh": "30个未处理书本／铅绘只触发数量提示，不是硬容量或异色保障；表内未公开参数为复现示例，S5数值是原创设计。",
-          "en": "Thirty pending books or clover objects trigger a warning, not a hard cap or shiny guarantee. Unpublished S3 parameters are reconstruction examples; S5 values are original design choices."
+          "zh": "30个未处理书本／铅绘只触发数量提示，不是硬容量或异色保障。",
+          "en": "Thirty pending books or clover objects trigger a warning, not a hard cap or shiny guarantee."
         },
         "image_caption": {
           "zh": "作者实机截图与箭头流程；可放大核对对应操作。",
@@ -1665,8 +1665,8 @@
           "en": "Across ten batches, recorded income covers about 59.4% of ball cost; the co-op multiplier scenario reaches 118.8%, not a solo control or a fixed double-reward rule."
         },
         "body": {
-          "zh": "日常资源和回顾收益用于补球；实测关注下一轮能否继续，不把每轮回本设为设计目的。",
-          "en": "Daily resources and exploration income fund more balls; the records examine repeat play, not guaranteed cost recovery on every run."
+          "zh": "实测看能否续投下一轮，不以每轮回本为设计目的。",
+          "en": "The records test whether play can continue, not whether every run recovers its cost."
         },
         "metrics": [
           {
@@ -1699,8 +1699,8 @@
           "en": "Sample scope—not official odds, live results or a representative player sample. Source: final farming-data summary."
         },
         "visible_limit": {
-          "zh": "异色记录未逐条分清普通奇遇、绘本与野外来源，也缺少对应奇遇完成数，不能用“异色数 ÷ 草团子数”计算普通奇遇基础率。",
-          "en": "Shiny records do not consistently distinguish regular encounters, Picture Books and field sources, and completed-encounter counts are missing. Shiny count ÷ clovers cannot estimate the regular-encounter base rate."
+          "zh": "异色记录未区分普通奇遇、绘本与野外来源，且缺奇遇完成数，不能用“异色数 ÷ 草团子数”推算普通奇遇基础率。",
+          "en": "Shiny records don’t separate regular encounters, Picture Books and field sources, and completed-encounter counts are missing, so shiny count ÷ clovers cannot estimate the regular-encounter base rate."
         },
         "expanded": [
           {
@@ -1709,8 +1709,8 @@
               "en": "Where resources come from"
             },
             "body": {
-              "zh": "日常资源与探索回顾补充洛克贝，再购买下一轮需要的球。",
-              "en": "Daily play and exploration reviews provide currency for the next set of balls."
+              "zh": "日常资源与探索回顾补充洛克贝，用来买下一轮的球。",
+              "en": "Daily play and exploration reviews fund the next set of balls."
             }
           },
           {
@@ -1719,8 +1719,8 @@
               "en": "What players pursue"
             },
             "body": {
-              "zh": "心仪异色比不喜欢的异色更有价值，消耗可接受与否取决于收集目标。",
-              "en": "A desired shiny can be worth more to the player than an unwanted one; acceptable cost depends on their collection goal."
+              "zh": "可接受的消耗取决于收集目标：心仪异色比不喜欢的更值。",
+              "en": "Acceptable cost depends on the goal: a wanted shiny is worth more than an unwanted one."
             }
           },
           {
@@ -1729,8 +1729,8 @@
               "en": "Why co-op matters"
             },
             "body": {
-              "zh": "增加玩家联系与共同回收机会；每人的投球、候选与收益分开记录。",
-              "en": "Create social ties and shared opportunities while tracking each player’s throws, candidates and income separately."
+              "zh": "增加玩家互动与共同回收机会；投球、候选与收益按人分开记录。",
+              "en": "Adds social ties and shared returns; throws, candidates and income are tracked per player."
             }
           }
         ],
@@ -1752,12 +1752,12 @@
           "en": "Refine the familiar loop, or add more agency?"
         },
         "judgment": {
-          "zh": "推荐B增加调查玩法；制作周期不足时采用A，保留熟悉的捕捉循环。",
-          "en": "Recommend B for investigation play; choose A when the schedule calls for the familiar capture loop."
+          "zh": "推荐B，新增调查玩法；制作周期不足时用A，沿用捕捉循环。",
+          "en": "Recommend B, which adds investigation; use A, which keeps the capture loop, if the schedule is short."
         },
         "body": {
-          "zh": "两案都围绕固定收集目标，清楚展示进度、结果与保障。",
-          "en": "Both proposals use fixed collection goals with visible progress, outcomes and guarantees."
+          "zh": "两案都设固定收集目标，并展示进度、结果与保障。",
+          "en": "Both use fixed collection goals with visible progress, outcomes and guarantees."
         },
         "design_badge": {
           "zh": "以下均为 S5 原创设计初稿，非官方概率与规则",
@@ -1936,8 +1936,8 @@
           }
         ],
         "visible_limit": {
-          "zh": "推荐来自机制与制作约束的比较。尚无玩家样本，不能把“更主动”写成满意度、留存或收益已经提升。",
-          "en": "This recommendation compares mechanics and production constraints. With no player sample, more agency cannot be presented as proven gains in satisfaction, retention or revenue."
+          "zh": "推荐基于机制与制作约束的比较；尚无玩家样本，不能证明满意度、留存或收益提升。",
+          "en": "The recommendation compares mechanics and production constraints. With no player sample, it proves no gain in satisfaction, retention or revenue."
         },
         "sources": [
           "proposal §3–5, §7"
@@ -1995,8 +1995,8 @@
               "en": "Independent target progress"
             },
             "body": {
-              "zh": "切换目标只暂停旧进度，不转移音符、线索或保障。A／B 也不互通。",
-              "en": "Changing target pauses old progress; notes, clues and guarantees do not transfer. A and B are separate."
+              "zh": "切换目标只暂停旧进度，音符、线索、保障不转移；A／B 不互通。",
+              "en": "Changing target pauses old progress; notes, clues and guarantees don’t transfer, and A and B stay separate."
             }
           },
           {
@@ -2025,14 +2025,14 @@
               "en": "Capture to collect"
             },
             "body": {
-              "zh": "已生成目标异色不等于已获得。缺球、战败或断线后保留同一结果，完成捕捉再入库。",
-              "en": "Generating a target shiny is not owning it. Keep the same result through supply shortages, defeat or disconnect; collection follows a successful capture."
+              "zh": "生成目标异色不等于获得。缺球、战败或断线后保留同一结果，捕捉成功才入库。",
+              "en": "Generating a target shiny is not owning it. The same result survives supply shortages, defeat or disconnects; only capture collects it."
             }
           }
         ],
         "scope": {
-          "zh": "三击破罩、成败开关、任务热点与固定特长是演示配置。原型不模拟官方捕获率、完整特长分布、真实多人联机或服务器一致性；星夜协奏等扩展保留在方案中。",
-          "en": "Three-hit shields, success toggles, task hotspots and a fixed specialty are demo settings. The prototype does not simulate official capture rates, full specialty distributions, live multiplayer or server consistency. Extended systems such as the bonus concert remain in the proposal."
+          "zh": "三击破罩、成败开关、任务热点与固定特长为演示配置；原型不模拟官方捕获率、完整特长分布、多人联机或服务器一致性。",
+          "en": "Three-hit shields, success toggles, task hotspots and a fixed specialty are demo settings. The prototype does not simulate official capture rates, full specialty distributions, live multiplayer or server consistency."
         },
         "fallback": {
           "zh": "原型无法打开时，可查看关键操作画面与完整规则。试玩数据只保存在当前浏览器。",
@@ -2068,13 +2068,13 @@
             "en": "Ten recorded batches, cost calculations and labeled model assumptions."
           },
           {
-            "zh": "S5双方案、两张主流程图与11张配置表，另保留既有演示原型。",
-            "en": "Two S5 proposals, two main flows and 11 configuration tables, alongside the existing demo prototype."
+            "zh": "S5双方案、两张主流程图、11张配置表与既有演示原型。",
+            "en": "Two S5 proposals, two main flows, 11 configuration tables and the existing demo prototype."
           }
         ],
         "validation_note": {
-          "zh": "既有 v1.2 验收记录覆盖规则、存档和关键操作分支。这是原型自测记录，不是新网站验收或真实玩家测试。",
-          "en": "Existing v1.2 review records cover rules, saved state and key interaction branches. These are prototype self-checks, not website acceptance or player tests."
+          "zh": "v1.2 原型自测覆盖规则、存档和关键操作分支，不是真实玩家测试。",
+          "en": "v1.2 prototype self-checks cover rules, saved state and key interaction branches; they are not player tests."
         },
         "next_validation": [
           {
@@ -2103,14 +2103,14 @@
               "en": "Economy & guarantees"
             },
             "body": {
-              "zh": "分别记录真实投球、完成时间和回顾收入，再调整成本与保障配置。",
-              "en": "Measure actual throws, completion time and income separately before tuning costs and guarantees."
+              "zh": "先记录真实投球、完成时间和回顾收入，再调整成本与保障。",
+              "en": "Measure actual throws, completion time and income before tuning costs and guarantees."
             }
           }
         ],
         "closing": {
-          "zh": "查看最新版系统案、完整配置表与可编辑主流程。",
-          "en": "Read the current specification, complete configuration tables and editable flows."
+          "zh": "最新版系统案、完整配置表与可编辑主流程。",
+          "en": "Current specification, configuration tables and editable flows."
         },
         "sources": [
           "proposal §7, §9",

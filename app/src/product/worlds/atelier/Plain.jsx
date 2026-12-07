@@ -24,7 +24,7 @@ export default function Plain({item, next, onBack}) {
   const colon = zh ? '：' : ': ';
   return <div className="atw-plain">
     <div className="atw-plain-bar">
-      <p>{t(L('You’re reading the plain version of this case: the same content, without the gallery.', '这是简洁版：内容一样，只是没有展厅。'))}</p>
+      <p>{t(L('Plain version: same content, no gallery.', '简洁版：内容相同，没有展厅。'))}</p>
       <button type="button" className="atw-plain-back" onClick={onBack}>{t(L('Back to the gallery', '回到展厅'))}</button>
     </div>
 
@@ -47,8 +47,8 @@ export default function Plain({item, next, onBack}) {
 
     <section aria-labelledby="pl-collection">
       <h2 id="pl-collection">{t(L('The collection', '作品陈列'))}</h2>
-      <p>{t(L('Atelier’s catalog is eight of my own paintings, each with the label a collector would see. A size is listed only if the whole painting prints at 300 dpi or more inside a quarter-inch white border; $38 is the prototype’s default price for the largest size.',
-        'Atelier 的作品库是我自己的八幅画，每幅都配着藏家会看到的标签。一个尺寸要列出来，整幅画留出四分之一英寸白边后，还得有 300 dpi 以上；最大尺寸在原型里默认卖 $38。'))}</p>
+      <p>{t(L('Each painting with the label a collector sees. A size is listed only if the whole painting prints at 300 dpi or more inside a quarter-inch white border; $38 is the default price for the largest size.',
+        '每幅画配藏家看到的标签。整幅画留四分之一英寸白边后仍有 300 dpi 以上，这个尺寸才会列出；最大尺寸默认 $38。'))}</p>
       <ul className="atw-plain-works">
         {WORKS.map(w => <li key={w.id}>
           <img src={wallSrc(w.id)} width={w.originalWidth} height={w.originalHeight} alt={zh ? `${named(w, zh)}（${w.zh}）：${t(w.about)}` : `${w.title}: ${t(w.about)}`} loading="lazy" decoding="async"/>
@@ -64,8 +64,8 @@ export default function Plain({item, next, onBack}) {
       {PROBLEM.paragraphs.map(p => <p key={p.en.slice(0, 20)}>{t(p)}</p>)}
       <p className="atw-plain-note"><Ev label="Hypothesis"/> {t(PROBLEM.hypothesis)}</p>
       {zh
-        ? <p>四个工具：{PROBLEM.tools.map(x => `${t(x.name)}（${t(x.role)}）`).join('；')}。卡在它们之间的问题：{PROBLEM.seams.map(t).join('')}</p>
-        : <p>The four tools: {PROBLEM.tools.map(x => `${t(x.name)} (${t(x.role)})`).join('; ')}. The questions that fall between them: {PROBLEM.seams.map(t).join(' ')}</p>}
+        ? <p>四个工具：{PROBLEM.tools.map(x => `${t(x.name)}（${t(x.role)}）`).join('；')}。工具之间的问题：{PROBLEM.seams.map(t).join('')}</p>
+        : <p>The four tools: {PROBLEM.tools.map(x => `${t(x.name)} (${t(x.role)})`).join('; ')}. Questions between them: {PROBLEM.seams.map(t).join(' ')}</p>}
       <p className="atw-plain-note"><Ev label="Hypothesis"/> {t(PROBLEM.seamsNote)}</p>
       <p className="atw-plain-note">{t(L('Placeholder', '占位'))}{colon}{t(PROBLEM.quote)}</p>
     </section>
@@ -82,8 +82,8 @@ export default function Plain({item, next, onBack}) {
 
     <section aria-labelledby="pl-check">
       <h2 id="pl-check">{t(L('The print check', '印前检查'))}</h2>
-      <p>{t(L('A sharp print needs about 300 of the file’s pixels for every inch of paper. Fewer, and the printer has to stretch the file to fill the paper, and the print goes soft. Atelier does this arithmetic before an artist can offer a size, for the six sizes it sells.',
-        '要印得清楚，每英寸纸面大约需要文件里的 300 个像素。少于这个数，打印机就得把文件拉伸到铺满纸面，印出来就会发虚。所以在画师上架之前，Atelier 会把它卖的六个尺寸全都算一遍。'))}</p>
+      <p>{t(L('A sharp print needs about 300 of the file’s pixels per inch of paper; with fewer, the file is stretched and the print goes soft. Atelier runs this for all six sizes before an artist can offer one.',
+        '要印得清楚，每英寸纸面约需文件的 300 个像素；少了，文件被拉伸，印出来发虚。画师上架前，Atelier 会把六个尺寸都算一遍。'))}</p>
       <div className="atw-plain-table" role="region" aria-label={t(L('Print check for each painting', '每幅画的印前检查'))} tabIndex={0}>
         <table>
           <caption>{t(L('Dots per inch at each size; sizes at 300 or more can be sold.', '各尺寸的 dpi；300 及以上的尺寸可以上架。'))}</caption>
@@ -92,9 +92,9 @@ export default function Plain({item, next, onBack}) {
         </table>
       </div>
       {zh
-        ? <p>画师能拿多少：{named(blue, zh)}，{inches(blue, top)} 英寸，哑光纸，定价 {money(e.price)}。印刷和纸张 {money(e.printCost)}，手续费 {money(e.fee)}（8% + $0.30），画师到手 {money(e.keep)}。棉浆纸的制作成本多 $4。</p>
-        : <p>What the artist keeps, for {blue.title} at {inches(blue, top)} in on studio matte, priced at {money(e.price)}: {money(e.printCost)} for print and paper, {money(e.fee)} in fees (8% + $0.30), {money(e.keep)} to the artist. Cotton rag adds $4 to the production cost.</p>}
-      <p className="atw-plain-note"><Ev label="Estimated"/> {t(L('The 8% + $0.30 fee is a concept number and the print costs are assumptions, not a vendor quote. The arithmetic is the prototype’s, to the cent.', '8% + $0.30 的手续费是概念数字，印刷成本也是假设，不是供应商报价。算法和原型完全一致，精确到分。'))}</p>
+        ? <p>画师能拿多少：{named(blue, zh)}，{inches(blue, top)} 英寸，哑光纸，定价 {money(e.price)}。印刷和纸张 {money(e.printCost)}，手续费 {money(e.fee)}（8% + $0.30），画师到手 {money(e.keep)}。</p>
+        : <p>What the artist keeps, for {blue.title} at {inches(blue, top)} in on studio matte, priced at {money(e.price)}: {money(e.printCost)} for print and paper, {money(e.fee)} in fees (8% + $0.30), {money(e.keep)} to the artist.</p>}
+      <p className="atw-plain-note"><Ev label="Estimated"/> {t(L('The 8% + $0.30 fee is a concept number; print costs are assumptions, not a vendor quote. The math matches the prototype to the cent.', '8% + $0.30 的手续费是概念数字，印刷成本是假设，不是供应商报价。算法与原型一致，精确到分。'))}</p>
     </section>
 
     <section aria-labelledby="pl-decisions">
@@ -109,7 +109,7 @@ export default function Plain({item, next, onBack}) {
 
     <section aria-labelledby="pl-rounds">
       <h2 id="pl-rounds">{t(L('Round 1 → Round 2', '第一轮 → 第二轮'))}</h2>
-      <p><b>{t(L('A model-assisted design review.', '借模型做了一次设计评审。'))}</b> {t(REVIEW_NOTE)}</p>
+      <p><b>{t(L('Design review.', '设计评审。'))}</b> {t(REVIEW_NOTE)}</p>
       {ROUNDS.map(r => <figure key={r.id} className="atw-plain-pair">
         <img src={r.before.src} width={780} height={1688} alt={zh ? `${t(r.tab)}，第一轮` : `${t(r.tab)}, round 1`} loading="lazy" decoding="async"/>
         <img src={r.after.src} width={780} height={1688} alt={zh ? `${t(r.tab)}，第二轮` : `${t(r.tab)}, round 2`} loading="lazy" decoding="async"/>
@@ -121,20 +121,20 @@ export default function Plain({item, next, onBack}) {
 
     <section aria-labelledby="pl-try">
       <h2 id="pl-try">{t(L('Try it yourself', '自己试试'))}</h2>
-      <p>{t(L('The prototype runs in your browser only: no account, no payment, no shipping. Each task opens it in a new tab.', '原型只在你的浏览器里运行，不用账号，不付款，不发货。任务会在新标签页打开。'))}</p>
+      <p>{t(L('Runs only in your browser: no account, payment or shipping. Each task opens in a new tab.', '原型只在你的浏览器里运行：不用账号，不付款，不发货。任务在新标签页打开。'))}</p>
       <ol>{TASKS.map(k => <li key={k.id}><a href={protoUrl(k.screen, k.art)} target="_blank" rel="noopener">{t(k.title)}</a>{zh ? '。' : '. '}{t(k.hint)}</li>)}</ol>
       <p><WatchButton className="atw-plain-watch" which="app">{t(UI.watchApp)}{zh ? `（${t(UI.oneAndHalfMin)}）` : ` (${t(UI.oneAndHalfMin)})`}</WatchButton></p>
     </section>
 
     <section aria-labelledby="pl-testing">
       <h2 id="pl-testing">{t(L('Testing comes next', '接下来是测试'))}</h2>
-      <p>{t(L('Nothing here has been tested with artists yet. This is the plan, and the space the results will fill.', '这里的内容都还没找画师测过。下面是测试计划，结果的位置也留好了。'))}</p>
+      <p>{t(L('Not yet tested with artists.', '还没找画师测过。'))}</p>
       <h3>{t(L('Plan for test day', '测试日计划'))}</h3>
       <ul>{TESTING.plan.map(p => <li key={p.en}>{t(p)}</li>)}</ul>
       <h3>{t(L('Hypotheses to check', '待验证的假设'))}</h3>
       <ul>{TESTING.hypotheses.map(h => <li key={h.en}><Ev label="Hypothesis"/> {t(h)}</li>)}</ul>
       <p className="atw-plain-note">{zh
-        ? `占位：测试日之后再填。${TESTING.results.map(([k, v]) => `${t(k)}：${t(v)}`).join('；')}。`
+        ? `占位：测试日后填写。${TESTING.results.map(([k, v]) => `${t(k)}：${t(v)}`).join('；')}。`
         : `Placeholder: results after test day. ${TESTING.results.map(([k, v]) => `${t(k)}: ${t(v)}`).join('; ')}.`}</p>
     </section>
 

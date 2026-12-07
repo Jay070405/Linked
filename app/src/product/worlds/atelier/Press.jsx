@@ -110,7 +110,7 @@ export default function Press({reduced, artId, setArtId, sizeId, setSizeId}) {
   return <section ref={root} id="at-press" className={`atw-press${reduced ? ' is-still' : ''}`} aria-labelledby="at-press-title">
     <div className="atw-room-head">
       <h2 id="at-press-title" className="atw-h2">{t(L("The press", "印刷机"))}</h2>
-      <p className="atw-lede">{t(L("Print checks are Atelier’s core. Pick a painting and scroll: four ink passes, then the file’s pixels determine its print size.", "Atelier 的核心是印前检查。选画并往下滚：四遍叠印四色墨，再按文件像素确定可印尺寸。"))}</p>
+      <p className="atw-lede">{t(L("Print checks are Atelier’s core. Pick a painting and scroll: four ink passes, then the file’s pixels set its print size.", "Atelier 的核心是印前检查。选画并往下滚：四遍叠印四色墨，再由文件像素决定可印尺寸。"))}</p>
     </div>
     {reduced || phone ? <Picker a={a} setArtId={setArtId} className="atw-press-picker"/> : null}
     {reduced ? <StillPasses a={a} d={d} sep={sep} place={place}/> : <div ref={pin} className="atw-press-pin">
@@ -139,11 +139,11 @@ export default function Press({reduced, artId, setArtId, sizeId, setSizeId}) {
         </ol>
         <div className={`atw-check-note${pass >= 4 ? ' is-on' : ''}`}>
           {zh
-            ? <p><b>接着是检查。</b>{named(a, zh)}宽 {px(a.originalWidth)} 像素。在 {d.w} × {d.h} 英寸的纸上，画面宽 {imageInches} 英寸，所以每英寸纸能分到 {r.dpi} 个像素。</p>
+            ? <p><b>接着是检查。</b>{named(a, zh)}宽 {px(a.originalWidth)} 像素。在 {d.w} × {d.h} 英寸的纸上画面宽 {imageInches} 英寸，每英寸分到 {r.dpi} 个像素。</p>
             : <p><b>Then the check.</b> {a.title} is {px(a.originalWidth)} pixels wide. On a {d.w} × {d.h} in sheet the image spans {imageInches} in, so every inch of paper gets {r.dpi} of the file’s pixels.</p>}
-          <p>{t(L("A sharp print needs about 300. Fewer, and the printer has to stretch the file to fill the paper, and the print goes soft. Atelier does this arithmetic before an artist can offer a size.", "要印得清楚，大约需要 300。少于这个数，打印机就得把文件拉伸到铺满纸面，印出来就会发虚。Atelier 在画师上架一个尺寸之前，就先把这笔账算好。"))}</p>
+          <p>{t(L("A sharp print needs about 300 dpi. Atelier checks each size against it before an artist can list it.", "要印得清楚，约需 300 dpi。画师上架某个尺寸前，Atelier 先按这个标准检查。"))}</p>
         </div>
-        <p className="atw-caption">{t(L("A plain RGB-to-CMYK split of the file, drawn as ink on paper: how a print is built, not a printer’s real plates.", "把文件简单地从 RGB 拆成 CMYK，再画成纸上的墨：示意一张印品怎么叠出来，并不是印厂真实的印版。"))}</p>
+        <p className="atw-caption">{t(L("A simple RGB-to-CMYK split, drawn as ink: how a print is built, not a printer’s real plates.", "把文件从 RGB 简单拆成 CMYK：示意印品怎么叠出来，不是印厂的真实印版。"))}</p>
       </div>
     </div>}
     <SizeCheck a={a} img={img} sizeId={sizeId} setSizeId={setSizeId} reduced={reduced}/>
@@ -188,7 +188,7 @@ function StillPasses({a, d, sep, place}) {
         <p><span className="atw-pass-n" aria-hidden="true">{i + 1}</span><span><b>{t(ink.name)}{zh ? '。' : '.'}</b> {t(ink.text)}</span></p>
       </li>)}
     </ol>
-    <p className="atw-caption">{t(L("A plain RGB-to-CMYK split of the file, drawn as ink on paper: how a print is built, not a printer’s real plates.", "把文件简单地从 RGB 拆成 CMYK，再画成纸上的墨：示意一张印品怎么叠出来，并不是印厂真实的印版。"))}</p>
+    <p className="atw-caption">{t(L("A simple RGB-to-CMYK split, drawn as ink: how a print is built, not a printer’s real plates.", "把文件从 RGB 简单拆成 CMYK：示意印品怎么叠出来，不是印厂的真实印版。"))}</p>
   </div>;
 }
 
@@ -255,7 +255,7 @@ function SizeCheck({a, img, sizeId, setSizeId, reduced}) {
   return <div className={`atw-check${r.ok ? '' : ' is-soft'}`} {...mode.bind}>
     <div className="atw-check-head">
       <h3 className="atw-h3">{t(L("How big can it go?", "能印多大？"))}</h3>
-      <p className="atw-check-ask">{t(L("Pick a size. The loupe shows one square inch of the print, made from the file’s own pixels.", "选一个尺寸。放大镜里是印品上的一平方英寸，用的是文件本身的像素。"))}</p>
+      <p className="atw-check-ask">{t(L("Pick a size. The loupe shows one square inch of the print, from the file’s own pixels.", "选一个尺寸。放大镜里是印品上的一平方英寸，取自文件本身的像素。"))}</p>
     </div>
     <div className="atw-check-grid">
       <figure className="atw-loupe-fig">
@@ -284,7 +284,7 @@ function SizeCheck({a, img, sizeId, setSizeId, reduced}) {
           <image href={fullSrc(a.id)} x={sx0 + pl.x} y={sy0 + pl.y} width={pl.iw} height={pl.ih} preserveAspectRatio="none"/>
           <rect className="atw-scale-inch" x={ix} y={iy} width="1" height="1"/>
         </svg>
-        <p className="atw-caption">{t(L("Drawn to scale: every size the app offers, outlined. Click the print to move the loupe.", "按比例绘制：线框是 app 提供的全部尺寸。点击画面可以移动放大镜。"))}</p>
+        <p className="atw-caption">{t(L("To scale: every size the app offers, outlined. Click the print to move the loupe.", "按比例绘制，线框是 app 的全部尺寸。点击画面移动放大镜。"))}</p>
         <a className="atw-link atw-hang-link" href="#at-wall" onClick={hang}><span className="atw-link-text">{zh ? (r.ok ? `按 ${inches(a, s)} 英寸挂上墙` : `挂上能印清楚的最大尺寸，${inches(a, top)} 英寸`) : (r.ok ? `Hang it on the wall at ${inches(a, s)} in` : `Hang the largest sharp size, ${inches(a, top)} in`)}</span><ArrowDown/></a>
       </div>
     </div>

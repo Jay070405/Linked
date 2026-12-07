@@ -55,7 +55,7 @@ export default function WallPrice({artId, sizeId, setSizeId, reduced}) {
   return <section id="at-wall" className="atw-wallroom" aria-labelledby="at-wall-title" {...mode.bind}>
     <div className="atw-room-head">
       <h2 id="at-wall-title" className="atw-h2">{t(L("Hung, then priced", "上墙，再定价"))}</h2>
-      <p className="atw-lede">{t(L("The print from the press goes on the prototype’s wall, at its physical size beside a 36-inch console. Its label is the price screen: drag the price and see what the artist keeps.", "印好的画挂到原型里的那面墙上，按实际尺寸摆在一张 36 英寸边柜旁边。它的标签就是定价页面：拖动价格，看看画师能拿多少。"))}</p>
+      <p className="atw-lede">{t(L("The print hangs at physical size above the prototype’s 36-inch console. Its label is the price screen: drag the price to see what the artist keeps.", "印品按实际尺寸挂在原型的 36 英寸边柜上方。标签就是定价页：拖动价格，看画师到手多少。"))}</p>
     </div>
     <div className="atw-wall-grid">
       <figure className="atw-room">
@@ -87,8 +87,8 @@ export default function WallPrice({artId, sizeId, setSizeId, reduced}) {
           </g>
         </svg>
         <figcaption className="atw-caption">{zh
-          ? `36 英寸边柜，按比例绘制。${asked && !printCheck(a, asked).ok ? `${inches(a, asked)} 英寸挂不上来：低于 300 dpi，藏家根本看不到这个尺寸，所以挂的是能印清楚的最大尺寸。` : `挂着的是${named(a, zh)}，${d.w} × ${d.h} 英寸。`}`
-          : `36 in console, to scale. ${asked && !printCheck(a, asked).ok ? `${inches(a, asked)} in can’t hang here: below 300 dpi, collectors are never offered it, so the largest sharp size hangs instead.` : `${a.title} at ${d.w} × ${d.h} in.`}`}</figcaption>
+          ? `36 英寸边柜，按比例绘制。${asked && !printCheck(a, asked).ok ? `${inches(a, asked)} 英寸低于 300 dpi，不对藏家提供，所以挂上能印清楚的最大尺寸。` : `挂着的是${named(a, zh)}，${d.w} × ${d.h} 英寸。`}`
+          : `36 in console, to scale. ${asked && !printCheck(a, asked).ok ? `${inches(a, asked)} in is below 300 dpi and never offered, so the largest sharp size hangs.` : `${a.title} at ${d.w} × ${d.h} in.`}`}</figcaption>
       </figure>
       <div className="atw-pricecard">
         <p className="atw-pc-title"><span lang="en">{a.title}</span>{zh ? <span className="atw-label-zh">{a.zh}</span> : null}</p>
@@ -121,7 +121,7 @@ export default function WallPrice({artId, sizeId, setSizeId, reduced}) {
         {e.keep <= 0 ? <p className="atw-pc-error" role="alert">{zh ? `价格要高于 ${money(e.printCost + fees(price))}，才够付这张印品的制作成本。` : `Choose a price above ${money(e.printCost + fees(price))} to cover making this print.`}</p> : null}
       </div>
     </div>
-    <Takeaway show={seen} instant={instant}>{t(L("The artist sees what they keep before publishing, not after the first sale. Next to a 36-inch console, a size stops being a number.", "画师在发布之前就知道自己能拿多少，不用等到卖出第一张。放在 36 英寸边柜旁边，尺寸就不再只是一个数字。"))}</Takeaway>
-    <p className="atw-caption atw-wall-note"><Ev label="Estimated"/><span>{t(L("The 8% + $0.30 fee is a concept number and the print costs are assumptions, not a vendor quote. The arithmetic is the prototype’s, to the cent.", "8% + $0.30 的手续费是概念数字，印刷成本也是假设，不是供应商报价。算法和原型完全一致，精确到分。"))}</span></p>
+    <Takeaway show={seen} instant={instant}>{t(L("The artist sees what they keep before publishing.", "画师在发布前就知道到手多少。"))}</Takeaway>
+    <p className="atw-caption atw-wall-note"><Ev label="Estimated"/><span>{t(L("The 8% + $0.30 fee is a concept number; print costs are assumptions, not a vendor quote. The math matches the prototype to the cent.", "8% + $0.30 的手续费是概念数字，印刷成本是假设，不是供应商报价。算法与原型一致，精确到分。"))}</span></p>
   </section>;
 }

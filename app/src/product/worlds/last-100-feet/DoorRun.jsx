@@ -130,10 +130,10 @@ export default function DoorRun({reduced = false}) {
 
   const more = extra.toLocaleString('en-US');
   const verdict = !pick ? null
-    : !arrived ? (kind === 'garage' ? L('Your courier follows the pin around the block to Cypress Ave…', '骑手跟着定位点，绕过街区走向 Cypress Ave……') : L('Your courier walks to the spot you chose…', '骑手正走向你选的地方……'))
-    : found ? L(`You found the walk-in gate on Elm St. The pin sits on the garage, ${pinToGate} ft away.`, `你找到了 Elm St 上的步行入口。定位点落在车库，离这里 ${pinToGate} 英尺。`)
-    : atGarage ? L(`That’s the garage gate: residents only, with a card reader. The walk-in gate is around the corner on Elm St, ${pinToGate} ft from the pin. Your courier walked about ${more} ft more to find out.`, `那是车库门：仅限住户，要刷卡才能进。步行入口在拐角另一边的 Elm St 上，离定位点 ${pinToGate} 英尺。为了弄清这一点，骑手多走了大约 ${more} 英尺。`)
-    : L(`The walk-in gate is on Elm St, about ${off} ft from where you chose.`, `步行入口在 Elm St 上，离你选的地方大约 ${off} 英尺。`);
+    : !arrived ? (kind === 'garage' ? L('Your courier follows the pin around the block to Cypress Ave…', '骑手跟着定位点绕到 Cypress Ave……') : L('Your courier walks to your spot…', '骑手走向你选的地方……'))
+    : found ? L(`You found the walk-in gate on Elm St. The pin sits on the garage, ${pinToGate} ft away.`, `你找到了 Elm St 上的步行入口。定位点在车库，离这里 ${pinToGate} 英尺。`)
+    : atGarage ? L(`That’s the garage gate: residents only, card reader. The walk-in gate is on Elm St, ${pinToGate} ft from the pin. Your courier walked about ${more} ft extra.`, `那是车库门：仅限住户，要刷卡。步行入口在 Elm St，离定位点 ${pinToGate} 英尺。骑手因此多走了约 ${more} 英尺。`)
+    : L(`The walk-in gate is on Elm St, about ${off} ft from where you chose.`, `步行入口在 Elm St，离你选的地方约 ${off} 英尺。`);
   const start = walkAt(0);
 
   return <div className={`w3-fd${pick ? ' is-picked' : ''}${instant ? ' is-instant' : ''}`} data-phase={phase} {...mode.bind}>
@@ -141,9 +141,9 @@ export default function DoorRun({reduced = false}) {
       <Ask>{t(L('Choose where you’d walk in.', '选出你会从哪里进去。'))}</Ask>
       {pick ? <button type="button" className="w3-pill" onClick={reset}>{t(L('Try again', '再试一次'))}</button> : null}
     </div>
-    <p className="w3-fd-status" aria-live="polite">{t(verdict || L('Map apps route to the address. This is where its pin lands.', '地图 app 只认地址，定位点就落在这里。'))}</p>
-    <Takeaway show={phase === 'done'} instant={instant} className="w3-fd-take">{t(L('With a pin you guessed. With the route you’d have walked straight in.', '只有定位点，你只能靠猜；有了路线，你会直接走进去。'))}</Takeaway>
-    <p className="w3-small w3-fd-note">{t(L('A fictional complex drawn by the prototype, about a foot per plan unit. The photos are AI-generated illustrative images, not a real location. Watch the hot bag in the corner.', '这是原型绘制的虚构小区，平面图上一个单位约等于一英尺。照片是 AI 生成的示意图，不是真实地点。留意角落里的保温袋。'))}</p>
+    <p className="w3-fd-status" aria-live="polite">{t(verdict || L('The address pin lands here.', '地址的定位点落在这里。'))}</p>
+    <Takeaway show={phase === 'done'} instant={instant} className="w3-fd-take">{t(L('The pin left you guessing. The route has a photo for every turn.', '只有定位点，只能靠猜；路线给每个拐角都配了照片。'))}</Takeaway>
+    <p className="w3-small w3-fd-note">{t(L('Fictional complex with AI-generated photos. One plan unit is about a foot.', '虚构小区，配图为 AI 生成。平面图每单位约一英尺。'))}</p>
     <div className="w3-fd-map">
       <svg key={round} ref={svg} viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} className="w3-fd-plan"
         role="application" aria-label={t(L('Site plan of a fictional garden-style complex, 1450 Elm St. A map pin marks the address on the garage gate, on Cypress Ave. Choose where you would walk in: arrow keys move a crosshair, Enter chooses.', '虚构的花园式公寓小区平面图，地址 1450 Elm St。地图定位点标在 Cypress Ave 的车库门上。选出你会从哪里进去：方向键移动十字准星，回车键确认。'))}

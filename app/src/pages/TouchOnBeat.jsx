@@ -15,9 +15,9 @@ const stills=[
  {id:'song',lyric:'啊',label:{en:'Play · The song itself',zh:'播放 · 这首歌'}},
 ];
 const notes=[
- {title:{en:'One take, one phone',zh:'一镜到底，一部手机'},body:{en:'Every sung syllable lands as a gesture: a tap, a swipe, a pull, a toggle, a hold. The phone never leaves the frame.',zh:'每个唱出的字都落成一次手势：点、滑、拉、开关、按住。手机始终留在画面里。'}},
- {title:{en:'Feedback you can feel',zh:'看得见的反馈'},body:{en:'Presses sink and spring back, the glass ripples, and each touch has its own interface sound on the beat.',zh:'按下会下沉再回弹，玻璃泛起涟漪，每次触碰都有一声落在拍子上的界面音效。'}},
- {title:{en:'Smooth at 60 fps',zh:'60 帧的顺滑'},body:{en:'The fingertip speeds up and slows down like a real hand, and each scene picks up the camera where the last one left it, so nothing jumps.',zh:'指尖像真手一样平滑地加速、减速；每一段都从上一段停下的镜头接着走，画面不跳。'}},
+ {title:{en:'One take, one phone',zh:'一镜到底，一部手机'},body:{en:'The phone never leaves the frame.',zh:'手机始终留在画面里。'}},
+ {title:{en:'Visible and audible feedback',zh:'看得见、听得见的反馈'},body:{en:'Presses sink and spring back, the glass ripples, and each touch has its own interface sound on the beat.',zh:'按下会下沉再回弹，玻璃泛起涟漪，每次触碰都有一声落在拍子上的界面音效。'}},
+ {title:{en:'Smooth at 60 fps',zh:'60 帧的顺滑'},body:{en:'The fingertip speeds up and slows down like a real hand; each scene picks up the camera where the last left it.',zh:'指尖像真手一样加速、减速；每一段都从上一段停下的镜头接着走。'}},
 ];
 
 export default function TouchOnBeat({lang,onNavigate}){
@@ -36,7 +36,7 @@ export default function TouchOnBeat({lang,onNavigate}){
     event.preventDefault();onNavigate('/other-project');
    }}>← Other Project</a><span>UI MOTION / MUSIC VIDEO</span></div>
    <div className="brand-motion-title"><h1 lang="zh-CN">一拍一触</h1><p>Touch on <i>beat.</i></p></div>
-   <div className="brand-motion-intro"><span>{en?'UI MOTION FILM':'UI 交互动态短片'}</span><p>{en?'Every sung syllable is a touch on a phone that looks real: a tap, a swipe, a pull, a hold. One phone, one take, 59 seconds.':'每个唱出的字，都是手机上的一次真实触碰：点、滑、拉、按住。一部手机，一镜到底，59 秒。'}</p></div>
+   <div className="brand-motion-intro"><span>{en?'UI MOTION FILM':'UI 交互动态短片'}</span><p>{en?'Every sung syllable is a touch on a phone that looks real: a tap, a swipe, a pull, a hold. One phone, one take, 59 seconds.':'每个唱出的字，都对应拟真手机上的一次触碰：点、滑、拉、按住。一部手机，一镜到底，59 秒。'}</p></div>
   </header>
   <div className="brand-motion-films">
    <section className="brand-motion-film" aria-labelledby="film-touch-on-beat">
@@ -45,7 +45,7 @@ export default function TouchOnBeat({lang,onNavigate}){
      <source src={film} type="video/mp4"/>
      <a href={film}>{en?'Open video':'打开视频'}</a>
     </video>
-    {failed&&<p className="brand-motion-error" role="alert">{en?'The video could not load. Try opening it directly below.':'视频暂时未能加载，请通过下方链接直接打开。'}</p>}
+    {failed&&<p className="brand-motion-error" role="alert">{en?'The video could not load. Open it directly below.':'视频未能加载，请用下方链接打开。'}</p>}
     <div className="brand-motion-film-note"><span>1920 × 1080 / 60 FPS / {en?'SOUND ON':'请开声音'}</span><a href={film} target="_blank" rel="noopener noreferrer">{en?'Open video':'单独打开视频'} ↗</a></div>
    </section>
   </div>

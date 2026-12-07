@@ -19,9 +19,9 @@ const CASES = {'ready-for-agents': ReadyForAgentsCase, 'design-to-code': DesignT
 function NotFound() {
   const {t, htmlLang} = useCaseLang();
   return <div className="pp-page pp-missing" lang={htmlLang} data-nav-tone="light">
-    <h1 className="pp-for-title">{t(L('This page doesn’t exist.', '这个页面不存在。'))}</h1>
-    <p className="pp-hero-sub">{t(L('The address may be mistyped, or the case may have moved.', '可能是地址输错了，也可能是案例换了位置。'))}</p>
-    <p className="pp-missing-link"><Go to={PRODUCT_HOME}>{t(L('See all product work', '查看全部产品作品'))}</Go></p>
+    <h1 className="pp-for-title">{t(L('Page not found.', '页面不存在。'))}</h1>
+    <p className="pp-hero-sub">{t(L('The address may be wrong, or the case moved.', '地址可能有误，或案例已移动。'))}</p>
+    <p className="pp-missing-link"><Go to={PRODUCT_HOME}>{t(L('All product work', '全部产品作品'))}</Go></p>
   </div>;
 }
 

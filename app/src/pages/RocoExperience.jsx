@@ -25,7 +25,7 @@ export function RocoOpening({lang,reduced,onRead,onNavigate}) {
  return <header className="rco-opening rco-width">
   <div className="rco-opening-copy"><p className="rco-opening-meta">{en?'SYSTEMS DESIGN / PERSONAL STUDY':'系统策划 · 个人研究'}</p>
    <h1 aria-label={en?'Roco Kingdom: World — Shiny encounters':'洛克王国：世界 · 异色系统'}><span className="rco-opening-game"><ExpressiveTitle reduced={reduced}>{en?'Roco Kingdom: World':'洛克王国：世界'}</ExpressiveTitle></span><span className="rco-opening-title"><ExpressiveTitle reduced={reduced}>{en?<>Shiny<br/>encounters.</>:'异色系统'}</ExpressiveTitle></span></h1>
-   <p className="rco-opening-description">{en?'How does another capture become worth the effort? A study of the S3 loop, recorded costs and two original proposals for S5.':'下一次捕捉，还值不值得投入？从 S3 实机流程和耗球记录出发，为 S5 做两套玩法与规则提案。'}</p>
+   <p className="rco-opening-description">{en?'Is another capture worth it? The S3 loop and recorded costs, plus two original S5 proposals.':'下一次捕捉值得投入吗？基于 S3 实机流程与耗球记录，提出两套原创 S5 方案。'}</p>
    <div className="rco-opening-actions"><RocoGlass width="auto"><button type="button" onClick={()=>onRead(entry.id)}><span>{text(entry.action,lang)}</span><ArrowDown size={17}/></button></RocoGlass><button type="button" className="rco-opening-model" onClick={()=>onNavigate?.('/systems/roco/model')}>{en?'Open the model':'打开模型'}<ArrowUpRight size={15}/></button></div>
    <a className="rco-opening-document" href="/assets/docs/roco-system-design-portfolio-zh.pdf" target="_blank" rel="noreferrer">{en?'Complete Chinese portfolio PDF':'完整中文方案 PDF'}<ArrowUpRight size={13}/></a>
   </div>
@@ -53,5 +53,5 @@ export function RocoSwitch({label,options,value,onChange,reduced=false,hover=fal
 
 export function RocoRouteLens({choice,loop,lang}) {
  const [step,setStep]=useState(0),en=lang==='en';
- return <div className="rco-route-lens"><ol className="rco-proposal-loop">{loop.split(' → ').map((label,i)=><li key={label}><button type="button" aria-pressed={step===i} onPointerEnter={e=>{if(e.pointerType==='mouse')setStep(i);}} onFocus={()=>setStep(i)} onClick={()=>setStep(i)}><span>0{i+1}</span><b>{label}</b><ArrowRight size={14}/></button></li>)}</ol><div className="rco-route-explanation" aria-live="polite"><span>0{step+1} / 06</span><p key={step}>{text(routeNotes[choice][step],lang)}</p><small>{en?'Draft rules · hover or select a step':'提案规则 · 悬停或选择步骤'}</small></div></div>;
+ return <div className="rco-route-lens"><ol className="rco-proposal-loop">{loop.split(' → ').map((label,i)=><li key={label}><button type="button" aria-pressed={step===i} onPointerEnter={e=>{if(e.pointerType==='mouse')setStep(i);}} onFocus={()=>setStep(i)} onClick={()=>setStep(i)}><span>0{i+1}</span><b>{label}</b><ArrowRight size={14}/></button></li>)}</ol><div className="rco-route-explanation" aria-live="polite"><span>0{step+1} / 06</span><p key={step}>{text(routeNotes[choice][step],lang)}</p><small>{en?'Draft rules':'提案规则'}</small></div></div>;
 }

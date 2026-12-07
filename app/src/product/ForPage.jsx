@@ -21,7 +21,7 @@ export default function ForPage({item}) {
       </div>
     </header>
     <section className="pp-cases" aria-labelledby="pp-for-cases">
-      <h2 id="pp-for-cases" className="pp-section-label">Start with these</h2>
+      <h2 id="pp-for-cases" className="pp-section-label">Selected cases</h2>
       <CaseRows cases={cases}/>
     </section>
     <ProductFooter/>

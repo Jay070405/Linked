@@ -77,7 +77,7 @@ export const ROUNDS=[
     ['+','        for (let i = 0; i < sum.length; i++) out[i] = (sum[i] + S / 2) >> 4; // ÷ 16, rounded once'],
    ]},
   ],
-  note:{en:'Before the blur moved to Node, the in-browser samples were raised from 8 to 17, and the coloured blotches went away only where nothing moved. Remotion’s blur draws each sample as its own layer at 1/N opacity and adds the layers, and each layer is stored at 8 bits.',zh:'把模糊挪到 Node 之前，先试过把浏览器里的采样从 8 加到 17，彩色斑块只在不动的地方消失了。Remotion 的模糊把每个采样画成单独一层，透明度 1/N，再把各层加起来，每一层都按 8 位存储。'},
+  note:{en:'Before the blur moved to Node, raising the in-browser samples from 8 to 17 cleared the coloured blotches only where nothing moved: Remotion’s blur adds each sample as its own 8-bit layer at 1/N opacity.',zh:'把模糊挪到 Node 之前，先试过把浏览器里的采样从 8 加到 17，彩色斑块只在不动的地方消失：Remotion 的模糊把每个采样画成透明度 1/N 的一层再相加，每层按 8 位存储。'},
   next:{en:'Counters show whole digits now. The 8 chart shots are reframes of the same dark chart.',zh:'计数器现在只显示完整的数字。图表的 8 个镜头还是同一张深色图表换构图。'},
   demo:'blur',
  },
@@ -123,7 +123,7 @@ export const ROUNDS=[
     ['+','const CUT = 0;'],
    ]},
   ],
-  note:{en:'The CUT change was not on the reviewer’s list. After round 1 the chart’s cuts were placed a quarter frame past the beat, so they would fall between two frames’ samples. Once each frame’s 16 samples ran forward from its start, a quarter frame in was the middle of a shutter, so CUT was set to 0.',zh:'CUT 这一处不在评审的清单上。第 1 轮之后，图表的剪辑点放在拍点后四分之一帧，想让它落在两帧的采样之间。后来每帧的 16 个采样改成从帧起点往后取，四分之一帧就落在了快门中间，所以 CUT 改成了 0。'},
+  note:{en:'CUT was not on the reviewer’s list. After round 1, chart cuts sat a quarter frame past the beat, between two frames’ samples; once samples ran forward from each frame’s start, that was mid-shutter, so CUT became 0.',zh:'CUT 不在评审清单上。第 1 轮后，图表剪辑点放在拍点后四分之一帧，落在两帧采样之间；采样改为从帧起点往后取后，那里成了快门中间，所以 CUT 改为 0。'},
   next:{en:'The white flash is gone and the cuts are clean. You can follow the $600 slide and spring-back without sound.',zh:'白闪没了，剪辑干净。$600 那一下滑开再弹回，不开声音也看得懂。'},
  },
  {
@@ -186,7 +186,7 @@ export const ROUNDS=[
     ['+','              <span style={{ position: "absolute", top: -74, …, fontSize: 34 }}>★ Lowest premium</span>'],
    ]},
   ],
-  note:{en:'The change the reviewer expected to add the most points this round was to rebuild the four product screens as sharp vector panels. That was never done.',zh:'这一轮评审认为最能加分的改动，是把四张产品截图重画成清晰的矢量面板。这一条一直没做。'},
+  note:{en:'The reviewer’s biggest expected gain this round, redrawing the four product screens as vector panels, was never done.',zh:'这一轮评审认为最能加分的一项，把四张产品截图重画成矢量面板，一直没做。'},
   next:{en:'The callouts pop in place. The shot at 8.0 s has clear space around the text.',zh:'标注原地弹出。8.0 秒的镜头里，文字周围留出了空间。'},
  },
  {
@@ -195,7 +195,7 @@ export const ROUNDS=[
   title:{en:'Headline exits blur into stepped copies',zh:'标题退场时糊成一层层叠影'},
   flagged:[
    {t:'19.45',en:'“Plan B never is.” leaves as stepped red copies, and the “★ Cheapest” badge smears.',zh:'“Plan B never is.” 退场时变成一格一格的红色重影，“★ Cheapest” 标签也糊了。'},
-   {t:{en:'all films',zh:'所有片子'},en:'In every film, a headline that leaves on a fast vertical move blurs into stacked, stepped copies. The reviewer said fixing this one thing would raise every film’s score.',zh:'所有片子里，快速向上退场的标题都会糊成一层层错开的叠影。评审说只改这一处，每支片子都会加分。'},
+   {t:{en:'all films',zh:'所有片子'},en:'In every film, headlines leaving on a fast vertical move blur into stacked copies; the reviewer said this one fix would raise every film’s score.',zh:'所有片子里，快速向上退场的标题都糊成叠影；评审说只改这一处，每支片子都会加分。'},
    {t:'23.9',en:'The blue band slices the top line of text; the “+$600” pill covers the start of the page copy.',zh:'蓝色标题带切掉了最上面一行字；“+$600” 标签盖住了正文开头。'},
   ],
   rules:[
@@ -220,7 +220,7 @@ export const ROUNDS=[
     ['+','            opacity: 1 - pout,'],
    ]},
   ],
-  note:{en:'The change was in the shared kit, so every film got it. In round 6 all six files went up 1–3 points, and this one went from 84 to 87.',zh:'这处改在共用的 kit 里，所有片子都用上了。第 6 轮六个文件都涨了 1–3 分，这一支从 84 到 87。'},
+  note:{en:'The fix was in the shared kit: in round 6 all six files gained 1–3 points, this one 84 to 87.',zh:'改在共用 kit 里：第 6 轮六个文件都涨了 1–3 分，这一支从 84 到 87。'},
   next:{en:'Headline exits are fixed in every film.',zh:'所有片子的标题退场都修好了。'},
   demo:'exit',
  },
@@ -232,14 +232,14 @@ export const ROUNDS=[
    {t:'23.4, 24.9',en:'The pills pop in with a 2-frame blur over the page text.',zh:'标签弹出时，在正文上有 2 帧模糊。'},
    {t:'20.05',en:'The product screenshots are still soft and look second-hand next to the sharp chart.',zh:'产品截图还是发虚，放在清晰的图表旁边像二手素材。'},
   ],
-  verdict:{en:'The film was not sent for review again. None of the six rounds reached the 95 I had asked for. The reviewer’s last remaining item was to redraw the product screens as vector panels.',zh:'这之后没有再送评审。六轮都没到我要求的 95 分。评审最后剩下的一条，是把产品界面重画成矢量面板。'},
+  verdict:{en:'Not sent for review again. No round reached the 95 I had asked for.',zh:'之后没有再送评审。六轮都没到我要求的 95 分。'},
  },
 ];
 
 /** After round 6: the stutter I saw when watching the film, which the scores did not measure. */
 export const AFTER={
  title:{en:'Fixing the stutter',zh:'解决卡顿'},
- body:{en:'When I watched the round 6 version the next morning, it stuttered. The review scores had not picked that up. The cameras eased to a stop at every keyframe and before every cut. Some shots ended too fast while others dragged. Devices were positioned with left/top, which Chrome snaps to whole pixels, so slow drifts moved in steps every few frames.',zh:'第二天早上我看第 6 轮的版本，画面一卡一卡的，评审分数没有反映出这一点。镜头在每个关键帧和剪辑点前都会减速停住；有的镜头结束得太快，有的拖得太长；设备用 left/top 定位，Chrome 会把它吸附到整像素，慢速漂移时每隔几帧就跳一下。'},
+ body:{en:'The next morning the round 6 version stuttered, which the scores had missed. Cameras eased to a stop at every keyframe and before every cut; some shots ended too fast, others dragged; devices placed with left/top snapped to whole pixels, so slow drifts stepped every few frames.',zh:'第二天早上看第 6 轮版本，画面一卡一卡，评分没反映出来。镜头在每个关键帧和剪辑点前减速停住；有的镜头太快、有的太拖；设备用 left/top 定位被吸附到整像素，慢速漂移每隔几帧跳一下。'},
  rules:[
   {en:'Each span between two cuts plays at its own length, so speed changes only on a cut.',zh:'两个剪辑点之间的每一段按自己的长度播放，速度只在剪辑点上变化。'},
   {en:'Anything that moves slowly is positioned with transform, and the film renders at 60 fps.',zh:'慢速移动的东西都用 transform 定位；整片按 60 帧渲染。'},
@@ -283,13 +283,13 @@ export const AFTER={
    ['+','export const frameT = (t: number, fps: number) => (heldClock ? heldClock(t, fps) : Math.floor(t * fps + 1e-6) / fps);'],
   ]},
  ],
- note:{en:'Inside, the film still runs on its own 27.8 s clock. The table gives each of its 14 shots a new length, 31.7 s in all. Counters still show whole digits for each output frame.',zh:'片子内部仍用自己 27.8 秒的时间线。这张表给 14 个镜头各定一个新长度，加起来 31.7 秒。计数器仍然每个输出帧只显示完整的数字。'},
+ note:{en:'The film still runs on its own 27.8 s clock; the table gives its 14 shots new lengths, 31.7 s in all. Counters still show whole digits per output frame.',zh:'片子内部仍用自己 27.8 秒的时间线，这张表给 14 个镜头各定新长度，共 31.7 秒。计数器仍按输出帧显示完整数字。'},
 };
 
 /** Found by stepping through the final file: frame 786, and three more cuts like it. */
 export const OPEN={
  title:{en:'One stray sample at four cuts',zh:'四个剪辑点各多了一个错位的采样'},
- body:{en:'Frame 786, the first frame after the cut at 13.1 s, has a faint ghost. One of its 16 samples still shows the previous shot. The re-pacing table adds shot lengths in floating point, so this cut is stored as 13.100000000000001, slightly after the frame’s first sample at 13.1. Recomputing the sums gives the same error at 8.6, 11.2 and 15.0 s; the other nine cuts are clean. At 1/16 strength for one frame it is hard to see at normal speed. The fix is a tolerance in one comparison and a re-render. I found it while stepping through the final file frame by frame.',zh:'第 786 帧是 13.1 秒剪辑点后的第一帧，上面有一层很淡的残影，16 个采样里有一个还是上一个镜头。重新定速的表用浮点数累加镜头长度，这个剪辑点被存成 13.100000000000001，比这一帧第一个采样的 13.1 稍晚一点。重算这些加法，8.6、11.2 和 15.0 秒也有同样的误差，其余九个剪辑点没有问题。强度只有 1/16，又只出现一帧，正常播放很难看出来。修法是给一处比较加上容差，再重新渲染。这是我逐帧检查成片时发现的。'},
+ body:{en:'Frame 786, first after the cut at 13.1 s, has a faint ghost: one of its 16 samples still shows the previous shot. The re-pacing table sums shot lengths in floating point, so the cut is stored as 13.100000000000001, just after the frame’s first sample at 13.1. The same error occurs at 8.6, 11.2 and 15.0 s; the other nine cuts are clean. At 1/16 strength for one frame it is hard to see at normal speed. Fix: a tolerance in one comparison, then a re-render. Found by stepping through the final file.',zh:'第 786 帧是 13.1 秒剪辑点后的第一帧，有一层很淡的残影：16 个采样里有一个还是上一个镜头。重新定速表用浮点数累加镜头长度，这个剪辑点被存成 13.100000000000001，比该帧第一个采样的 13.1 稍晚。8.6、11.2 和 15.0 秒也有同样误差，其余九个剪辑点没问题。强度只有 1/16、只出现一帧，正常播放很难看出。修法：给一处比较加容差，再重新渲染。逐帧检查成片时发现。'},
  diff:{file:'src/kit/time.ts',proposed:true,lines:[
   ['-','    while (i < S.length - 1 && tn >= starts[i + 1]) i++;'],
   ['+','    while (i < S.length - 1 && tn >= starts[i + 1] - 1e-9) i++;'],

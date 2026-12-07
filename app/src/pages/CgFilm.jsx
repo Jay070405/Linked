@@ -28,7 +28,7 @@ const FILMS={
    ],
   },
   notes:{title:{en:'How it was made',zh:'怎么做的'},items:[
-   {title:{en:'Three of us',zh:'分工'},body:{en:'Gemini modelled the detail: the ark, the two gyro rings, the halo ladder and the fusion core, about 3.7 million triangles. Claude built the scene, the lighting, the cameras, the render pipeline and the checks on every pass. I decided how it should look.',zh:'Gemini 做高精度建模：方舟、两个陀螺环、环梯和聚变核，约 370 万个三角面。Claude 负责场景架构、灯光、镜头、渲染管线和每一轮的质检。我负责审美把关。'}},
+   {title:{en:'Three of us',zh:'分工'},body:{en:'Gemini modelled the detail: the ark, two gyro rings, the halo ladder and the fusion core, about 3.7 million triangles. Claude built the scene, lighting, cameras, render pipeline and the checks on every pass. I decided how it should look.',zh:'Gemini 做高精度建模：方舟、两个陀螺环、环梯和聚变核，约 370 万个三角面。Claude 负责场景、灯光、镜头、渲染管线和每一轮的质检。我决定画面该是什么样。'}},
    {title:{en:'17.6 hours of render',zh:'渲染 17.6 小时'},body:{en:'Cycles, 1,200 frames at 1920 × 804, 96 samples each. The slowest shot was the low flight over the ring city, 83 seconds a frame.',zh:'Cycles，1200 帧，1920 × 804，每帧 96 采样。最慢的是贴着环城低飞的镜头 3，每帧 83 秒。'}},
    {title:{en:'One beam',zh:'一道光'},body:{en:'The beam passes the institute, the core, the ladder and the ark in that order. The sun stays off-frame top left; warm light comes only from the sun and windows, cyan only from energy.',zh:'这道光依次经过研究院、聚变核、环梯和方舟。太阳始终在左上方画外；暖光只来自太阳和窗灯，青光只来自能量。'}},
   ]},
@@ -80,7 +80,7 @@ export default function CgFilm({lang,onNavigate,slug}){
      <source src={src} type="video/mp4"/>
      <a href={src}>{en?'Open video':'打开视频'}</a>
     </video>
-    {failed&&<p className="brand-motion-error" role="alert">{en?'The video could not load. Try opening it directly below.':'视频暂时未能加载，请通过下方链接直接打开。'}</p>}
+    {failed&&<p className="brand-motion-error" role="alert">{en?'The video could not load. Open it directly below.':'视频未能加载，请用下方链接打开。'}</p>}
     <div className="brand-motion-film-note"><span>{film.spec} / {en?'SILENT':'无声'}</span><span className="cg-film-links">
      {film.making&&<a href={film.making.href} target="_blank" rel="noopener noreferrer">{film.making.label[lang]} ↗</a>}
      <a href={src} target="_blank" rel="noopener noreferrer">{en?'Open video':'单独打开视频'} ↗</a>

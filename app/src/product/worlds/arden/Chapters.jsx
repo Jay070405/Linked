@@ -230,7 +230,6 @@ function Evaluation({reduced}) {
       <div className="ar-measured" aria-label={t(EVAL.slot)}>
         <p className="ar-measured-head"><Ev label="Measured"/><b>{t(EVAL.measuredTitle)}</b></p>
         <dl>{EVAL.measuredRows.map(([a, b], i) => <div key={i}><dt>{t(a)}</dt><dd>{b}</dd></div>)}</dl>
-        <p className="ar-note">{t(EVAL.measuredNote)}</p>
       </div>
     </div>
   </section>;

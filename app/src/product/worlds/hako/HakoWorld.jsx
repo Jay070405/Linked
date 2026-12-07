@@ -188,7 +188,7 @@ export default function HakoWorld({item: rawItem, reduced}) {
           <div className="hw-lockup-word" data-region="Copy">
             <p className="hw-lockup-type"><Wordmark/><span className="hw-sr">hako</span></p>
             <p className="hw-lockup-line" lang="en">Draw a box. <span>Ship a product.</span></p>
-            <p className="hw-cap">{t(L('In the wordmark, “hak” is set in Mona Sans and the “o” is a drawn shape, a rounded-square ring as tall as the x-height. Its corners have the same ratio as the handles on the mark.', '字标里的 “hak” 用 Mona Sans 排，“o” 是单独画的圆角方环，高度等于 x 字高，圆角比例和标志上的控制点相同。'))}</p>
+            <p className="hw-cap">{t(L('“hak” is set in Mona Sans; the “o” is the same box, drawn as a rounded-square ring as tall as the x-height, with corners in the same ratio as the mark’s handles.', '“hak” 用 Mona Sans 排；“o” 就是这个框，画成与 x 字高等高的圆角方环，圆角比例和标志的控制点相同。'))}</p>
           </div>
         </Build>
         <Build className="hw-brand-block" label={L('Palette', '配色')}>

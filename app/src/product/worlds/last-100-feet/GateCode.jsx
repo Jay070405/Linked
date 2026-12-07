@@ -98,13 +98,13 @@ export default function GateCode({reduced = false}) {
             <span className="w3-hold-face"><Lock/>{label}</span>
             {quick ? null : <span className="w3-hold-fill" aria-hidden="true"><Lock/>{label}</span>}
           </button> : <div className="w3-gc-lock" role="status">
-            <Lock/><span><strong>{t(L('Code shows at the gate', '到了大门口才显示门禁码'))}</strong><span>{t(L(`Within ${GEOFENCE_FT} ft. ${toGo} ft to go`, `${GEOFENCE_FT} 英尺内显示，还差 ${toGo} 英尺`))}</span></span>
+            <Lock/><span><strong>{t(L('Code shows at the gate', '到大门口才显示门禁码'))}</strong><span>{t(L(`Within ${GEOFENCE_FT} ft. ${toGo} ft to go`, `${GEOFENCE_FT} 英尺内显示，还差 ${toGo} 英尺`))}</span></span>
           </div>}
         </div>
-        <label className="w3-tap"><input type="checkbox" checked={tap} onChange={e => setTap(e.target.checked)}/>{t(L('Tap instead of hold', '用点按代替长按'))} <small>{t(L('for gloves or switch control', '适合戴手套或使用切换控制时'))}</small></label>
+        <label className="w3-tap"><input type="checkbox" checked={tap} onChange={e => setTap(e.target.checked)}/>{t(L('Tap instead of hold', '用点按代替长按'))} <small>{t(L('for gloves or switch control', '戴手套或用切换控制时'))}</small></label>
       </div>
     </div>
-    <Takeaway show={used} instant={instant}>{t(L('The order grants the code. Being at the gate only reveals it.', '门禁码是订单给的，走到大门口只是让它显示出来。'))}</Takeaway>
-    <p className="w3-small">{t(L('The prototype’s gate step: a 160 ft circle (about 50 m), a 0.9-second hold, a code that hides after 20 seconds. The radius is a placeholder until a field test measures GPS error at a real gate.', '原型里的大门步骤：160 英尺（约 50 米）的范围，长按 0.9 秒，门禁码 20 秒后隐藏。这个半径只是占位，要等实地测试量出真实大门处的 GPS 误差。'))}</p>
+    <Takeaway show={used} instant={instant}>{t(L('The order grants the code. Being at the gate only reveals it.', '门禁码由订单授予，走到大门口只是让它显示。'))}</Takeaway>
+    <p className="w3-small">{t(L('The 160 ft radius is a placeholder until GPS error is measured at a real gate.', '160 英尺的半径只是占位，要等实地量出大门处的 GPS 误差。'))}</p>
   </div>;
 }

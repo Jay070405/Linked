@@ -20,13 +20,13 @@ const T = {
   years: n => L(`${n} ${n === 1 ? 'year' : 'years'}`, `${n} 年`),
   cheapest: list => L(`Cheapest: ${list}`, `最便宜的次数：${list}`),
   insteadOfA: L('Plan B instead of Plan A', '选 Plan B，而不是 Plan A'),
-  fine: L('Fictional plans, not advice. Every total is the prototype’s tested cost model; rolled bills are made up.', '虚构方案，不构成建议。每个总额都用原型里测过的费用模型算出；抽到的账单是编的。'),
+  fine: L('Fictional plans, not advice. Totals from the prototype’s tested cost model; rolled bills are made up.', '虚构方案，不构成建议。总额来自原型里测过的费用模型；抽到的账单是编的。'),
   title: L('Your receipt', '你的收据'),
   byline: L('Your receipt, from the case study by Jay Lin', '你的收据，出自 Jay Lin 的案例'),
-  sub: L('What you did on this page, totaled. It updates as you go.', '你在这页上做的事都合计在这里，随时更新。'),
+  sub: L('What you did on this page, totaled.', '你在本页的操作合计。'),
   save: L('Save as image', '存为图片'),
   saved: L('Saved as choose-not-to-lose-receipt.png.', '已存为 choose-not-to-lose-receipt.png。'),
-  png: L('A PNG, made in your browser. Nothing is sent.', 'PNG 在你的浏览器里生成，不会上传任何内容。'),
+  png: L('A PNG made in your browser. Nothing is sent.', 'PNG 在浏览器里生成，不上传。'),
 };
 const A = plans[0], B = plans[1];
 

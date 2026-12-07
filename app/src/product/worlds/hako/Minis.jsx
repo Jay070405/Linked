@@ -39,7 +39,7 @@ export function PointMini() {
     </div>
     <p className="hw-mini-read" aria-live="polite">{mode === 'point'
       ? t(L(`Prompt: ${n} characters. Scope: the box.`, `提示：${n} 个字符。范围：框里的内容。`))
-      : t(L(`Prompt: ${n} characters. Scope: only what the words say. The sketch is not used.`, `提示：${n} 个字符。范围：只有文字里写到的内容，草图没有用上。`))}</p>
+      : t(L(`Prompt: ${n} characters. Scope: only what the words say; the sketch is unused.`, `提示：${n} 个字符。范围：只有文字写到的内容，草图没用上。`))}</p>
   </div>;
 }
 
@@ -83,7 +83,7 @@ export function ColourMini() {
       <div className={`hw-c-cur is-mia${dim('mia')}`} style={{'--c': '#E8467C'}}><Cursor color="#E8467C"/><span>Mia</span></div>
       <div className={`hw-c-cur is-ren${dim('ren')}`} style={{'--c': '#E8A21A'}}><Cursor color="#E8A21A"/><span>Ren</span></div>
     </div>
-    <p className="hw-mini-read" aria-live="polite">{actor ? t(actor.rule) : t(L('Showing everyone. Each colour has one use and a name next to it.', '全部显示。每种颜色只有一个用途，旁边都有名字。'))}</p>
+    <p className="hw-mini-read" aria-live="polite">{actor ? t(actor.rule) : t(L('Showing everyone.', '全部显示。'))}</p>
   </div>;
 }
 
@@ -140,7 +140,7 @@ export function FramesMini({still}) {
       </div>
     </div>
     <div className="hw-mini-foot">
-      <p className="hw-mini-read">{t(L('The same build in both views. On the canvas you can see which region each agent is working on.', '两边是同一次构建。在画布上能看出每个 agent 正在做哪一块。'))}</p>
+      <p className="hw-mini-read">{t(L('The same build in both views. The canvas shows which region each agent is on.', '两边是同一次构建。画布上能看出每个 agent 在做哪一块。'))}</p>
       <button type="button" className="hw-mini-btn" onClick={play}>{t(L('Replay', '重放'))}</button>
     </div>
   </div>;
@@ -189,7 +189,7 @@ export function CodeMini({still}) {
     <div className="hw-code-card" aria-live="polite">
       <p className="hw-code-head"><span>Chart · solar.week</span><span>04 Data</span></p>
       <pre lang="en"><span className="hw-ln is-c">{'// built by Hako · Metrics'}</span><span className="hw-ln">{'<BarChart'}</span><span className="hw-ln">{'  data={'}<span className="is-a">solar.week</span>{'}'}</span><span className="hw-ln">{'  forecast'}</span>{day ? <span key={pick} className="hw-ln is-new">{'  highlight='}<span className="is-s">"{pick}"</span></span> : null}<span className="hw-ln">{'/>'}</span></pre>
-      <p className="hw-mini-read">{day ? t(L(`${day.name.en.split(',')[0]} selected. The highlight prop is now in the chart’s code.`, `已选${day.name.zh.replace('（今天）', '')}，highlight 属性已经写进图表代码。`)) : t(L('Pick a day on the chart.', '在图表上选一天。'))}</p>
+      <p className="hw-mini-read">{day ? t(L(`${day.name.en.split(',')[0]} selected; highlight is now in the chart’s code.`, `已选${day.name.zh.replace('（今天）', '')}，highlight 已写进图表代码。`)) : t(L('Pick a day on the chart.', '在图表上选一天。'))}</p>
     </div>
   </div>;
 }
@@ -219,7 +219,7 @@ export function ShipMini({still}) {
       </li>)}</ol>
     </div>
     <div className="hw-mini-foot">
-      <p className="hw-mini-read" aria-live="polite">{done ? t(L('Live. These readouts come from the film’s fictional deploy.', '已上线。这些读数来自片子里虚构的部署。')) : t(L('Press Ship to send the selection along the track.', '按 Ship，选框会沿轨道往前走。'))}</p>
+      <p className="hw-mini-read" aria-live="polite">{done ? t(L('Simulated deploy. Readouts are fictional, from the film.', '模拟部署，读数是影片里的虚构数据。')) : t(L('Press Ship to send the box along the track.', '按 Ship，选框沿轨道前进。'))}</p>
       <button type="button" className="hw-mini-btn is-ship" onClick={run}>{done ? t(L('Ship again', '再发布一次')) : 'Ship ↗'}</button>
     </div>
   </div>;

@@ -50,6 +50,5 @@ export default function AppProto({phone, videos}) {
         <figcaption>{t(x.text)}</figcaption>
       </figure>)}
     </div>
-    <p className="ar-note">{t(APP.system)}</p>
   </div>;
 }

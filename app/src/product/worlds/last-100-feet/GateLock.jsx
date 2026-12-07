@@ -120,9 +120,9 @@ export default function GateLock({reduced, plain, state, onOpen, onSkip}) {
       <p className="w3-step"><StopGlyph i={1}/><span>{t(stepOf(1, WAYPOINT_NAMES[1]))}</span></p>
       <h2 id="w3-gate-title" className="w3-h2" tabIndex={-1}>{t(open ? L('The gate is open', '大门开了') : L('The gate is locked', '大门锁着'))}</h2>
       <p className="w3-lede">{t(open
-        ? state === 'skipped' ? L('You skipped the gate. A courier can’t: they need the code, and the prototype gives it to them like this.', '你跳过了大门，骑手可跳不过去：他们需要门禁码，原型是这样把码交给他们的。')
-          : L(`${secs ? `Through in ${secs} s. ` : ''}The code came from the order; standing at the gate only revealed it.`, `${secs ? `用了 ${secs} 秒通过。` : ''}门禁码来自订单，站在大门前只是让它显示了出来。`)
-        : L('Hot bag in one hand, phone in the other. In the door route the code is part of the order; walking up to the gate only reveals it.', '一手提着保温袋，一手拿着手机。在入户路线里，门禁码是订单的一部分，走到大门前，只是让它显示出来。'))}</p>
+        ? state === 'skipped' ? L('You skipped the gate. A courier can’t.', '你跳过了大门，骑手跳不过去。')
+          : L(`${secs ? `Through in ${secs} s. ` : ''}The code came with the order.`, `${secs ? `用了 ${secs} 秒通过。` : ''}门禁码随订单而来。`)
+        : L('Hot bag in one hand, phone in the other.', '一手提着保温袋，一手拿着手机。'))}</p>
 
       <div className="w3-gatebox" aria-live="polite">
         {shown ? <div className="w3-code" data-hiding={hiding || undefined}>
@@ -147,10 +147,10 @@ export default function GateLock({reduced, plain, state, onOpen, onSkip}) {
       </div>
 
       <div className="w3-lock-tools">
-        <label className="w3-tap"><input type="checkbox" checked={tap} onChange={e => setTap(e.target.checked)}/>{t(L('Tap instead of hold', '用点按代替长按'))} <small>{t(L('for gloves or switch control', '适合戴手套或使用切换控制时'))}</small></label>
+        <label className="w3-tap"><input type="checkbox" checked={tap} onChange={e => setTap(e.target.checked)}/>{t(L('Tap instead of hold', '用点按代替长按'))} <small>{t(L('for gloves or switch control', '戴手套或用切换控制时'))}</small></label>
         {state === 'closed' && enforce ? <button type="button" className="w3-textbtn" onClick={() => onSkip('button')}>{t(L('Skip the gate', '跳过大门'))}</button> : null}
       </div>
-      <p className="w3-small">{t(L(`The prototype’s gate step: a ${GEOFENCE_FT} ft circle (about 50 m) around the gate, a 0.9-second hold, a code that hides after 20 seconds.`, `原型里的大门步骤：以大门为圆心、半径 ${GEOFENCE_FT} 英尺（约 50 米）的范围，长按 0.9 秒，门禁码 20 秒后隐藏。`))}{t(open ? L(' Keep scrolling: the walk goes on through the courtyard.', '继续往下滚动，路线会穿过庭院。') : enforce ? L(' The walk continues once the gate opens.', '大门打开后，才能继续往前走。') : '')}</p>
+      <p className="w3-small">{t(L(`Prototype spec: ${GEOFENCE_FT} ft (about 50 m) around the gate, a 0.9 s hold, the code hides after 20 s.`, `原型设定：大门周围 ${GEOFENCE_FT} 英尺（约 50 米），长按 0.9 秒，门禁码 20 秒后隐藏。`))}{t(open ? '' : enforce ? L(' The walk continues once the gate opens.', '大门打开后才能继续。') : '')}</p>
     </div>
   </section>;
 }

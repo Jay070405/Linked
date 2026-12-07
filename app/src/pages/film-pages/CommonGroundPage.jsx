@@ -71,7 +71,7 @@ function Monitor({film,lang,reduced}){
    <span className="cg-hud is-br" aria-hidden="true"><b ref={tc}>00:00</b> / 31:42</span>
    <button type="button" className="cg-monitor-play" onClick={toggle} aria-label={playing?(en?'Pause the film':'暂停'):(en?'Play the film':'播放')}>{playing?'❚❚':'▶'}</button>
   </div>
-  <figcaption className="cg-monitor-cap"><span>{en?'Action-safe (90%) and title-safe (80%) guides, drawn over the video for reference; they are not in the film. From round 2 on, only the headline went in the title-safe zone.':'虚线是叠在视频上的动作安全区（90%）和标题安全区（80%），片子里没有。从第 2 轮起，标题安全区里只放标题。'}</span></figcaption>
+  <figcaption className="cg-monitor-cap"><span>{en?'Action-safe (90%) and title-safe (80%) guides, overlaid here, not in the film. From round 2, only the headline went in the title-safe zone.':'虚线是叠加的动作安全区（90%）和标题安全区（80%），片子里没有。从第 2 轮起，标题安全区只放标题。'}</span></figcaption>
  </figure>;
 }
 
@@ -84,8 +84,8 @@ function Hero({film,lang,reduced,back,onWatch}){
     <div className="cg-hero-copy">
      <h1>{film.name}</h1>
      <p className="cg-hero-lead">{en
-      ?`A ${film.duration}-second launch film, rendered from React code with Remotion. An independent reviewer scored six renders of it, and the score went from 58 to 87. After each round the notes were turned into rules and code changes before the next render.`
-      :`一支 ${film.duration} 秒的宣传片，用 Remotion 从 React 代码渲染。一个独立评审给六版渲染打过分，分数从 58 升到 87。每一轮的意见都先整理成规则，再改到代码里，然后渲染下一版。`}</p>
+      ?`A ${film.duration}-second launch film, rendered from React with Remotion. An independent reviewer scored six renders, from 58 to 87; each round’s notes became rules and code changes before the next render.`
+      :`一支 ${film.duration} 秒的宣传片，用 Remotion 从 React 代码渲染。独立评审给六版渲染打分，从 58 到 87；每轮意见先写成规则、改到代码里，再渲染下一版。`}</p>
      <div className="cg-hero-score" role="img" aria-label={en?`Review score from ${first} to ${last} over ${ROUNDS.length} rounds`:`评审分数 ${ROUNDS.length} 轮从 ${first} 到 ${last}`}>
       <span className="cg-hero-num" aria-hidden="true">{first}<i>→</i><b>{last}</b></span>
       <span className="cg-hero-bars" aria-hidden="true">{ROUNDS.map((r,i)=><i key={r.n} style={{'--h':(r.total-50)/50,'--i':i}}/>)}</span>
@@ -297,7 +297,7 @@ function ExitLab({lang,reduced}){
    <div className="cg-lab-view"><ShutterCanvas scene={s} F={clock.F} N={16} bits={16} view="picture" fonts={fonts} label={l}/></div>
   </div>)}
   <div className="cg-lab-ctl"><Transport clock={clock} loop={EXIT_BEFORE.loop} lang={lang}/><Seg label={en?'Zoom':'放大'} value={zoom} onChange={setZoom} options={[[false,'×1'],[true,'×3']]}/></div>
-  <figcaption className="cg-lab-cap">{en?'Frames 44 and 45 show the difference. At the film’s size the old exit moves up to 2.6 px between samples as it starts, so its 16 samples show as stacked copies, and two frames later the line is gone. The new exit moves less than a pixel per sample and fades out.':'看第 44 和 45 帧。按片子的尺寸，旧的退场刚开始时两个采样之间最多移动 2.6 px，16 个采样就显示成一层层叠影，两帧之后字已经出画。新的退场每个采样移动不到 1 px，同时淡出。'}</figcaption>
+  <figcaption className="cg-lab-cap">{en?'See frames 44 and 45. At film size the old exit moves up to 2.6 px between samples as it starts, so its 16 samples stack as copies, and two frames later the line is gone. The new exit moves under a pixel per sample and fades.':'看第 44 和 45 帧。按片子尺寸，旧退场开始时采样之间最多移动 2.6 px，16 个采样叠成一层层副本，两帧后字已出画。新退场每个采样移动不到 1 px，同时淡出。'}</figcaption>
  </figure>;
 }
 
@@ -432,7 +432,7 @@ function Stepper({lang,reduced,media,stepperRef,goTo}){
    </div>
    <button type="button" className="cg-toggle" aria-pressed={bright} onClick={()=>setBright(b=>!b)}>{en?'Brighten ×3':'提亮 ×3'}</button>
   </div>
-  <p className="cg-stepper-foot">{en?'Frames 772–803 of the file on this site, one image per frame. The values beside them are computed with the film’s own code (billsAt, the re-pacing table and frameT) and match the pixels.':'这是本站视频文件的第 772–803 帧，一帧一张图。旁边的数值是用片子自己的代码（billsAt、重新定速的表和 frameT）算出来的，和画面上的像素一致。'}</p>
+  <p className="cg-stepper-foot">{en?'One image per frame from this site’s file. The values are computed with the film’s own code (billsAt, the re-pacing table, frameT) and match the pixels.':'本站视频文件一帧一张图。数值用片子自己的代码（billsAt、重新定速表、frameT）算出，和画面像素一致。'}</p>
  </div>;
 }
 
@@ -497,7 +497,7 @@ export default function CommonGroundPage({lang,reduced,onNavigate,slug}){
   <section className="cg-sec" aria-labelledby={uid+'-l'}>
    <div className="cg-wrap">
     <Head n="01" label={en?'Process':'流程'} id={uid+'-l'} title={en?'How each review round worked':'每一轮评审怎么进行'}
-     lead={en?'The film is a React component in Remotion, rendered from code. It was never cut in an editor or animated in After Effects. Each frame depends only on the time, so a fix written into the code applies to every frame in the next render.':'片子是 Remotion 里的一个 React 组件，直接从代码渲染，没有在剪辑软件里剪，也没有用 After Effects 做动画。每一帧只取决于时间，所以写进代码的修改，下一次渲染时会作用到所有帧。'}/>
+     lead={en?'A React component rendered by Remotion, never cut in an editor or animated in After Effects. Each frame depends only on time, so a code fix reaches every frame in the next render.':'片子是 Remotion 里的一个 React 组件，没在剪辑软件里剪，也没用 After Effects。每一帧只取决于时间，写进代码的修改下次渲染就作用到所有帧。'}/>
     <Loop lang={lang} reduced={reduced}/>
    </div>
   </section>
@@ -505,7 +505,7 @@ export default function CommonGroundPage({lang,reduced,onNavigate,slug}){
   <section id="cg-log" className="cg-sec" aria-labelledby={uid+'-r'}>
    <div className="cg-wrap">
     <Head n="02" label={en?'Review log':'评审记录'} id={uid+'-r'} title={en?'Review rounds 1 to 6':'第 1 到第 6 轮评审'}
-     lead={en?'Times in the reviewer’s notes are seconds in that round’s render, which ran 27.8–30 s at 30 fps. Scores are out of 100: motion 30, craft 30, story 25, polish 15.':'评审意见里的时间是那一版渲染里的秒数，那几版长 27.8–30 秒，30 帧。满分 100：动效 30、工艺 30、叙事 25、完成度 15。'}/>
+     lead={en?'Times in the notes are seconds in that round’s render (27.8–30 s, 30 fps). Scores out of 100: motion 30, craft 30, story 25, polish 15.':'意见里的时间是那一版渲染的秒数（27.8–30 秒，30 帧）。满分 100：动效 30、工艺 30、叙事 25、完成度 15。'}/>
     <Log lang={lang} reduced={reduced} onStep={step}/>
    </div>
   </section>
@@ -513,7 +513,7 @@ export default function CommonGroundPage({lang,reduced,onNavigate,slug}){
   <section ref={stepperRef} className="cg-sec" aria-labelledby={uid+'-s'}>
    <div className="cg-wrap">
     <Head n="03" label={en?'Frame by frame':'逐帧'} id={uid+'-s'} title={en?'Frames 772 to 803 of the final film':'成片第 772 到 803 帧'}
-     lead={en?'32 consecutive frames, 12.87–13.38 s. The bills counter climbs toward $40,000, at its fastest by more than $1,000 a frame, and the cut at 13.1 s falls between frames 785 and 786. Use the arrow keys to step.':'连续 32 帧，12.87–13.38 秒。账单计数器涨向 $40,000，最快时一帧涨 $1,000 多；13.1 秒的剪辑点在第 785 和 786 帧之间。用方向键逐帧看。'}/>
+     lead={en?'12.87–13.38 s. The bills counter climbs toward $40,000, at its fastest over $1,000 a frame; the cut at 13.1 s falls between frames 785 and 786. Arrow keys step.':'12.87–13.38 秒。账单计数器涨向 $40,000，最快一帧涨 $1,000 多；13.1 秒的剪辑点在第 785 和 786 帧之间。方向键逐帧。'}/>
     <Reveal><Stepper lang={lang} reduced={reduced} media={media} stepperRef={stepperRef} goTo={goTo}/></Reveal>
    </div>
   </section>
@@ -521,7 +521,7 @@ export default function CommonGroundPage({lang,reduced,onNavigate,slug}){
   <section className="cg-sec" aria-labelledby={uid+'-m'}>
    <div className="cg-wrap">
     <Head n="04" label={en?'Measured':'测量'} id={uid+'-m'} title={en?'Frame-by-frame measurement of the final film':'成片逐帧测量'}
-     lead={en?'All 1,902 frames of the film file on this site, measured at 192 × 108 in greyscale. The top trace shows how much each frame differs from the one before; a camera that stopped and started would drop to zero between moves. The bottom trace is the review’s hold test, which compares each frame with the frame 0.5 s later. Red lines mark the 13 cuts. Drag across the chart to see each moment.':'本站视频文件的全部 1,902 帧，缩到 192 × 108 灰度后测量。上面一条是每一帧和前一帧的差别，镜头如果走走停停，两段运动之间会掉到零。下面一条是评审用的静止测试，拿每一帧和 0.5 秒后的那一帧比。红线是 13 个剪辑点。在图上拖动可以看到对应的画面。'}/>
+     lead={en?'All 1,902 frames of this site’s file, at 192 × 108 greyscale. Top: change from the frame before; a stop-and-go camera would drop to zero between moves. Bottom: the review’s hold test, each frame against the one 0.5 s later. Red lines: the 13 cuts. Drag to scrub.':'本站文件全部 1,902 帧，缩到 192 × 108 灰度测量。上：和前一帧的差别，镜头走走停停就会掉到零。下：评审的静止测试，每帧和 0.5 秒后那帧比。红线：13 个剪辑点。可拖动查看。'}/>
     <Reveal><Scope film={film} lang={lang} media={media}/></Reveal>
    </div>
   </section>
@@ -529,7 +529,7 @@ export default function CommonGroundPage({lang,reduced,onNavigate,slug}){
   <section ref={desk} className="cg-sec" aria-labelledby={uid+'-e'}>
    <div className="cg-wrap">
     <Head n="05" label={en?'The edit':'剪辑台'} id={uid+'-e'} title={en?'The film and its timeline':'片子和时间线'}
-     lead={en?'The timeline under the film shows beats, headlines, shots and measured motion. Click or drag it to jump; Shift with an arrow key steps one frame.':'片子下面的时间线上有段落、字幕、镜头和量出来的运动。点击或拖动时间线跳转；按住 Shift 再按方向键，一次走一帧。'}/>
+     lead={en?'Beats, headlines, shots and measured motion. Click or drag the timeline to jump; Shift with an arrow steps a frame.':'段落、字幕、镜头和量出的运动。点击或拖动时间线跳转；Shift 加方向键逐帧。'}/>
     <Reveal><Desk film={film} slug={slug} lang={lang} video={video}/></Reveal>
    </div>
   </section>
@@ -538,8 +538,8 @@ export default function CommonGroundPage({lang,reduced,onNavigate,slug}){
    <div className="cg-wrap">
     <Head n="06" label={en?'Status':'现状'} id={uid+'-w'} title={en?'Open items':'还没解决的问题'}/>
     <div className="cg-end-grid">
-     <Reveal as="p">{en?'The score ended at 87, below the 95 I had asked for. The reviewer’s last notes were about the four product screens, which are upscaled screenshots and look soft next to the chart drawn in code. The fix is to redraw them as vector panels. The smoothness work after round 6 has no score; it is checked on the motion curve above. Four cuts still carry one stray sample each.':'分数最后是 87，低于我要求的 95。评审最后的意见是关于四张产品界面的。它们是放大的截图，放在代码画的图表旁边显得发虚，修法是重画成矢量面板。第 6 轮之后为顺畅做的修改没有评分，用上面的运动曲线检查。另外，四个剪辑点各多了一个错位的采样。'}</Reveal>
-     <Reveal as="p" delay={80}>{en?'Common Ground is the name the film uses for the Choose Not to Lose prototype. What the product does, and why, is covered in its case study. ':'片子里的 Common Ground 就是 Choose Not to Lose 原型。产品做什么、为什么这样设计，写在它的案例里。'}<a href={caseHref} onClick={go(caseHref)}>Choose Not to Lose →</a></Reveal>
+     <Reveal as="p">{en?'Ended at 87, below the 95 I asked for. Still open: redraw the four soft product screenshots as vector panels; four cuts carry one stray sample each.':'最终 87 分，低于我要求的 95。还没解决：四张发虚的产品截图要重画成矢量面板；四个剪辑点各多一个错位采样。'}</Reveal>
+     <Reveal as="p" delay={80}>{en?'Common Ground is the film’s name for the Choose Not to Lose prototype; the product is covered in its case study. ':'片子里的 Common Ground 就是 Choose Not to Lose 原型，产品写在它的案例里。'}<a href={caseHref} onClick={go(caseHref)}>Choose Not to Lose →</a></Reveal>
     </div>
    </div>
   </section>

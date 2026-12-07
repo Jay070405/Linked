@@ -47,7 +47,7 @@ export function ProductFooter() {
       <p><a href={RESUME}>{t(L('Résumé (English PDF)', '英文简历（PDF）'))}</a></p>
     </div>
     <div>
-      <p className="pp-foot-lead">{t(L('More of my work', '更多作品'))}</p>
+      <p className="pp-foot-lead">{t(L('More work', '更多作品'))}</p>
       <p><Go to="/systems">{t(L('Systems design', '系统策划'))}</Go></p>
       <p><Go to="/works">{t(L('Illustration and visual worlds', '插画与视觉世界'))}</Go></p>
     </div>
@@ -146,7 +146,7 @@ export default function ProductIndex({reduced}) {
         <Noted>
           <p className="pp-hero-sub">{zh ? SUBLINE_ZH : SUBLINE}</p>
           <Note>
-            <p>{t(L('Each case labels its claims by how I know them.', '每条结论，我都标明了是怎么知道的。'))}</p>
+            <p>{t(L('Claims are labeled by how I know them.', '每条结论都标明了依据。'))}</p>
             <p className="pp-key">{EVIDENCE.map(label => <Ev key={label} label={label}/>)}</p>
           </Note>
         </Noted>
